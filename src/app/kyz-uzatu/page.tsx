@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCatalog } from '@/server/catalog';
-import { Header, FloatingContact } from '@/components/Chrome';
+import { Header, FloatingContact, Footer } from '@/components/Chrome';
 import { T } from '@/components/Providers';
 import { BUSINESS, waLink } from '@/lib/contact';
+import { kyzReviews } from '@/lib/reviews';
 import { fmt } from '@/lib/pricing';
 
 export const metadata: Metadata = {
@@ -61,8 +62,12 @@ export default async function KyzUzatu() {
           <div className="stat"><b>10+ лет</b><span>проводим торжества</span></div>
         </div>
         <div className="grid g-3" style={{ marginTop: 12 }}>
-          <div className="card review"><b>★★★★★</b><p>[Отзыв гостя с қыз ұзату из 2ГИС]</p><small>[Имя]</small></div>
-          <div className="card review"><b>★★★★★</b><p>[Отзыв гостя с қыз ұзату из 2ГИС]</p><small>[Имя]</small></div>
+          {kyzReviews.map((r) => (
+            <figure key={r.id} className="card review" style={{ margin: 0 }}>
+              <blockquote style={{ margin: '0 0 12px', lineHeight: 1.6 }}>«{r.text}»</blockquote>
+              <small>{r.author} · отзыв из 2ГИС</small>
+            </figure>
+          ))}
         </div>
       </section>
 
@@ -76,6 +81,7 @@ export default async function KyzUzatu() {
         </div>
       </section>
 
+      <Footer />
       <FloatingContact />
     </div>
   );

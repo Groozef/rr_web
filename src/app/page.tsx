@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { getCatalog } from '@/server/catalog';
-import { Header, FloatingContact, PaymentMethods } from '@/components/Chrome';
+import { Header, FloatingContact, Footer, PaymentMethods } from '@/components/Chrome';
 import { T } from '@/components/Providers';
-import { BUSINESS, waLink } from '@/lib/contact';
+import { BUSINESS, LINKS, waLink } from '@/lib/contact';
+import { homeReviews } from '@/lib/reviews';
 import { fmt } from '@/lib/pricing';
 
 export default async function Home() {
@@ -118,13 +119,17 @@ export default async function Home() {
       <section className="wrap section">
         <div className="row-between sec-head">
           <h2 className="h2"><T ru="Отзывы" kk="Пікірлер" /></h2>
-          <span className="muted" style={{ fontWeight: 600 }}>★ {BUSINESS.rating} · {BUSINESS.reviewsCount} отзыва в 2ГИС</span>
+          <a className="muted" style={{ fontWeight: 600 }} href={LINKS.gisReviews} target="_blank" rel="noopener">★ {BUSINESS.rating} · {BUSINESS.ratingCount} оценок в 2ГИС →</a>
         </div>
         <div className="grid g-3">
-          <div className="card review"><b>★★★★★</b><p>[Отзыв из 2ГИС]</p><small>[Имя] · үйлену той</small></div>
-          <div className="card review"><b>★★★★★</b><p>[Отзыв из 2ГИС]</p><small>[Имя] · қыз ұзату</small></div>
-          <div className="ph" style={{ borderRadius: 22, minHeight: 150 }}>ВИДЕО-ОТЗЫВ</div>
+          {homeReviews.map((r) => (
+            <figure key={r.id} className="card review" style={{ margin: 0 }}>
+              <blockquote style={{ margin: '0 0 12px', lineHeight: 1.6 }}>«{r.text}»</blockquote>
+              <small>{r.author} · отзыв из 2ГИС</small>
+            </figure>
+          ))}
         </div>
+        <div className="ph" style={{ borderRadius: 22, minHeight: 120, marginTop: 12 }}>ВИДЕО-ОТЗЫВ</div>
       </section>
 
       <section id="faq" className="wrap section">
@@ -151,6 +156,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <Footer />
       <FloatingContact />
     </div>
   );

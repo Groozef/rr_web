@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { T, useLang } from './Providers';
-import { waLink } from '@/lib/contact';
+import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 
 const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
@@ -47,6 +47,24 @@ export function Header({ cta = true }: { cta?: boolean }) {
         </div>
       </div>
     </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="wrap footer">
+      <div>
+        <b>Royal Rose</b>
+        <div className="muted small">{BUSINESS.address} · {BUSINESS.hours}</div>
+      </div>
+      <nav className="social" aria-label="Мы в сети">
+        <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram</a>
+        <a href={LINKS.gis} target="_blank" rel="noopener">2ГИС</a>
+        <a href={LINKS.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
+        <a href={LINKS.instagramResto} target="_blank" rel="noopener">Resto Bar · Instagram</a>
+      </nav>
+    </footer>
   );
 }
 
