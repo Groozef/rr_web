@@ -76,6 +76,20 @@ model Addon {
   sort     Int     @default(0)
 }
 
+// ── Занятость залов ──────────────────────────────────────────────────────────
+// Копия броней из источника (Google Таблица / AmoCRM), обновляется синхронизацией.
+// Наружу отдаём только статус, без данных клиентов. source='demo' — тестовые данные из seed.
+model Booking {
+  id     String   @id @default(cuid())
+  date   DateTime @db.Date
+  hallId String
+  status String   @default("booked") // booked — предоплата есть; hold — дата придержана
+  source String   @default("demo")
+
+  @@unique([date, hallId])
+  @@index([date])
+}
+
 // ── Рекомендации ─────────────────────────────────────────────────────────────
 
 // Стартовый вес (prior) «к мероприятию обычно берут X».

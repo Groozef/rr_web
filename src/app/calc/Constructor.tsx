@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Logo, PaymentMethods, WaIcon } from '@/components/Chrome';
+import { DatePicker } from '@/components/DatePicker';
 import { T, useCalc, useCatalog, useLang } from '@/components/Providers';
 import { calc, clampGuests, fmt, MIN_GUESTS, MAX_GUESTS, TABLE_SIZE } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
@@ -109,10 +110,10 @@ export function Constructor() {
                     onChange={(e) => update({ guests: clampGuests(Number(e.target.value)) })}
                   />
                 </div>
-                <label className="field-label" style={{ flex: '1 1 220px' }}>
+                <div className="field-label" style={{ flex: '1 1 300px' }}>
                   <T ru="Желаемая дата" kk="Қалаған күн" />
-                  <input type="date" className="input" value={sel.date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => update({ date: e.target.value })} />
-                </label>
+                  <DatePicker value={sel.date} guests={sel.guests} onChange={(d) => update({ date: d })} />
+                </div>
               </div>
               <div className="hall-box">
                 <div>

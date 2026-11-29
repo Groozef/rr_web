@@ -116,6 +116,25 @@ h1, h2, h3, p { margin: 0; }
 .cta h2 { font-size: 32px; font-weight: 800; }
 .cta p { margin-top: 8px; color: var(--on-dark-muted); }
 
+/* calendar */
+.cal { background: var(--bg); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-weight: 500; color: var(--ink); }
+.cal-head { display: flex; justify-content: space-between; align-items: center; }
+.cal-head b { font-size: 16px; font-weight: 700; }
+.cal-head button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #fff; font-size: 22px; }
+.cal-head button:disabled { opacity: 0.35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-w { text-align: center; font-size: 12px; font-weight: 600; color: var(--subtle); padding: 4px 0; }
+.cal-d { height: 44px; border: 0; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 600; color: var(--ink); }
+.cal-d.free:hover { background: var(--chip); }
+.cal-d.sel { background: var(--ink); color: #fff; }
+.cal-d.booked, .cal-d.past { background: transparent; color: #a39d96; text-decoration: line-through; cursor: not-allowed; }
+.cal-d.hold { background: repeating-linear-gradient(45deg, #fff, #fff 4px, #ece8e2 4px, #ece8e2 8px); color: #6f6a64; cursor: not-allowed; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; background: #fff; border: 1px solid #d4cfc8; }
+.cal-legend i.hold { background: repeating-linear-gradient(45deg, #fff, #fff 2px, #ddd8d1 2px, #ddd8d1 4px); }
+.cal-legend i.booked { background: transparent; border-style: dashed; }
+.cal-note { font-size: 13px; line-height: 1.5; }
+
 /* footer */
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 8px; padding-bottom: 40px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 24px; }
 .social { display: flex; flex-wrap: wrap; gap: 8px; }

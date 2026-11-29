@@ -3,6 +3,8 @@ import { getCatalog } from './catalog';
 import { crm } from './integrations';
 import { calc, clampGuests, fmt } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
+import { dateState } from '@/lib/availability';
+import { getAvailability } from './availability';
 import type { Selection } from '@/lib/types';
 
 export type LeadInput = { name: string; phone: string; selection: Selection; source?: string };
@@ -30,6 +32,12 @@ export async function createLead(input: LeadInput) {
     dishes: s.dishes.filter((id) => cat.dishes.some((d) => d.id === id)),
   };
   const r = calc(cat, sel);
+  if (sel.date) {
+    const av = await getAvailability(sel.date, sel.date);
+    if (dateState(av, sel.date, cat.halls, sel.guests) !== 'free') {
+      throw new ValidationError('Эта дата уже занята. Выберите другую дату в календаре');
+    }
+  }
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
   const hallName = r.hall?.name ?? '';
 

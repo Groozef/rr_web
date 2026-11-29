@@ -79,6 +79,25 @@ const picks: Record<string, [string, string][]> = {
   corp: [['addon', 'host'], ['addon', 'show'], ['dish', 'steak']],
 };
 
+// Тестовая занятость на ~8 месяцев вперёд: выходные заняты чаще. Детерминированный генератор,
+// чтобы демо выглядело одинаково. Настоящие брони (source != 'demo') seed не трогает.
+function demoBookings() {
+  let s = 20261129;
+  const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const bookable = halls.filter((h) => h.capacity);
+  const out: { date: Date; hallId: string; status: string; source: string }[] = [];
+  const today = new Date();
+  for (let i = 1; i <= 240; i++) {
+    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i));
+    const dow = date.getUTCDay(); // 0 вс, 5 пт, 6 сб
+    const p = dow === 6 || dow === 5 ? 0.78 : dow === 0 ? 0.5 : 0.12;
+    for (const h of bookable) {
+      if (rnd() < p) out.push({ date, hallId: h.id, status: rnd() < 0.2 ? 'hold' : 'booked', source: 'demo' });
+    }
+  }
+  return out;
+}
+
 async function main() {
   // Заявки (Lead) и справочник мероприятий НЕ трогаем: seed можно перезапускать без потери данных.
   await db.eventPick.deleteMany();
@@ -108,6 +127,8 @@ async function main() {
   await db.addon.createMany({
     data: addons.map(([id, name, price], sort) => ({ id, name, price, sort })),
   });
+  await db.booking.deleteMany({ where: { source: 'demo' } });
+  await db.booking.createMany({ data: demoBookings(), skipDuplicates: true });
   await db.eventPick.createMany({
     data: Object.entries(picks).flatMap(([eventId, list]) =>
       list.map(([itemType, itemId], i) => ({ eventId, itemType, itemId, weight: 10 - i })),

@@ -29,6 +29,10 @@ export type Catalog = {
   addons: AddonDTO[];
 };
 
+// Занятость: дата (YYYY-MM-DD) → зал → статус. Данных клиентов здесь нет.
+export type DayStatus = 'booked' | 'hold';
+export type Availability = Record<string, Record<string, DayStatus>>;
+
 // Выбор пользователя в конструкторе
 export type Selection = {
   ev: string;
