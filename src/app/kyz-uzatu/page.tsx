@@ -6,6 +6,7 @@ import { T } from '@/components/Providers';
 import { BUSINESS, waLink } from '@/lib/contact';
 import { kyzReviews } from '@/lib/reviews';
 import { fmt } from '@/lib/pricing';
+import { CONFIG } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'Қыз ұзату в Royal Rose — зал, сет, декор и фотозона',
@@ -58,7 +59,7 @@ export default async function KyzUzatu() {
       <section className="wrap section">
         <div className="grid g-3" style={{ gap: 8 }}>
           <div className="stat"><b>★ {BUSINESS.rating}</b><span>{BUSINESS.ratingCount} оценок в 2ГИС</span></div>
-          <div className="stat"><b>до 1000</b><span>гостей в Большом зале</span></div>
+          <div className="stat"><b>до {CONFIG.maxGuests}</b><span>гостей в Большом зале</span></div>
           <div className="stat"><b>10+ лет</b><span>проводим торжества</span></div>
         </div>
         <div className="grid g-3" style={{ marginTop: 12 }}>

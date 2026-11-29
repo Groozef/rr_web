@@ -1,16 +1,11 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Constructor } from './Constructor';
+import { Checkout } from './Checkout';
 
 export const metadata: Metadata = {
-  title: 'Конструктор тоя — Royal Rose',
-  description: 'Выберите мероприятие, гостей и сет — стоимость тоя считается сразу.',
+  title: 'Оформление тоя — Royal Rose',
+  description: 'Проверьте расчёт, выберите дату и отправьте заявку: менеджер свяжется с вами.',
 };
 
 export default function Page() {
-  return (
-    <Suspense>
-      <Constructor />
-    </Suspense>
-  );
+  return <Checkout />;
 }

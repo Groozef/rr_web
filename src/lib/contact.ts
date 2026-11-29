@@ -5,6 +5,9 @@ export const waLink = (text?: string) => {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };
 
+/** Поделиться текстом через WhatsApp: без номера, пользователь сам выбирает, кому отправить. */
+export const waShare = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+
 // Внешние страницы заведения (источник: карточка зала в 2ГИС и поиск). Проверить, что аккаунты официальные.
 export const LINKS = {
   instagram: 'https://www.instagram.com/royalrose_ballroom', // ссылка с карточки 2ГИС

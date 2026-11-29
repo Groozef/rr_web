@@ -7,6 +7,7 @@
     "build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "tsc --noEmit",
+    "test": "vitest run",
     "db:up": "docker compose up -d db",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.0.0",
     "prisma": "^6.1.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
   }
 }

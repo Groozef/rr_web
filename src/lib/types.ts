@@ -38,6 +38,7 @@ export type Selection = {
   ev: string;
   guests: number;
   date: string; // YYYY-MM-DD или ''
+  hall?: string; // ручной выбор зала; пусто = подбирается автоматически по числу гостей
   set: string;
   addons: string[];
   dishes: string[];

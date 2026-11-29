@@ -19,6 +19,7 @@ export async function createLead(input: LeadInput) {
 
   const cat = await getCatalog();
   const s = input.selection;
+  if (!s.ev) throw new ValidationError('Выберите мероприятие');
   if (!cat.events.some((e) => e.id === s.ev)) throw new ValidationError('Неизвестное мероприятие');
   if (!cat.sets.some((x) => x.id === s.set)) throw new ValidationError('Неизвестный сет');
 
@@ -28,6 +29,7 @@ export async function createLead(input: LeadInput) {
     set: s.set,
     guests: clampGuests(s.guests),
     date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '',
+    hall: cat.halls.some((h) => h.id === s.hall && h.capacity) ? s.hall : undefined,
     addons: s.addons.filter((id) => cat.addons.some((a) => a.id === id)),
     dishes: s.dishes.filter((id) => cat.dishes.some((d) => d.id === id)),
   };

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { T, useLang } from './Providers';
+import { T, useLang } from './ctx';
+import { useCart } from '@/modules/configurator/store';
 import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 
 const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }) => (
@@ -25,12 +26,12 @@ export function Logo() {
 
 export function Header({ cta = true }: { cta?: boolean }) {
   const { lang, setLang } = useLang();
+  const { present, togglePresent } = useCart();
   return (
     <header className="header">
       <div className="wrap header-in">
         <Logo />
         <nav className="nav" aria-label="Основная навигация">
-          <Link href="/#events"><T ru="Мероприятия" kk="Іс-шаралар" /></Link>
           <Link href="/#sets"><T ru="Сеты" kk="Сеттер" /></Link>
           <Link href="/menu"><T ru="Меню" kk="Мәзір" /></Link>
           <Link href="/#halls"><T ru="Залы" kk="Залдар" /></Link>
@@ -39,6 +40,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
         <div className="header-actions">
           <button className="lang" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>RU</button>
           <button className="lang" aria-pressed={lang === 'kk'} onClick={() => setLang('kk')}>ҚАЗ</button>
+          <button className="present-toggle" aria-pressed={present} onClick={togglePresent} aria-label="Режим презентации для менеджера" title="Режим презентации">▭</button>
           {cta && (
             <Link href="/calc" className="btn btn-sm">
               <T ru="Рассчитать той" kk="Тойды есептеу" />
@@ -68,40 +70,12 @@ export function Footer() {
   );
 }
 
+// Плавающая кнопка WhatsApp (десктоп). На телефоне WhatsApp живёт в нижней плашке корзины (MobileCart).
 export function FloatingContact() {
   return (
-    <>
-      <a className="fab" href={waLink()} aria-label="Написать в WhatsApp" target="_blank" rel="noopener">
-        <span className="fab-tip"><T ru="Свободные даты?" kk="Бос күндер бар ма?" /></span>
-        <span className="fab-ico"><WaIcon /></span>
-      </a>
-      <div className="mbar">
-        <Link href="/calc" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
-        <a className="wa" href={waLink()} aria-label="WhatsApp" target="_blank" rel="noopener"><WaIcon size={24} color="#161616" /></a>
-      </div>
-    </>
-  );
-}
-
-// Места под способы оплаты. Логотипы брендов добавим файлами, когда подключим эквайринг —
-// сейчас текстовые бейджи. Источник списка: server/integrations.ts → PaymentMethodId.
-const METHODS = [
-  { id: 'visa', label: 'Visa', c: '#1a1f71' },
-  { id: 'mastercard', label: 'Mastercard', c: '#eb001b' },
-  { id: 'kaspi', label: 'Kaspi', c: '#f14635' },
-  { id: 'halyk', label: 'Halyk', c: '#00a651' },
-  { id: 'bcc', label: 'БЦК', c: '#0066b3' },
-];
-
-export function PaymentMethods({ label = true }: { label?: boolean }) {
-  return (
-    <div className="pay" aria-label="Способы оплаты">
-      {label && <span className="pay-label"><T ru="Оплата:" kk="Төлем:" /></span>}
-      {METHODS.map((m) => (
-        <span key={m.id} className="pay-chip" style={{ ['--c' as string]: m.c }}>
-          <i /> {m.label}
-        </span>
-      ))}
-    </div>
+    <a className="fab" href={waLink()} aria-label="Написать в WhatsApp" target="_blank" rel="noopener">
+      <span className="fab-tip"><T ru="Свободные даты?" kk="Бос күндер бар ма?" /></span>
+      <span className="fab-ico"><WaIcon /></span>
+    </a>
   );
 }

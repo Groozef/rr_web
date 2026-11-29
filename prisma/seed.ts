@@ -55,7 +55,7 @@ const dishes: [string, string, string, string, number, boolean, boolean][] = [
   ['fishhot', 'hot', 'Сёмга на гриле', 'на стол', 28000, false, false],
   ['cake', 'dessert', 'Торт праздничный', '1 кг, на заказ', 12000, true, false],
   ['dessert', 'dessert', 'Авторский десерт', 'на стол', 10000, false, true],
-  ['fruits', 'fruit', 'Фруктовая тарелка, доп.', 'на стол', 9000, false, false],
+  ['fruits', 'fruit', 'Фруктовая тарелка, доп.', 'на стол', 9000, true, false],
 ];
 
 const addons: [string, string, number][] = [

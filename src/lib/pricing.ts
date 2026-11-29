@@ -1,10 +1,11 @@
 // Чистая логика расчёта. Используется и в браузере (живой итог), и на сервере (пересчёт при сохранении заявки).
 import type { Catalog, HallDTO, Selection } from './types';
+import { CONFIG } from './config';
 
 export const TABLE_SIZE = 12; // гостей за одним столом
-export const MAX_TABLES = Math.ceil(1000 / TABLE_SIZE);
 export const MIN_GUESTS = 20;
-export const MAX_GUESTS = 1000;
+export const MAX_GUESTS = CONFIG.maxGuests;
+export const MAX_TABLES = Math.ceil(MAX_GUESTS / TABLE_SIZE);
 
 export const tablesFor = (guests: number) => Math.ceil(guests / TABLE_SIZE);
 /**
@@ -12,17 +13,28 @@ export const tablesFor = (guests: number) => Math.ceil(guests / TABLE_SIZE);
  * Залы без capacity (Resto Bar) в подборе не участвуют. Если гостей больше любого зала —
  * возвращаем самый большой, а `fits=false` подсказывает показать «менеджер подберёт вариант».
  */
-export function hallFor(halls: HallDTO[], guests: number) {
+export function hallFor(halls: HallDTO[], guests: number, prefer?: string) {
   const bookable = halls.filter((h) => h.capacity);
-  const hall = bookable.find((h) => guests <= h.capacity!) ?? bookable.reduce<HallDTO | undefined>((a, h) => (!a || h.capacity! > a.capacity! ? h : a), undefined);
-  return { hall, fits: !!hall && guests <= hall.capacity! };
+  const suitable = bookable.filter((h) => guests <= h.capacity!);
+  const auto = suitable[0] ?? bookable.reduce<HallDTO | undefined>((a, h) => (!a || h.capacity! > a.capacity! ? h : a), undefined);
+  // ручной выбор действует, только пока зал вмещает гостей
+  const chosen = prefer ? suitable.find((h) => h.id === prefer) : undefined;
+  const hall = chosen ?? auto;
+  return { hall, fits: !!hall && guests <= hall.capacity!, isAuto: !chosen, autoHall: auto, suitable };
+}
+
+/** Короткая сумма для плашек: «7,7 млн ₸», «450 тыс ₸». */
+export function fmtShort(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} млн ₸`;
+  if (n >= 1000) return `${Math.round(n / 1000)} тыс ₸`;
+  return `${n} ₸`;
 }
 
 export const fmt = (n: number) =>
   String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
 
 export const defaultSelection = (cat: Catalog): Selection => ({
-  ev: 'kyz',
+  ev: '', // мероприятие пользователь выбирает сам
   guests: 350,
   date: '',
   set: cat.sets[0]?.id ?? '',
@@ -53,5 +65,5 @@ export function calc(cat: Catalog, sel: Selection) {
     }
   }
   const extras = lines.reduce((s, l) => s + l.price, 0);
-  return { set, tables, base, lines, extras, total: base + extras, ...hallFor(cat.halls, sel.guests) };
+  return { set, tables, base, lines, extras, total: base + extras, ...hallFor(cat.halls, sel.guests, sel.hall) };
 }
