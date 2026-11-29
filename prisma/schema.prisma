@@ -126,3 +126,17 @@ model Lead {
 
   @@index([eventId, createdAt])
 }
+
+// ── События интерфейса (корзина «Ваш той», рекомендации) ──────────────────────
+// Показ рекомендации, клик «+», удаление из корзины. Пишет /api/events, нужна для трендов.
+model EventLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  sessionId String
+  type      String // rec_shown | rec_click | cart_remove
+  eventId   String? // тип мероприятия на момент события
+  payload   Json?
+
+  @@index([type, createdAt])
+  @@index([sessionId])
+}
