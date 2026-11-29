@@ -1,0 +1,82 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { getCatalog } from '@/server/catalog';
+import { Header, FloatingContact } from '@/components/Chrome';
+import { T } from '@/components/Providers';
+import { BUSINESS, waLink } from '@/lib/contact';
+import { fmt } from '@/lib/pricing';
+
+export const metadata: Metadata = {
+  title: 'Қыз ұзату в Royal Rose — зал, сет, декор и фотозона',
+  description: 'Проводите дочь красиво: зал, сет на стол, декор и фотозона в одном расчёте. Сумма — за минуту.',
+};
+
+export default async function KyzUzatu() {
+  const cat = await getCatalog();
+  const premium = cat.sets.find((s) => s.id === 's27');
+  const pick = (id: string) => cat.addons.find((a) => a.id === id);
+  const cards = [
+    { name: `Сет «${premium?.name}»`, price: premium ? `от ${fmt(premium.pricePerGuest)} на гостя` : '' },
+    ...['decor', 'zone', 'photo'].map((id) => ({ name: pick(id)?.name ?? '', price: pick(id) ? fmt(pick(id)!.price) : '' })),
+  ];
+
+  return (
+    <div className="page-pad">
+      <Header cta={false} />
+
+      <section className="wrap" style={{ paddingTop: 20 }}>
+        <div className="hero" style={{ minHeight: 440 }}>
+          <div className="hero-ph">ФОТО С ҚЫЗ ҰЗАТУ В ЗАЛЕ</div>
+          <div className="hero-body">
+            <span className="pill">Қыз ұзату</span>
+            <h1 style={{ fontSize: 50 }}><T ru="Проводите дочь красиво — без лишних хлопот" kk="Қызыңызды әдемі ұзатыңыз — артық уайымсыз" /></h1>
+            <p><T ru="Зал, сет на стол, декор и фотозона в одном расчёте. Сумма — за минуту." kk="Зал, үстелге сет, декор және фотозона — бір есепте. Сома — бір минутта." /></p>
+            <div className="btn-row">
+              <Link href="/constructor?event=kyz&set=s27" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
+              <a href={waLink('Здравствуйте! Хочу узнать свободные даты на қыз ұзату.')} className="btn btn-white" target="_blank" rel="noopener"><T ru="Узнать свободные даты" kk="Бос күндерді білу" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <h2 className="h2 sec-head" style={{ fontSize: 32 }}><T ru="Что обычно берут на қыз ұзату" kk="Қыз ұзатуға әдетте не алады" /></h2>
+        <div className="grid g-4">
+          {cards.map((c) => (
+            <div key={c.name} className="card" style={{ overflow: 'hidden' }}>
+              <div className="ph ar-43" />
+              <div style={{ padding: 16 }}>
+                <h3 style={{ fontSize: 17 }}>{c.name}</h3>
+                <p className="muted" style={{ marginTop: 6, fontSize: 14 }}>{c.price} <span style={{ fontSize: 12 }}>(демо)</span></p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="grid g-3" style={{ gap: 8 }}>
+          <div className="stat"><b>★ {BUSINESS.rating}</b><span>{BUSINESS.ratingCount} оценок в 2ГИС</span></div>
+          <div className="stat"><b>до 1000</b><span>гостей в Большом зале</span></div>
+          <div className="stat"><b>10+ лет</b><span>проводим торжества</span></div>
+        </div>
+        <div className="grid g-3" style={{ marginTop: 12 }}>
+          <div className="card review"><b>★★★★★</b><p>[Отзыв гостя с қыз ұзату из 2ГИС]</p><small>[Имя]</small></div>
+          <div className="card review"><b>★★★★★</b><p>[Отзыв гостя с қыз ұзату из 2ГИС]</p><small>[Имя]</small></div>
+        </div>
+      </section>
+
+      <section className="wrap section" style={{ paddingBottom: 48 }}>
+        <div className="cta">
+          <div>
+            <h2 style={{ fontSize: 30 }}><T ru="Посчитайте свой қыз ұзату" kk="Қыз ұзатуыңызды есептеңіз" /></h2>
+            <p><T ru="Конструктор откроется уже настроенным под қыз ұзату." kk="Конструктор қыз ұзатуға бейімделіп ашылады." /></p>
+          </div>
+          <Link href="/constructor?event=kyz&set=s27" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>
+        </div>
+      </section>
+
+      <FloatingContact />
+    </div>
+  );
+}

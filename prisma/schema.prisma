@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED") // прямое подключение для миграций (Neon выдаёт обе строки)
+}
+
+// ── Каталог (позже наполняется из PDF меню / AmoCRM) ─────────────────────────
+
+model EventType {
+  id     String @id // uilenu, kyz, sundet ...
+  name   String
+  nameKk String
+  sort   Int    @default(0)
+  picks  EventPick[]
+  leads  Lead[]
+}
+
+model Hall {
+  id       String  @id // big, small, resto
+  name     String
+  capacity Int?
+  note     String?
+  imageUrl String?
+  sort     Int     @default(0)
+}
+
+model MenuSet {
+  id            String    @id // s22, s27
+  name          String
+  pricePerGuest Int
+  description   String
+  badge         String?
+  imageUrl      String?
+  sort          Int       @default(0)
+  dishes        SetDish[]
+}
+
+model DishCategory {
+  id     String @id
+  name   String
+  sort   Int    @default(0)
+  dishes Dish[]
+}
+
+model Dish {
+  id            String       @id
+  categoryId    String
+  category      DishCategory @relation(fields: [categoryId], references: [id])
+  name          String
+  note          String       @default("на стол")
+  pricePerTable Int
+  popular       Boolean      @default(false)
+  imageUrl      String?
+  active        Boolean      @default(true)
+  sets          SetDish[]
+}
+
+model SetDish {
+  setId  String
+  dishId String
+  set    MenuSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  dish   Dish    @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@id([setId, dishId])
+}
+
+model Addon {
+  id       String  @id
+  name     String
+  price    Int
+  imageUrl String?
+  sort     Int     @default(0)
+}
+
+// ── Рекомендации ─────────────────────────────────────────────────────────────
+
+// Стартовый вес (prior) «к мероприятию обычно берут X».
+// Итоговый скор = weight + частота выбора в реальных заявках (см. server/recommendations.ts).
+model EventPick {
+  eventId  String
+  itemType String // "addon" | "dish"
+  itemId   String
+  weight   Int    @default(1)
+  event    EventType @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, itemType, itemId])
+}
+
+// ── Заявки (источник трендов) ────────────────────────────────────────────────
+
+model Lead {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  name      String
+  phone     String
+  eventId   String
+  event     EventType @relation(fields: [eventId], references: [id])
+  guests    Int
+  date      DateTime?
+  setId     String
+  addonIds  String[]
+  dishIds   String[]
+  total     Int
+  hall      String
+  source    String?
+  status    String    @default("new")
+  crmId     String? // id сделки в AmoCRM, когда подключим
+
+  @@index([eventId, createdAt])
+}

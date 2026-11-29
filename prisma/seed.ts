@@ -1,0 +1,117 @@
+// ДЕМО-ДАННЫЕ. Цены и состав — из макета, не настоящие.
+// Когда придут PDF меню / данные из AmoCRM — заменяем содержимое этого файла (или пишем импорт),
+// код приложения не меняется.
+import { PrismaClient } from '@prisma/client';
+
+const db = new PrismaClient();
+
+const events = [
+  ['uilenu', 'Үйлену той', 'Үйлену той'],
+  ['kyz', 'Қыз ұзату', 'Қыз ұзату'],
+  ['sundet', 'Сүндет той', 'Сүндет той'],
+  ['tusau', 'Тұсаукесер', 'Тұсаукесер'],
+  ['jub', 'Юбилей', 'Мерейтой'],
+  ['grad', 'Выпускной', 'Бітіру кеші'],
+  ['corp', 'Корпоратив', 'Корпоратив'],
+] as const;
+
+const halls = [
+  { id: 'big', name: 'Большой зал', capacity: 1000, note: 'до 1000' },
+  { id: 'small', name: 'Малый зал', capacity: null, note: '[мест]' },
+  { id: 'resto', name: 'Resto Bar', capacity: null, note: 'живая музыка' },
+];
+
+const sets = [
+  {
+    id: 's22', name: 'Классика', pricePerGuest: 22000, badge: null,
+    description: 'Холодные закуски, национальные блюда, салаты, горячее, десерт и чай.',
+  },
+  {
+    id: 's27', name: 'Премиум', pricePerGuest: 27000, badge: 'выбирают чаще',
+    description: 'Всё из Классики + рыбное ассорти, жая, стейк, авторский десерт.',
+  },
+];
+
+const categories = [
+  ['cold', 'Холодные закуски'], ['nat', 'Национальные'], ['salad', 'Салаты'],
+  ['hot', 'Горячее'], ['dessert', 'Десерты и торты'], ['fruit', 'Фрукты'],
+];
+
+// id, категория, название, примечание, цена за стол, popular, входит в Премиум
+const dishes: [string, string, string, string, number, boolean, boolean][] = [
+  ['fish', 'cold', 'Рыбное ассорти', 'лосось, сельдь, скумбрия', 18000, true, true],
+  ['cheese', 'cold', 'Сырная тарелка', '4 вида сыра, мёд, орехи', 12000, true, false],
+  ['veg', 'cold', 'Овощная нарезка, доп.', 'на стол', 6000, false, false],
+  ['kazy', 'nat', 'Казы-карта, доп.', 'на стол', 15000, true, false],
+  ['zhaya', 'nat', 'Жая и сүр-ет', 'на стол', 20000, false, true],
+  ['baursak', 'nat', 'Бауырсаки, доп.', 'на стол', 3000, false, false],
+  ['sea', 'salad', 'Салат с морепродуктами', 'на стол', 14000, false, true],
+  ['olivier', 'salad', 'Оливье', 'на стол', 8000, false, false],
+  ['lamb', 'hot', 'Баранья нога', 'на стол', 35000, true, false],
+  ['steak', 'hot', 'Стейк из говядины', 'на стол', 30000, false, true],
+  ['fishhot', 'hot', 'Сёмга на гриле', 'на стол', 28000, false, false],
+  ['cake', 'dessert', 'Торт праздничный', '1 кг, на заказ', 12000, true, false],
+  ['dessert', 'dessert', 'Авторский десерт', 'на стол', 10000, false, true],
+  ['fruits', 'fruit', 'Фруктовая тарелка, доп.', 'на стол', 9000, false, false],
+];
+
+const addons: [string, string, number][] = [
+  ['decor', 'Декор и цветы', 450000],
+  ['zone', 'Фотозона', 150000],
+  ['photo', 'Фото и видео', 300000],
+  ['show', 'Шоу-программа', 400000],
+  ['host', 'Ведущий и DJ', 350000],
+  ['cake', 'Торт', 120000],
+  ['kids', 'Детская анимация', 100000],
+];
+
+// Стартовые рекомендации по мероприятиям (потом их «перебивает» реальная статистика заявок)
+const picks: Record<string, [string, string][]> = {
+  uilenu: [['addon', 'show'], ['addon', 'photo'], ['dish', 'lamb']],
+  kyz: [['addon', 'decor'], ['addon', 'zone'], ['dish', 'fish']],
+  sundet: [['addon', 'kids'], ['addon', 'cake'], ['dish', 'fruits']],
+  tusau: [['addon', 'cake'], ['addon', 'kids'], ['dish', 'fruits']],
+  jub: [['addon', 'host'], ['addon', 'photo'], ['dish', 'cheese']],
+  grad: [['addon', 'host'], ['addon', 'show'], ['dish', 'cheese']],
+  corp: [['addon', 'host'], ['addon', 'show'], ['dish', 'steak']],
+};
+
+async function main() {
+  await db.lead.deleteMany();
+  await db.eventPick.deleteMany();
+  await db.setDish.deleteMany();
+  await db.dish.deleteMany();
+  await db.dishCategory.deleteMany();
+  await db.menuSet.deleteMany();
+  await db.addon.deleteMany();
+  await db.hall.deleteMany();
+  await db.eventType.deleteMany();
+
+  await db.eventType.createMany({
+    data: events.map(([id, name, nameKk], sort) => ({ id, name, nameKk, sort })),
+  });
+  await db.hall.createMany({ data: halls.map((h, sort) => ({ ...h, sort })) });
+  await db.menuSet.createMany({ data: sets.map((s, sort) => ({ ...s, sort })) });
+  await db.dishCategory.createMany({
+    data: categories.map(([id, name], sort) => ({ id, name, sort })),
+  });
+  await db.dish.createMany({
+    data: dishes.map(([id, categoryId, name, note, pricePerTable, popular]) => ({
+      id, categoryId, name, note, pricePerTable, popular,
+    })),
+  });
+  await db.setDish.createMany({
+    data: dishes.filter((d) => d[6]).map((d) => ({ setId: 's27', dishId: d[0] })),
+  });
+  await db.addon.createMany({
+    data: addons.map(([id, name, price], sort) => ({ id, name, price, sort })),
+  });
+  await db.eventPick.createMany({
+    data: Object.entries(picks).flatMap(([eventId, list]) =>
+      list.map(([itemType, itemId], i) => ({ eventId, itemType, itemId, weight: 10 - i })),
+    ),
+  });
+  console.log('Seed OK');
+}
+
+main().finally(() => db.$disconnect());

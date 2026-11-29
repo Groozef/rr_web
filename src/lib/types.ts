@@ -1,0 +1,48 @@
+// DTO каталога — общие для сервера и клиента (без Prisma-типов).
+export type EventDTO = { id: string; name: string; nameKk: string };
+export type HallDTO = { id: string; name: string; capacity: number | null; note: string | null };
+export type SetDTO = {
+  id: string;
+  name: string;
+  pricePerGuest: number;
+  description: string;
+  badge: string | null;
+  dishIds: string[]; // блюда, входящие в сет
+};
+export type CategoryDTO = { id: string; name: string };
+export type DishDTO = {
+  id: string;
+  categoryId: string;
+  name: string;
+  note: string;
+  pricePerTable: number;
+  popular: boolean;
+};
+export type AddonDTO = { id: string; name: string; price: number };
+
+export type Catalog = {
+  events: EventDTO[];
+  halls: HallDTO[];
+  sets: SetDTO[];
+  categories: CategoryDTO[];
+  dishes: DishDTO[];
+  addons: AddonDTO[];
+};
+
+// Выбор пользователя в конструкторе
+export type Selection = {
+  ev: string;
+  guests: number;
+  date: string; // YYYY-MM-DD или ''
+  set: string;
+  addons: string[];
+  dishes: string[];
+};
+
+export type Recommendation = {
+  type: 'addon' | 'dish';
+  id: string;
+  label: string;
+  price: number;
+  unit: 'event' | 'table';
+};

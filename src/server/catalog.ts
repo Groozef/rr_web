@@ -1,0 +1,28 @@
+import { db } from './db';
+import type { Catalog } from '@/lib/types';
+
+export async function getCatalog(): Promise<Catalog> {
+  const [events, halls, sets, categories, dishes, addons] = await Promise.all([
+    db.eventType.findMany({ orderBy: { sort: 'asc' } }),
+    db.hall.findMany({ orderBy: { sort: 'asc' } }),
+    db.menuSet.findMany({ orderBy: { sort: 'asc' }, include: { dishes: true } }),
+    db.dishCategory.findMany({ orderBy: { sort: 'asc' } }),
+    db.dish.findMany({ where: { active: true }, orderBy: { id: 'asc' } }),
+    db.addon.findMany({ orderBy: { sort: 'asc' } }),
+  ]);
+
+  return {
+    events: events.map((e) => ({ id: e.id, name: e.name, nameKk: e.nameKk })),
+    halls: halls.map((h) => ({ id: h.id, name: h.name, capacity: h.capacity, note: h.note })),
+    sets: sets.map((s) => ({
+      id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, description: s.description,
+      badge: s.badge, dishIds: s.dishes.map((d) => d.dishId),
+    })),
+    categories: categories.map((c) => ({ id: c.id, name: c.name })),
+    dishes: dishes.map((d) => ({
+      id: d.id, categoryId: d.categoryId, name: d.name, note: d.note,
+      pricePerTable: d.pricePerTable, popular: d.popular,
+    })),
+    addons: addons.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+  };
+}

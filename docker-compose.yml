@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rr
+      POSTGRES_PASSWORD: rr
+      POSTGRES_DB: rr_web
+    ports:
+      - "5440:5432"
+    volumes:
+      - rr_pgdata:/var/lib/postgresql/data
+
+volumes:
+  rr_pgdata:
