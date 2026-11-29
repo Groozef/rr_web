@@ -31,14 +31,14 @@ export async function createLead(input: LeadInput) {
   };
   const r = calc(cat, sel);
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
-  const hallName = cat.halls.find((h) => h.id === r.hall)?.name ?? '';
+  const hallName = r.hall?.name ?? '';
 
   const lead = await db.lead.create({
     data: {
       name, phone, eventId: sel.ev, guests: sel.guests,
       date: sel.date ? new Date(sel.date) : null,
       setId: sel.set, addonIds: sel.addons, dishIds: sel.dishes,
-      total: r.total, hall: r.hall, source: input.source ?? null,
+      total: r.total, hall: r.hall?.id ?? '', source: input.source ?? null,
     },
   });
 

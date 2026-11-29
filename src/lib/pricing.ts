@@ -1,14 +1,22 @@
 // Чистая логика расчёта. Используется и в браузере (живой итог), и на сервере (пересчёт при сохранении заявки).
-import type { Catalog, Selection } from './types';
+import type { Catalog, HallDTO, Selection } from './types';
 
 export const TABLE_SIZE = 12; // гостей за одним столом
 export const MAX_TABLES = Math.ceil(1000 / TABLE_SIZE);
 export const MIN_GUESTS = 20;
 export const MAX_GUESTS = 1000;
-export const BIG_HALL_FROM = 300; // больше этого числа гостей — только Большой зал
 
 export const tablesFor = (guests: number) => Math.ceil(guests / TABLE_SIZE);
-export const hallFor = (guests: number) => (guests > BIG_HALL_FROM ? 'big' : 'small');
+/**
+ * Зал под число гостей: первый по порядку (sort в БД) зал, где хватает мест.
+ * Залы без capacity (Resto Bar) в подборе не участвуют. Если гостей больше любого зала —
+ * возвращаем самый большой, а `fits=false` подсказывает показать «менеджер подберёт вариант».
+ */
+export function hallFor(halls: HallDTO[], guests: number) {
+  const bookable = halls.filter((h) => h.capacity);
+  const hall = bookable.find((h) => guests <= h.capacity!) ?? bookable.reduce<HallDTO | undefined>((a, h) => (!a || h.capacity! > a.capacity! ? h : a), undefined);
+  return { hall, fits: !!hall && guests <= hall.capacity! };
+}
 
 export const fmt = (n: number) =>
   String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
@@ -45,5 +53,5 @@ export function calc(cat: Catalog, sel: Selection) {
     }
   }
   const extras = lines.reduce((s, l) => s + l.price, 0);
-  return { set, tables, base, lines, extras, total: base + extras, hall: hallFor(sel.guests) };
+  return { set, tables, base, lines, extras, total: base + extras, ...hallFor(cat.halls, sel.guests) };
 }

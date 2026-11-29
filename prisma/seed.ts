@@ -15,10 +15,13 @@ const events = [
   ['corp', 'Корпоратив', 'Корпоратив'],
 ] as const;
 
+// Залы по данным Instagram/2ГИС Royal Rose (сверить с заказчиком).
+// Порядок = порядок подбора: первый, куда помещаются гости. Resto Bar без capacity — в подборе не участвует.
 const halls = [
-  { id: 'big', name: 'Большой зал', capacity: 1000, note: 'до 1000' },
-  { id: 'small', name: 'Малый зал', capacity: null, note: '[мест]' },
-  { id: 'resto', name: 'Resto Bar', capacity: null, note: 'живая музыка' },
+  { id: 'ball', name: 'Ball Room', capacity: 240, note: '100–240 гостей' },
+  { id: 'grand', name: 'Grand BallRoom', capacity: 700, note: '250–700 гостей' },
+  { id: 'garden', name: 'Elite Garden', capacity: 400, note: '250–400 гостей' },
+  { id: 'resto', name: 'Resto Bar', capacity: null, note: 'до 120 гостей' },
 ];
 
 const sets = [
@@ -77,7 +80,7 @@ const picks: Record<string, [string, string][]> = {
 };
 
 async function main() {
-  await db.lead.deleteMany();
+  // Заявки (Lead) и справочник мероприятий НЕ трогаем: seed можно перезапускать без потери данных.
   await db.eventPick.deleteMany();
   await db.setDish.deleteMany();
   await db.dish.deleteMany();
@@ -85,11 +88,10 @@ async function main() {
   await db.menuSet.deleteMany();
   await db.addon.deleteMany();
   await db.hall.deleteMany();
-  await db.eventType.deleteMany();
 
-  await db.eventType.createMany({
-    data: events.map(([id, name, nameKk], sort) => ({ id, name, nameKk, sort })),
-  });
+  for (const [i, [id, name, nameKk]] of events.entries()) {
+    await db.eventType.upsert({ where: { id }, update: { name, nameKk, sort: i }, create: { id, name, nameKk, sort: i } });
+  }
   await db.hall.createMany({ data: halls.map((h, sort) => ({ ...h, sort })) });
   await db.menuSet.createMany({ data: sets.map((s, sort) => ({ ...s, sort })) });
   await db.dishCategory.createMany({

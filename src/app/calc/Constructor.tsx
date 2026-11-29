@@ -34,7 +34,7 @@ export function Constructor() {
   const r = useMemo(() => calc(cat, sel), [cat, sel]);
   const ev = cat.events.find((e) => e.id === sel.ev);
   const evName = ev ? (lang === 'kk' ? ev.nameKk : ev.name) : '';
-  const hall = cat.halls.find((h) => h.id === r.hall);
+  const { hall, fits } = r;
   const included = new Set(r.set?.dishIds ?? []);
 
   // Рекомендации из БД (приор + тренды заявок)
@@ -117,8 +117,8 @@ export function Constructor() {
               <div className="hall-box">
                 <div>
                   <small>ПОДХОДИТ ДЛЯ {sel.guests} ГОСТЕЙ</small>
-                  <b>{r.hall === 'big' ? `${hall?.name} · до ${hall?.capacity}` : hall?.name}</b>
-                  <em>{r.hall === 'big' ? 'В Малом зале столько гостей не поместятся' : 'Уютнее для камерного торжества'}</em>
+                  <b>{hall?.name}{hall?.capacity ? ` · до ${hall.capacity}` : ''}</b>
+                  <em>{fits ? hall?.note : 'Для такого числа гостей менеджер подберёт вариант'}</em>
                 </div>
                 <span className="tag-dark">подобрано</span>
               </div>
@@ -198,7 +198,7 @@ export function Constructor() {
           <div className="row"><span className="k">Мероприятие</span><b>{evName}</b></div>
           <div className="row"><span className="k">Гости</span><b>{sel.guests} · {r.tables} столов</b></div>
           {sel.date && <div className="row"><span className="k">Дата</span><b>{sel.date.split('-').reverse().join('.')}</b></div>}
-          <div className="row"><span className="k">Зал</span><b>{r.hall === 'big' ? 'Большой' : 'Малый'}</b></div>
+          <div className="row"><span className="k">Зал</span><b>{hall?.name}</b></div>
           <div className="row"><span className="k">Сет</span><b>{r.set?.name} · {fmt(r.base)}</b></div>
           <div className="row"><span className="k">Добавлено</span><b>{r.lines.length ? r.lines.map((l) => l.label).join(', ') : '—'}</b></div>
           <div className="total"><span style={{ fontWeight: 600 }}>Итого</span><b>{fmt(r.total)}</b></div>
