@@ -20,7 +20,7 @@ export default async function Home() {
             <h1><T ru="Той в Royal Rose — до 1000 гостей" kk="Royal Rose-да той — 1000 қонаққа дейін" /></h1>
             <p><T ru="Выберите сет, посчитайте стоимость за минуту и узнайте свободные даты." kk="Сетті таңдаңыз, құнын бір минутта есептеңіз және бос күндерді біліңіз." /></p>
             <div className="btn-row">
-              <Link href="/constructor" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
+              <Link href="/calc" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
               <a href={waLink()} className="btn btn-white" target="_blank" rel="noopener"><T ru="Написать в WhatsApp" kk="WhatsApp-қа жазу" /></a>
             </div>
           </div>
@@ -38,7 +38,7 @@ export default async function Home() {
         <p className="lead sec-head"><T ru="Нажмите — конструктор откроется уже под ваше мероприятие." kk="Басыңыз — конструктор сіздің іс-шараңызға бейімделіп ашылады." /></p>
         <div className="grid g-events">
           {cat.events.map((e) => (
-            <Link key={e.id} className="event-card" href={e.id === 'kyz' ? '/kyz-uzatu' : `/constructor?event=${e.id}`}>
+            <Link key={e.id} className="event-card" href={e.id === 'kyz' ? '/kyz-uzatu' : `/calc?event=${e.id}`}>
               <b><T ru={e.name} kk={e.nameKk} /></b>
               <span aria-hidden="true">→</span>
             </Link>
@@ -59,7 +59,7 @@ export default async function Home() {
                   <span className="price">от {fmt(s.pricePerGuest)}</span>
                 </div>
                 <p className="muted small">{s.description} [Состав]</p>
-                <Link href={`/constructor?set=${s.id}`} className={`btn ${i === 0 ? 'btn-chip' : ''}`} style={{ marginTop: 6 }}>
+                <Link href={`/calc?set=${s.id}`} className={`btn ${i === 0 ? 'btn-chip' : ''}`} style={{ marginTop: 6 }}>
                   <T ru="Посчитать с этим сетом" kk="Осы сетпен есептеу" />
                 </Link>
               </div>
@@ -145,7 +145,7 @@ export default async function Home() {
             <p>{BUSINESS.address} · {BUSINESS.hours} · {BUSINESS.parking}</p>
           </div>
           <div className="btn-row">
-            <Link href="/constructor" className="btn btn-white"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
+            <Link href="/calc" className="btn btn-white"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
             <a href={waLink()} className="btn btn-dark2" target="_blank" rel="noopener">WhatsApp</a>
           </div>
         </div>

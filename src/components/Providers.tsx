@@ -91,7 +91,7 @@ export function Providers({ catalog, children }: { catalog: Catalog; children: R
     if (sel.date) p.set('date', sel.date);
     if (sel.addons.length) p.set('a', sel.addons.join(','));
     if (sel.dishes.length) p.set('d', sel.dishes.join(','));
-    return `${location.origin}/constructor?${p}`;
+    return `${location.origin}/calc?${p}`;
   }, [sel]);
 
   const calcApi = useMemo(

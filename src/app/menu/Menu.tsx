@@ -118,7 +118,7 @@ export function Menu() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <span style={{ fontSize: 22, fontWeight: 800 }}>+ {fmt(sum)}</span>
-            <Link href="/constructor?step=4" className="btn btn-white btn-sm" style={{ padding: '12px 18px' }}>Добавить в расчёт</Link>
+            <Link href="/calc?step=4" className="btn btn-white btn-sm" style={{ padding: '12px 18px' }}>Добавить в расчёт</Link>
           </div>
         </div>
       </div>

@@ -32,7 +32,7 @@ export default async function KyzUzatu() {
             <h1 style={{ fontSize: 50 }}><T ru="Проводите дочь красиво — без лишних хлопот" kk="Қызыңызды әдемі ұзатыңыз — артық уайымсыз" /></h1>
             <p><T ru="Зал, сет на стол, декор и фотозона в одном расчёте. Сумма — за минуту." kk="Зал, үстелге сет, декор және фотозона — бір есепте. Сома — бір минутта." /></p>
             <div className="btn-row">
-              <Link href="/constructor?event=kyz&set=s27" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
+              <Link href="/calc?event=kyz&set=s27" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
               <a href={waLink('Здравствуйте! Хочу узнать свободные даты на қыз ұзату.')} className="btn btn-white" target="_blank" rel="noopener"><T ru="Узнать свободные даты" kk="Бос күндерді білу" /></a>
             </div>
           </div>
@@ -72,7 +72,7 @@ export default async function KyzUzatu() {
             <h2 style={{ fontSize: 30 }}><T ru="Посчитайте свой қыз ұзату" kk="Қыз ұзатуыңызды есептеңіз" /></h2>
             <p><T ru="Конструктор откроется уже настроенным под қыз ұзату." kk="Конструктор қыз ұзатуға бейімделіп ашылады." /></p>
           </div>
-          <Link href="/constructor?event=kyz&set=s27" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>
+          <Link href="/calc?event=kyz&set=s27" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>
         </div>
       </section>
 

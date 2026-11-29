@@ -40,7 +40,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
           <button className="lang" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>RU</button>
           <button className="lang" aria-pressed={lang === 'kk'} onClick={() => setLang('kk')}>ҚАЗ</button>
           {cta && (
-            <Link href="/constructor" className="btn btn-sm">
+            <Link href="/calc" className="btn btn-sm">
               <T ru="Рассчитать той" kk="Тойды есептеу" />
             </Link>
           )}
@@ -58,7 +58,7 @@ export function FloatingContact() {
         <span className="fab-ico"><WaIcon /></span>
       </a>
       <div className="mbar">
-        <Link href="/constructor" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
+        <Link href="/calc" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
         <a className="wa" href={waLink()} aria-label="WhatsApp" target="_blank" rel="noopener"><WaIcon size={24} color="#161616" /></a>
       </div>
     </>
