@@ -1,18 +1,48 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { T, useCatalog, useLang } from '@/components/ctx';
 import { useCart } from './store';
 import { useRecs } from '@/modules/recommendations/useRecs';
 import type { Rec } from '@/modules/recommendations/rules';
 import { track } from './track';
-import { clampGuests, fmt, fmtShort, TABLE_SIZE } from '@/lib/pricing';
+import { clampGuests, fmt, fmtShort, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
 import { waLink, waShare } from '@/lib/contact';
+
+/** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
+function GuestsInput() {
+  const { sel, update } = useCart();
+  const [draft, setDraft] = useState<string | null>(null); // то, что набирается прямо сейчас
+  const commit = () => {
+    if (draft !== null) update({ guests: clampGuests(Number(draft) || sel.guests) });
+    setDraft(null);
+  };
+  return (
+    <div className="stepper sm">
+      <button aria-label="Меньше гостей" onClick={() => { setDraft(null); update({ guests: clampGuests(sel.guests - 10) }); }}>−</button>
+      <input
+        className="guests-input" inputMode="numeric" pattern="[0-9]*" aria-label="Количество гостей"
+        value={draft ?? String(sel.guests)}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+          const n = Number(digits);
+          setDraft(n > MAX_GUESTS ? String(MAX_GUESTS) : digits);
+          if (n >= MIN_GUESTS) update({ guests: clampGuests(n) });
+        }}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <button aria-label="Больше гостей" onClick={() => { setDraft(null); update({ guests: clampGuests(sel.guests + 10) }); }}>+</button>
+    </div>
+  );
+}
 
 /**
  * Содержимое «Ваш той». variant: side — липкая панель на десктопе, sheet — шторка на телефоне,
  * summary — только сводка (для /calc, там своя форма и рекомендации не нужны).
+ * Заголовок и итог с кнопками закреплены, середина прокручивается (на невысоких экранах).
  */
 export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }) {
   const cat = useCatalog();
@@ -50,116 +80,115 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
         </div>
       )}
 
-      {/* 1. Мероприятие */}
-      <section className="cart-sec">
-        <div className="cart-cap"><T ru="Мероприятие" kk="Іс-шара" /></div>
-        <div className="chips" role="group" aria-label="Мероприятие">
-          {cat.events.map((e) => (
-            <button key={e.id} className="chip" aria-pressed={sel.ev === e.id} onClick={() => update({ ev: sel.ev === e.id ? '' : e.id })}>
-              {lang === 'kk' ? e.nameKk : e.name}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. Сет */}
-      <section className="cart-sec">
-        <div className="cart-cap"><T ru="Сет" kk="Сет" /></div>
-        <div className="seg" role="group" aria-label="Сет">
-          {cat.sets.map((s) => (
-            <button key={s.id} aria-pressed={sel.set === s.id} onClick={() => update({ set: s.id })}>
-              <b>{s.name}</b><span>{fmt(s.pricePerGuest)} / гость</span>
-            </button>
-          ))}
-        </div>
-        <details className="cart-more">
-          <summary>Что входит</summary>
-          <p>{r.set?.description}</p>
-          {includedNames.length > 0 && <p>Дополнительно к Классике: {includedNames.join(', ')}.</p>}
-        </details>
-      </section>
-
-      {/* 3. Гости, столы, зал */}
-      <section className="cart-sec">
-        <div className="cart-cap"><T ru="Гости" kk="Қонақтар" /></div>
-        <div className="stepper sm">
-          <button aria-label="Меньше гостей" onClick={() => update({ guests: clampGuests(sel.guests - 10) })}>−</button>
-          <span aria-live="polite">{sel.guests}</span>
-          <button aria-label="Больше гостей" onClick={() => update({ guests: clampGuests(sel.guests + 10) })}>+</button>
-        </div>
-        <div className="cart-sub">{r.tables} столов · по {TABLE_SIZE} гостей за столом</div>
-        <label className="cart-hall">
-          <span>Зал</span>
-          <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
-            <option value="">Авто — {r.autoHall?.name}</option>
-            {r.suitable.map((h) => <option key={h.id} value={h.id}>{h.name} (до {h.capacity})</option>)}
-          </select>
-        </label>
-        <div className="cart-sub">{r.hall?.name}: {hallNote}</div>
-      </section>
-
-      {/* 4. Добавлено */}
-      <section className="cart-sec cart-grow">
-        <div className="cart-cap"><T ru="Добавлено" kk="Қосылды" /></div>
-        {r.lines.length === 0 ? (
-          <div className="cart-sub">Пока ничего. Добавляйте блюда и услуги из меню и рекомендаций.</div>
-        ) : (
-          <ul className="cart-list">
-            {r.lines.map((l) => (
-              <li key={`${l.kind}:${l.id}`}>
-                <span>{l.label}</span>
-                <b>{fmt(l.price)}</b>
-                <button aria-label={`Убрать: ${l.label}`} onClick={() => remove(l.kind, l.id)}>×</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* 5. Итого */}
-      <div className="cart-total">
-        <span><T ru="Итого ≈" kk="Барлығы ≈" /></span>
-        <b>{fmt(r.total)}</b>
-      </div>
-
-      {/* 6. Рекомендации */}
-      {variant !== 'summary' && recs.length > 0 && (
+      <div className="cart-body">
+        {/* 1. Мероприятие */}
         <section className="cart-sec">
-          <div className="cart-cap row">
-            <span><T ru="Рекомендуем" kk="Ұсынамыз" /></span>
-            <span className="arrows">
-              <button aria-label="Назад" onClick={() => track_.current?.scrollBy({ left: -170, behavior: 'smooth' })}>‹</button>
-              <button aria-label="Вперёд" onClick={() => track_.current?.scrollBy({ left: 170, behavior: 'smooth' })}>›</button>
-            </span>
-          </div>
-          <div className="recs" ref={track_}>
-            {recs.map((x) => (
-              <div key={x.key} className="rec">
-                <b>{x.label}</b>
-                <span className="muted">{x.hint}</span>
-                <button onClick={() => takeRec(x)}>+ {fmtShort(x.amount)}</button>
-              </div>
+          <div className="cart-cap"><T ru="Мероприятие" kk="Іс-шара" /></div>
+          <div className="chips" role="group" aria-label="Мероприятие">
+            {cat.events.map((e) => (
+              <button key={e.id} className="chip" aria-pressed={sel.ev === e.id} onClick={() => update({ ev: sel.ev === e.id ? '' : e.id })}>
+                {lang === 'kk' ? e.nameKk : e.name}
+              </button>
             ))}
           </div>
         </section>
-      )}
 
-      {/* 7. Действия */}
-      {variant !== 'summary' && (
-        <div className="cart-actions">
-          <Link href="/calc" className="btn" onClick={() => setSheet(false)}>
-            <T ru="Рассчитать и забронировать" kk="Есептеп брондау" />
-          </Link>
-          <a className="btn btn-chip" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.
-Гостей: ${sel.guests}, сет: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>Спросить про дату в WhatsApp</a>
-          {present && <button className="btn btn-chip" onClick={sendToCouple}>Отправить паре</button>}
+        {/* 2. Сет */}
+        <section className="cart-sec">
+          <div className="cart-cap"><T ru="Сет" kk="Сет" /></div>
+          <div className="seg" role="group" aria-label="Сет">
+            {cat.sets.map((s) => (
+              <button key={s.id} aria-pressed={sel.set === s.id} onClick={() => update({ set: s.id })}>
+                <b>{s.name}</b><span>{fmt(s.pricePerGuest)} / гость</span>
+              </button>
+            ))}
+          </div>
+          <details className="cart-more">
+            <summary>Что входит</summary>
+            <p>{r.set?.description}</p>
+            {includedNames.length > 0 && <p>Дополнительно к Классике: {includedNames.join(', ')}.</p>}
+          </details>
+        </section>
+
+        {/* 3. Гости, столы, зал */}
+        <section className="cart-sec">
+          <div className="cart-cap"><T ru="Гости" kk="Қонақтар" /></div>
+          <GuestsInput />
+          <div className="cart-sub">{r.tables} столов · по {TABLE_SIZE} гостей за столом</div>
+          <label className="cart-hall">
+            <span>Зал</span>
+            <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
+              <option value="">Авто — {r.autoHall?.name}</option>
+              {r.suitable.map((h) => <option key={h.id} value={h.id}>{h.name} (до {h.capacity})</option>)}
+            </select>
+          </label>
+          <div className="cart-sub">{r.hall?.name}: {hallNote}</div>
+        </section>
+
+        {/* 4. Добавлено */}
+        <section className="cart-sec">
+          <div className="cart-cap"><T ru="Добавлено" kk="Қосылды" /></div>
+          {r.lines.length === 0 ? (
+            <div className="cart-sub">Пока ничего. Добавляйте блюда и услуги из меню и рекомендаций.</div>
+          ) : (
+            <ul className="cart-list">
+              {r.lines.map((l) => (
+                <li key={`${l.kind}:${l.id}`}>
+                  <span>{l.label}</span>
+                  <b>{fmt(l.price)}</b>
+                  <button aria-label={`Убрать: ${l.label}`} onClick={() => remove(l.kind, l.id)}>×</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* 6. Рекомендации */}
+        {variant !== 'summary' && recs.length > 0 && (
+          <section className="cart-sec">
+            <div className="cart-cap row">
+              <span><T ru="Рекомендуем" kk="Ұсынамыз" /></span>
+              <span className="arrows">
+                <button aria-label="Назад" onClick={() => track_.current?.scrollBy({ left: -170, behavior: 'smooth' })}>‹</button>
+                <button aria-label="Вперёд" onClick={() => track_.current?.scrollBy({ left: 170, behavior: 'smooth' })}>›</button>
+              </span>
+            </div>
+            <div className="recs" ref={track_}>
+              {recs.map((x) => (
+                <div key={x.key} className="rec">
+                  <b>{x.label}</b>
+                  <span className="muted">{x.hint}</span>
+                  <button onClick={() => takeRec(x)}>+ {fmtShort(x.amount)}</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* 5 и 7. Итог и действия всегда на виду */}
+      <div className="cart-foot">
+        <div className="cart-total">
+          <span><T ru="Итого ≈" kk="Барлығы ≈" /></span>
+          <b>{fmt(r.total)}</b>
         </div>
-      )}
+        {variant !== 'summary' && (
+          <div className="cart-actions">
+            <Link href="/calc" className="btn" onClick={() => setSheet(false)}>
+              <T ru="Рассчитать и забронировать" kk="Есептеп брондау" />
+            </Link>
+            <a className="cart-wa" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, сет: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
+              Спросить про дату в WhatsApp
+            </a>
+            {present && <button className="btn btn-chip" onClick={sendToCouple}>Отправить паре</button>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-/** Подключаем редактирование допов в /calc: те же переключатели, что в меню. */
+/** Редактирование допов в /calc: те же переключатели, что в меню. */
 export function AddonToggles() {
   const cat = useCatalog();
   const { sel, toggleAddon, toggleDish, result: r } = useCart();
