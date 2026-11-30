@@ -34,6 +34,15 @@ npm run dev
 
 `npm test` (Vitest): расчёт итога, подбор зала, сериализация ссылки, правила рекомендаций.
 
+## Предоплата (онлайн-оплата)
+
+Выключена по умолчанию. Заготовка: `server/payments.ts` (интерфейс `PaymentProvider`, демо-провайдер, `settlePayment`), таблица `Payment`, маршруты `/api/payments` (создать), `/api/payments/webhook` (уведомление банка), страницы `/pay/demo` и `/pay/result`.
+
+- Демо: `PAYMENTS_PROVIDER=demo` и `NEXT_PUBLIC_PAYMENTS_ENABLED=1`. Платёж paid → заявка `prepaid` → дата в календаре становится `booked`.
+- Боевой банк/агрегатор: новый класс `implements PaymentProvider` (создание платежа + проверка подписи уведомления), выбирается в `getProvider()`.
+- Размер предоплаты (`CONFIG.prepayment`, сейчас временно 10%) и реквизиты для оферты (`CONFIG.legal`) уточняются у заказчика.
+- Документы-шаблоны `/legal/offer|privacy|refund` лежат в `lib/legal.ts`, помечены как черновик, перед публикацией проверить юристу.
+
 ## Структура
 
 - `src/lib/` — чистая логика без зависимостей от сервера: `pricing.ts` (расчёт), `types.ts`, `contact.ts`
