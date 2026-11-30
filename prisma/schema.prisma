@@ -140,3 +140,21 @@ model EventLog {
   @@index([type, createdAt])
   @@index([sessionId])
 }
+
+// ── Платежи (предоплата) ─────────────────────────────────────────────────────
+// Провайдер (эквайринг) подключается через PaymentProvider в server/payments.ts.
+// Пока работает только демо-провайдер за флагом; боевой банк/агрегатор добавим по договору.
+model Payment {
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  leadId     String
+  amount     Int // тенге
+  provider   String
+  method     String? // visa | mastercard | kaspi | halyk | bcc, когда провайдер сообщит
+  status     String    @default("pending") // pending | paid | failed | cancelled
+  externalId String? // id платежа у провайдера
+  paidAt     DateTime?
+
+  @@index([leadId])
+  @@index([status, createdAt])
+}
