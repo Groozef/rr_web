@@ -66,6 +66,11 @@ export function Footer() {
         <a href={LINKS.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
         <a href={LINKS.instagramResto} target="_blank" rel="noopener">Resto Bar · Instagram</a>
       </nav>
+      <nav className="footer-legal" aria-label="Документы">
+        <Link href="/legal/offer"><T ru="Оферта" kk="Оферта" /></Link>
+        <Link href="/legal/privacy"><T ru="Политика конфиденциальности" kk="Құпиялылық саясаты" /></Link>
+        <Link href="/legal/refund"><T ru="Предоплата и возврат" kk="Алдын ала төлем және қайтару" /></Link>
+      </nav>
     </footer>
   );
 }
