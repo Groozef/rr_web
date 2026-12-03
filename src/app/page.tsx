@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getCatalog } from '@/server/catalog';
 import { Header, FloatingContact, Footer } from '@/components/Chrome';
 import { T } from '@/components/ctx';
-import { SetCards, ExtrasBlock } from '@/components/HomeClient';
+import { SetCards, ExtrasBlock, KnowBlock, Faq, HallNote } from '@/components/HomeClient';
 import { Shell } from '@/modules/configurator/Shell';
 import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 import { CONFIG } from '@/lib/config';
@@ -18,9 +18,9 @@ export default async function Home() {
       {/* Первый экран: на всю ширину, панель «Ваш банкет» начинается ниже */}
       <section className="wrap" style={{ paddingTop: 20 }}>
         <div className="hero">
-          <div className="hero-ph">ВИДЕО / ФОТО ЗАЛА С ГОСТЯМИ</div>
+          <div className="hero-ph"><T ru="ВИДЕО / ФОТО ЗАЛА С ГОСТЯМИ" /></div>
           <div className="hero-body">
-            <h1><T ru={`Банкеты и мероприятия в Royal Rose — до ${CONFIG.maxGuests} гостей`} kk={`Royal Rose-да банкеттер мен іс-шаралар — ${CONFIG.maxGuests} қонаққа дейін`} /></h1>
+            <h1><T ru={`Банкеты и мероприятия в Royal Rose — до ${CONFIG.maxGuests} гостей`} kk={`Royal Rose-да банкеттер мен іс-шаралар — ${CONFIG.maxGuests} қонаққа дейін`} en={`Banquets and events at Royal Rose — up to ${CONFIG.maxGuests} guests`} /></h1>
             <p><T ru="Выберите меню, посчитайте стоимость за минуту и оставьте заявку: менеджер проконсультирует и подтвердит дату." kk="Мәзірді таңдаңыз, құнын бір минутта есептеңіз және өтінім қалдырыңыз: менеджер кеңес беріп, күнді растайды." /></p>
             <div className="btn-row">
               <Link href="/calc" className="btn"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>
@@ -60,7 +60,7 @@ export default async function Home() {
                   <div className="ph ar-43" />
                   <div className="row-between" style={{ padding: '16px 18px', alignItems: 'center' }}>
                     <h3 style={{ fontSize: 18, fontWeight: 800 }}>{h.name}</h3>
-                    <span style={{ fontWeight: 700, fontSize: 14 }}>{h.note}</span>
+                    <span style={{ fontWeight: 700, fontSize: 14 }}><HallNote text={h.note ?? ''} /></span>
                   </div>
                 </article>
               ))}
@@ -69,17 +69,7 @@ export default async function Home() {
 
           <section id="rules" className="section">
             <h2 className="h2 sec-head"><T ru="Важно знать" kk="Білу маңызды" /></h2>
-            <div className="card know">
-              <ul>
-                <li><b>За столом не более 12 гостей.</b> Расчёт ведётся не менее чем за 80% от заявленного числа гостей.</li>
-                <li><b>Блюда и закуски свои приносить нельзя</b>: вся кухня ресторана. Напитки (бар) можно приносить свои.</li>
-                <li><b>Оформление</b> выполняют специалисты ресторана (Decor Studio) или письменно согласованные партнёры, согласование за 14 дней.</li>
-              </ul>
-              <div className="btn-row">
-                <Link href="/rules/rules" className="btn btn-chip btn-sm">Правила проведения мероприятий</Link>
-                <Link href="/rules/penalties" className="btn btn-chip btn-sm">Правила и штрафные санкции</Link>
-              </div>
-            </div>
+            <KnowBlock />
           </section>
 
           <section className="section">
@@ -94,29 +84,22 @@ export default async function Home() {
           <section className="section">
             <div className="row-between sec-head">
               <h2 className="h2"><T ru="Отзывы" kk="Пікірлер" /></h2>
-              <a className="muted" style={{ fontWeight: 600 }} href={LINKS.gisReviews} target="_blank" rel="noopener">★ {BUSINESS.rating} · {BUSINESS.ratingCount} оценок в 2ГИС →</a>
+              <a className="muted" style={{ fontWeight: 600 }} href={LINKS.gisReviews} target="_blank" rel="noopener">★ {BUSINESS.rating} · {BUSINESS.ratingCount} <T ru="оценок в 2ГИС" /> →</a>
             </div>
             <div className="grid fixed-3">
               {homeReviews.map((r) => (
                 <figure key={r.id} className="card review" style={{ margin: 0 }}>
                   <blockquote style={{ margin: '0 0 12px', lineHeight: 1.6 }}>«{r.text}»</blockquote>
-                  <small>{r.author} · отзыв из 2ГИС</small>
+                  <small>{r.author} · <T ru="отзыв из 2ГИС" /></small>
                 </figure>
               ))}
             </div>
-            <div className="ph" style={{ borderRadius: 22, minHeight: 120, marginTop: 12 }}>ВИДЕО-ОТЗЫВ</div>
+            <div className="ph" style={{ borderRadius: 22, minHeight: 120, marginTop: 12 }}><T ru="ВИДЕО-ОТЗЫВ" /></div>
           </section>
 
           <section id="faq" className="section hide-present">
             <h2 className="h2 sec-head"><T ru="Частые вопросы" kk="Жиі қойылатын сұрақтар" /></h2>
-            <div className="faq">
-              <details><summary>Как забронировать дату?</summary><p>Оставьте заявку на сайте или напишите в WhatsApp: менеджер свяжется с вами, проконсультирует, подтвердит свободную дату и обсудит условия брони.</p></details>
-              <details><summary>Сколько гостей за одним столом?</summary><p>Не более 12 человек за столом. Каждое дополнительное место оплачивается по цене за гостя.</p></details>
-              <details><summary>Можно ли принести свои напитки или еду?</summary><p>Блюда и закуски приносить нельзя: вся кухня ресторана. Напитки можно приносить свои. В меню VIP и Luxury напитки без ограничений уже включены.</p></details>
-              <details><summary>Можно ли пригласить своего декоратора?</summary><p>Оформление выполняют специалисты ресторана (Decor Studio) или письменно согласованные партнёры. Согласование не позднее чем за 14 дней, решение остаётся за администрацией.</p></details>
-              <details><summary>Что если придёт меньше гостей, чем заявлено?</summary><p>Расчёт производится не менее чем за 80% от заявленного числа гостей. Уменьшить число гостей позднее чем за 14 дней до мероприятия нельзя.</p></details>
-              <details><summary>Как узнать свободные даты?</summary><p>Свободные даты менеджер подтверждает на консультации: оставьте заявку или напишите в WhatsApp, ответим в течение дня.</p></details>
-            </div>
+            <Faq />
           </section>
 
           <section className="section" style={{ paddingBottom: 40 }}>

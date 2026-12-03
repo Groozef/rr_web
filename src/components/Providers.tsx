@@ -5,7 +5,7 @@ import type { Catalog } from '@/lib/types';
 import { CatalogCtx, LangCtx, type Lang } from './ctx';
 import { CartProvider } from '@/modules/configurator/store';
 
-export { T, useCatalog, useLang } from './ctx';
+export { T, useCatalog, useLang, useTr, useData } from './ctx';
 export { useCart } from '@/modules/configurator/store';
 
 export function Providers({ catalog, children }: { catalog: Catalog; children: React.ReactNode }) {
@@ -14,12 +14,12 @@ export function Providers({ catalog, children }: { catalog: Catalog; children: R
   useEffect(() => {
     try {
       const l = localStorage.getItem('rr_lang');
-      if (l === 'kk' || l === 'ru') setLangState(l);
+      if (l === 'kk' || l === 'ru' || l === 'en') setLangState(l);
     } catch {}
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'kk' ? 'kk' : 'ru';
+    document.documentElement.lang = lang;
   }, [lang]);
 
   const setLang = (l: Lang) => {

@@ -24,10 +24,11 @@ export function hallFor(halls: HallDTO[], guests: number, prefer?: string) {
 }
 
 /** Короткая сумма для плашек: «7,7 млн ₸», «450 тыс ₸». */
-export function fmtShort(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} млн ₸`;
-  if (n >= 1000) return `${Math.round(n / 1000)} тыс ₸`;
-  return `${n} ₸`;
+export function fmtShort(n: number, lang: string = 'ru') {
+  const en = lang === 'en';
+  if (n >= 1_000_000) { const v = (n / 1_000_000).toFixed(1); return en ? `${v.replace(/\.0$/, '')}M ₸` : `${v.replace('.', ',').replace(',0', '')} млн ₸`; }
+  if (n >= 1000) return en ? `${Math.round(n / 1000)}k ₸` : `${Math.round(n / 1000)} тыс ₸`;
+  return `${n} ₸`;
 }
 
 export const fmt = (n: number) =>
