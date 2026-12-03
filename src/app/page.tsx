@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getCatalog } from '@/server/catalog';
 import { Header, FloatingContact, Footer } from '@/components/Chrome';
 import { T } from '@/components/ctx';
-import { SetCards, PopularStrip } from '@/components/HomeClient';
+import { SetCards, ExtrasBlock } from '@/components/HomeClient';
 import { Shell } from '@/modules/configurator/Shell';
 import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 import { CONFIG } from '@/lib/config';
@@ -15,15 +15,15 @@ export default async function Home() {
     <div className="page-pad">
       <Header />
 
-      {/* Первый экран: на всю ширину, панель «Ваш той» начинается ниже */}
+      {/* Первый экран: на всю ширину, панель «Ваш банкет» начинается ниже */}
       <section className="wrap" style={{ paddingTop: 20 }}>
         <div className="hero">
           <div className="hero-ph">ВИДЕО / ФОТО ЗАЛА С ГОСТЯМИ</div>
           <div className="hero-body">
-            <h1><T ru={`Той в Royal Rose — до ${CONFIG.maxGuests} гостей`} kk={`Royal Rose-да той — ${CONFIG.maxGuests} қонаққа дейін`} /></h1>
-            <p><T ru="Выберите сет, посчитайте стоимость за минуту и узнайте свободные даты." kk="Сетті таңдаңыз, құнын бір минутта есептеңіз және бос күндерді біліңіз." /></p>
+            <h1><T ru={`Банкеты и мероприятия в Royal Rose — до ${CONFIG.maxGuests} гостей`} kk={`Royal Rose-да банкеттер мен іс-шаралар — ${CONFIG.maxGuests} қонаққа дейін`} /></h1>
+            <p><T ru="Выберите меню, посчитайте стоимость за минуту и узнайте свободные даты." kk="Мәзірді таңдаңыз, құнын бір минутта есептеңіз және бос күндерді біліңіз." /></p>
             <div className="btn-row">
-              <Link href="/calc" className="btn"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
+              <Link href="/calc" className="btn"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>
               <a href={waLink()} className="btn btn-white" target="_blank" rel="noopener"><T ru="Написать в WhatsApp" kk="WhatsApp-қа жазу" /></a>
             </div>
           </div>
@@ -39,18 +39,22 @@ export default async function Home() {
       <div className="wrap">
         <Shell>
           <section id="sets" className="section">
-            <h2 className="h2"><T ru="Сеты на стол" kk="Үстелге арналған сеттер" /></h2>
-            <p className="lead sec-head"><T ru="Цена за гостя, всё меню включено. Напитки и спиртное — ваши." kk="Бағасы қонаққа, мәзір түгел кіреді. Сусындар мен алкоголь — сіздікі." /></p>
+            <h2 className="h2"><T ru="Меню и цены" kk="Мәзір және бағалар" /></h2>
+            <p className="lead sec-head"><T ru="Цена за гостя. За столом до 12 гостей, свои продукты и напитки приносить нельзя." kk="Бағасы қонаққа. Бір үстелде 12 қонаққа дейін, өз тағамдарыңыз бен сусындарыңызды әкелуге болмайды." /></p>
             <SetCards />
           </section>
 
-          <section className="section-sm">
-            <PopularStrip />
+          <section className="section">
+            <div className="row-between sec-head">
+              <h2 className="h2" style={{ fontSize: 28 }}><T ru="Дополнительно" kk="Қосымша" /></h2>
+              <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Подробно о меню →" kk="Мәзір туралы толығырақ →" /></Link>
+            </div>
+            <ExtrasBlock />
           </section>
 
           <section id="halls" className="section">
             <h2 className="h2 sec-head"><T ru="Залы" kk="Залдар" /></h2>
-            <div className="grid fixed-2">
+            <div className="grid fixed-3">
               {cat.halls.map((h) => (
                 <article key={h.id} className="card" style={{ overflow: 'hidden' }}>
                   <div className="ph ar-43" />
@@ -63,16 +67,29 @@ export default async function Home() {
             </div>
           </section>
 
+          <section id="rules" className="section">
+            <h2 className="h2 sec-head"><T ru="Важно знать" kk="Білу маңызды" /></h2>
+            <div className="card know">
+              <ul>
+                <li><b>Аванс 50%.</b> Бронь вступает в силу после внесения аванса (гарантийного взноса). При отмене он не возвращается.</li>
+                <li><b>За столом не более 12 гостей.</b> Расчёт ведётся не менее чем за 80% от заявленного числа гостей.</li>
+                <li><b>Свои продукты и напитки нельзя.</b> Запрещено проносить еду, напитки, кальян и пиротехнику.</li>
+                <li><b>Оформление</b> выполняют специалисты ресторана (Decor Studio) или письменно согласованные партнёры, согласование за 14 дней.</li>
+                <li><b>Время работы:</b> {BUSINESS.hours.replace('ежедневно ', '')}. За превышение времени — 20 000 ₸ за каждые 10 минут.</li>
+              </ul>
+              <div className="btn-row">
+                <Link href="/rules/rules" className="btn btn-chip btn-sm">Правила проведения мероприятий</Link>
+                <Link href="/rules/penalties" className="btn btn-chip btn-sm">Правила и штрафные санкции</Link>
+              </div>
+            </div>
+          </section>
+
           <section className="section">
             <h2 className="h2 sec-head"><T ru="Как забронировать" kk="Қалай брондауға болады" /></h2>
             <div className="grid fixed-3">
-              <div className="card step-card"><div className="step-n">1</div><h3><T ru="Посчитайте той" kk="Тойды есептеңіз" /></h3><p className="muted small"><T ru="Сет, гости и допы — сумма сразу." kk="Сет, қонақтар және қосымшалар — сома бірден." /></p></div>
-              <div className="card step-card"><div className="step-n">2</div><h3><T ru="Посмотрите зал" kk="Залды көріңіз" /></h3><p className="muted small"><T ru="Менеджер пригласит на просмотр и дегустацию." kk="Менеджер көруге және дәм татуға шақырады." /></p></div>
-              <div className="card step-card">
-                <div className="step-n">3</div><h3><T ru="Закрепите дату" kk="Күнді бекітіңіз" /></h3>
-                <p className="muted small"><T ru="Предоплата — и дата ваша." kk="Алдын ала төлем — және күн сіздікі." /> [Условия]</p>
-                <p className="muted small" style={{ marginTop: 8 }}>{CONFIG.paymentNote}</p>
-              </div>
+              <div className="card step-card"><div className="step-n">1</div><h3><T ru="Посчитайте банкет" kk="Банкетті есептеңіз" /></h3><p className="muted small"><T ru="Меню, гости и допы — сумма сразу." kk="Мәзір, қонақтар және қосымшалар — сома бірден." /></p></div>
+              <div className="card step-card"><div className="step-n">2</div><h3><T ru="Согласуйте с менеджером" kk="Менеджермен келісіңіз" /></h3><p className="muted small"><T ru="Менеджер подтвердит дату и детали, пригласит на просмотр зала." kk="Менеджер күн мен бөлшектерді растайды, залды көруге шақырады." /></p></div>
+              <div className="card step-card"><div className="step-n">3</div><h3><T ru="Внесите аванс 50%" kk="50% аванс төлеңіз" /></h3><p className="muted small"><T ru="Дата закрепляется после аванса. Сроки и условия — в правилах." kk="Күн аванстан кейін бекітіледі. Мерзімдер мен шарттар — ережелерде." /></p></div>
             </div>
           </section>
 
@@ -95,10 +112,13 @@ export default async function Home() {
           <section id="faq" className="section hide-present">
             <h2 className="h2 sec-head"><T ru="Частые вопросы" kk="Жиі қойылатын сұрақтар" /></h2>
             <div className="faq">
-              <details><summary>Какая предоплата и когда вносить остаток?</summary><p>[Условия предоплаты]</p></details>
-              <details><summary>Сколько гостей за одним столом?</summary><p>За одним столом — 12 гостей.</p></details>
-              <details><summary>Можно ли свои напитки?</summary><p>Да, в сетах всё меню включено, напитки и спиртное — ваши. [Уточнить сбор]</p></details>
-              <details><summary>Как узнать свободные даты?</summary><p>Выберите дату в календаре при оформлении или напишите в WhatsApp — ответим в течение дня.</p></details>
+              <details><summary>Какой аванс и когда вносить остаток?</summary><p>Бронь вступает в силу после внесения аванса: 50% от сметной стоимости. Остаток и окончательный расчёт вносятся в сроки, указанные в <Link href="/rules/rules" style={{ textDecoration: 'underline' }}>правилах проведения мероприятий</Link>.</p></details>
+              <details><summary>Вернут ли аванс, если мероприятие отменится?</summary><p>Нет, гарантийный взнос не возвращается. Перенос даты возможен по условиям из правил. Подробности и размеры неустойки при поздней отмене — в <Link href="/rules/rules" style={{ textDecoration: 'underline' }}>правилах</Link>.</p></details>
+              <details><summary>Сколько гостей за одним столом?</summary><p>Не более 12 человек за столом. Каждое дополнительное место оплачивается по цене за гостя.</p></details>
+              <details><summary>Можно ли принести свои напитки или еду?</summary><p>Нет. Запрещено проносить в зал любые продукты и напитки, кальян и пиротехнику. За нарушение предусмотрен штраф 300 000 ₸ и удаление. В меню VIP и Luxury напитки без ограничений уже включены.</p></details>
+              <details><summary>Можно ли пригласить своего декоратора?</summary><p>Оформление выполняют специалисты ресторана (Decor Studio) или письменно согласованные партнёры. Согласование не позднее чем за 14 дней, решение остаётся за администрацией.</p></details>
+              <details><summary>Что если придёт меньше гостей, чем заявлено?</summary><p>Расчёт производится не менее чем за 80% от заявленного числа гостей. Уменьшить число гостей позднее чем за 14 дней до мероприятия нельзя.</p></details>
+              <details><summary>Как узнать свободные даты?</summary><p>Выберите дату в календаре при оформлении или напишите в WhatsApp: ответим в течение дня. Окончательно дату подтверждает менеджер.</p></details>
             </div>
           </section>
 
@@ -106,11 +126,11 @@ export default async function Home() {
             <div className="cta">
               <div>
                 <img className="logo-full" src="/royal-rose-logos/rr-full-white.png" alt="Royal Rose" width={148} height={110} />
-                <h2><T ru="Посчитайте свой той" kk="Тойыңызды есептеңіз" /></h2>
+                <h2><T ru="Посчитайте свой банкет" kk="Банкетіңізді есептеңіз" /></h2>
                 <p>{BUSINESS.address} · {BUSINESS.hours} · {BUSINESS.parking}</p>
               </div>
               <div className="btn-row">
-                <Link href="/calc" className="btn btn-white"><T ru="Рассчитать той" kk="Тойды есептеу" /></Link>
+                <Link href="/calc" className="btn btn-white"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>
                 <a href={waLink()} className="btn btn-dark2" target="_blank" rel="noopener">WhatsApp</a>
               </div>
             </div>

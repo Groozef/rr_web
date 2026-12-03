@@ -40,7 +40,7 @@ function GuestsInput() {
 }
 
 /**
- * Содержимое «Ваш той». variant: side — липкая панель на десктопе, sheet — шторка на телефоне,
+ * Содержимое «Ваш банкет». variant: side — липкая панель на десктопе, sheet — шторка на телефоне,
  * summary — только сводка (для /calc, там своя форма и рекомендации не нужны).
  * Заголовок и итог с кнопками закреплены, середина прокручивается (на невысоких экранах).
  */
@@ -52,7 +52,6 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
   const recs = useRecs(variant === 'side' ? panelOpen : variant === 'sheet' ? sheet : false);
   const track_ = useRef<HTMLDivElement>(null);
 
-  const includedNames = (r.set?.dishIds ?? []).map((id) => cat.dishes.find((d) => d.id === id)?.name).filter(Boolean);
   const hallNote = !r.hall ? '' : !r.fits ? 'Для такого числа гостей менеджер подберёт вариант' : r.isAuto ? `подобран по числу гостей · до ${r.hall.capacity}` : 'выбран вами';
 
   const takeRec = (x: Rec) => {
@@ -65,14 +64,14 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
   const sendToCouple = async () => {
     const url = shareUrl();
     try { await navigator.clipboard.writeText(url); } catch {}
-    window.open(waShare(`Ваш расчёт тоя в Royal Rose (≈ ${fmt(r.total)}): ${url}`), '_blank', 'noopener');
+    window.open(waShare(`Ваш расчёт банкета в Royal Rose (≈ ${fmt(r.total)}): ${url}`), '_blank', 'noopener');
   };
 
   return (
     <div className={`cart cart-${variant}`}>
       {variant !== 'summary' && (
         <div className="cart-head">
-          <h2><T ru="Ваш той" kk="Сіздің тойыңыз" /></h2>
+          <h2><T ru="Ваш банкет" kk="Сіздің банкетіңіз" /></h2>
           {variant === 'side' && !present && (
             <button className="cart-x" onClick={closePanel} aria-label="Свернуть панель">Свернуть ›</button>
           )}
@@ -95,8 +94,8 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
 
         {/* 2. Сет */}
         <section className="cart-sec">
-          <div className="cart-cap"><T ru="Сет" kk="Сет" /></div>
-          <div className="seg" role="group" aria-label="Сет">
+          <div className="cart-cap"><T ru="Меню" kk="Мәзір" /></div>
+          <div className="seg" role="group" aria-label="Меню">
             {cat.sets.map((s) => (
               <button key={s.id} aria-pressed={sel.set === s.id} onClick={() => update({ set: s.id })}>
                 <b>{s.name}</b><span>{fmt(s.pricePerGuest)} / гость</span>
@@ -104,9 +103,12 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             ))}
           </div>
           <details className="cart-more">
-            <summary>Что входит</summary>
-            <p>{r.set?.description}</p>
-            {includedNames.length > 0 && <p>Дополнительно к Классике: {includedNames.join(', ')}.</p>}
+            <summary>Что входит в меню {r.set?.name}</summary>
+            <ul className="set-sections">
+              {r.set?.sections.map((s) => (
+                <li key={s.title}><b>{s.title}</b><span>{s.lines.join(' · ')}</span></li>
+              ))}
+            </ul>
           </details>
         </section>
 
@@ -129,7 +131,7 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
         <section className="cart-sec">
           <div className="cart-cap"><T ru="Добавлено" kk="Қосылды" /></div>
           {r.lines.length === 0 ? (
-            <div className="cart-sub">Пока ничего. Добавляйте блюда и услуги из меню и рекомендаций.</div>
+            <div className="cart-sub">Пока ничего. Дополнительные услуги можно добавить на странице или из рекомендаций.</div>
           ) : (
             <ul className="cart-list">
               {r.lines.map((l) => (
@@ -177,7 +179,7 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             <Link href="/calc" className="btn" onClick={() => setSheet(false)}>
               <T ru="Рассчитать и забронировать" kk="Есептеп брондау" />
             </Link>
-            <a className="cart-wa" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, сет: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
+            <a className="cart-wa" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, меню: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
               Спросить про дату в WhatsApp
             </a>
             {present && <button className="btn btn-chip" onClick={sendToCouple}>Отправить паре</button>}
@@ -201,7 +203,7 @@ export function AddonToggles() {
           <b style={{ fontWeight: 600 }}>{sel.addons.includes(a.id) ? '✓' : '+'} {a.name}</b><span>{fmt(a.price)}</span>
         </button>
       ))}
-      <div className="cart-cap" style={{ marginTop: 12 }}>Блюда на стол</div>
+      {cat.dishes.length > 0 && <div className="cart-cap" style={{ marginTop: 12 }}>Блюда на стол</div>}
       {cat.dishes.filter((d) => d.popular).map((d) =>
         included.has(d.id) ? (
           <div key={d.id} className="toggle included"><b style={{ fontWeight: 600 }}>✓ {d.name}</b><span>в сете</span></div>

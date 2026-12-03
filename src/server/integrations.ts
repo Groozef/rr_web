@@ -27,18 +27,4 @@ class NoopCrm implements CrmClient {
 // TODO(AmoCRM): когда будет доступ — класс AmoCrm implements CrmClient (POST /api/v4/leads/complex)
 export const crm: CrmClient = new NoopCrm();
 
-// ── Платежи ──────────────────────────────────────────────────────────────────
-export type PaymentMethodId = 'visa' | 'mastercard' | 'kaspi' | 'halyk' | 'bcc';
-
-export interface PaymentProvider {
-  createPayment(input: {
-    leadId: string;
-    amount: number;
-    method: PaymentMethodId;
-    returnUrl: string;
-  }): Promise<{ paymentUrl: string; externalId: string }>;
-  // + webhook-обработчик подтверждения оплаты
-}
-
-// TODO(payments): подключить эквайринг (карты Visa/Mastercard, Kaspi Pay, Halyk, БЦК)
-export const payments: PaymentProvider | null = null;
+// Онлайн-оплаты на сайте не будет: бронь подтверждает менеджер, аванс вносится по правилам ресторана.

@@ -19,7 +19,7 @@ export function MobileCart() {
   const startY = useRef<number | null>(null);
 
   const ev = cat.events.find((e) => e.id === sel.ev);
-  const title = ev ? (lang === 'kk' ? ev.nameKk : ev.name) : 'Ваш той';
+  const title = ev ? (lang === 'kk' ? ev.nameKk : ev.name) : 'Ваш банкет';
 
   useEffect(() => { setSheet(false); }, [pathname, setSheet]);
   useEffect(() => {
@@ -51,7 +51,7 @@ export function MobileCart() {
       </div>
 
       {sheet && (
-        <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label="Ваш той">
+        <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label="Ваш банкет">
           <div className="sheet-back" onClick={() => setSheet(false)} />
           <div className="sheet" style={{ transform: `translateY(${drag}px)`, transition: drag ? 'none' : undefined }}>
             <div className="sheet-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>

@@ -15,11 +15,13 @@ export const metadata: Metadata = {
 
 export default async function KyzUzatu() {
   const cat = await getCatalog();
-  const premium = cat.sets.find((s) => s.id === 's27');
-  const pick = (id: string) => cat.addons.find((a) => a.id === id);
+  const vip = cat.sets.find((s) => s.id === 'vip');
+  const luxury = cat.sets.find((s) => s.id === 'luxury');
+  const equip = cat.addons.find((a) => a.id === 'equip');
   const cards = [
-    { name: `Сет «${premium?.name}»`, price: premium ? `от ${fmt(premium.pricePerGuest)} на гостя` : '' },
-    ...['decor', 'zone', 'photo'].map((id) => ({ name: pick(id)?.name ?? '', price: pick(id) ? fmt(pick(id)!.price) : '' })),
+    ...[vip, luxury].filter(Boolean).map((s) => ({ name: `Меню ${s!.name}`, price: `${fmt(s!.pricePerGuest)} за гостя`, note: s!.description })),
+    { name: 'Оборудование', price: equip ? `от ${fmt(Math.min(...Object.values(equip.hallPrices ?? { x: equip.price })))}` : '', note: 'Свет, звук и кино-съёмка (2 камеры), цена зависит от зала' },
+    { name: 'Decor Studio', price: 'по запросу', note: 'Оформление зала живыми цветами, цифровое украшение, выход' },
   ];
 
   return (
@@ -34,7 +36,7 @@ export default async function KyzUzatu() {
             <h1 style={{ fontSize: 50 }}><T ru="Проводите дочь красиво — без лишних хлопот" kk="Қызыңызды әдемі ұзатыңыз — артық уайымсыз" /></h1>
             <p><T ru="Зал, сет на стол, декор и фотозона в одном расчёте. Сумма — за минуту." kk="Зал, үстелге сет, декор және фотозона — бір есепте. Сома — бір минутта." /></p>
             <div className="btn-row">
-              <Link href="/calc?event=kyz&set=s27" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
+              <Link href="/calc?event=kyz&set=vip" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
               <a href={waLink('Здравствуйте! Хочу узнать свободные даты на қыз ұзату.')} className="btn btn-white" target="_blank" rel="noopener"><T ru="Узнать свободные даты" kk="Бос күндерді білу" /></a>
             </div>
           </div>
@@ -49,7 +51,8 @@ export default async function KyzUzatu() {
               <div className="ph ar-43" />
               <div style={{ padding: 16 }}>
                 <h3 style={{ fontSize: 17 }}>{c.name}</h3>
-                <p className="muted" style={{ marginTop: 6, fontSize: 14 }}>{c.price} <span style={{ fontSize: 12 }}>(демо)</span></p>
+                <p style={{ marginTop: 6, fontSize: 15, fontWeight: 700 }}>{c.price}</p>
+                <p className="muted" style={{ marginTop: 4, fontSize: 13, lineHeight: 1.5 }}>{c.note}</p>
               </div>
             </div>
           ))}
@@ -78,7 +81,7 @@ export default async function KyzUzatu() {
             <h2 style={{ fontSize: 30 }}><T ru="Посчитайте свой қыз ұзату" kk="Қыз ұзатуыңызды есептеңіз" /></h2>
             <p><T ru="Конструктор откроется уже настроенным под қыз ұзату." kk="Конструктор қыз ұзатуға бейімделіп ашылады." /></p>
           </div>
-          <Link href="/calc?event=kyz&set=s27" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>
+          <Link href="/calc?event=kyz&set=vip" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>
         </div>
       </section>
 

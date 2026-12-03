@@ -3,7 +3,7 @@ import type { Catalog, HallDTO, Selection } from './types';
 import { CONFIG } from './config';
 
 export const TABLE_SIZE = 12; // гостей за одним столом
-export const MIN_GUESTS = 20;
+export const MIN_GUESTS = 100; // от этого числа гостей работает самый маленький зал (Ballroom от 100)
 export const MAX_GUESTS = CONFIG.maxGuests;
 export const MAX_TABLES = Math.ceil(MAX_GUESTS / TABLE_SIZE);
 
@@ -47,6 +47,10 @@ export function clampGuests(n: number) {
   return Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.round(n)));
 }
 
+/** Цена допа: если она зависит от зала (оборудование в Grand Ballroom и Ballroom), берём цену зала. */
+export const addonPrice = (a: { price: number; hallPrices?: Record<string, number> }, hallId?: string) =>
+  (hallId && a.hallPrices?.[hallId]) || a.price;
+
 export type Line = { id: string; kind: 'addon' | 'dish'; label: string; price: number };
 
 export function calc(cat: Catalog, sel: Selection) {
@@ -55,9 +59,10 @@ export function calc(cat: Catalog, sel: Selection) {
   const base = sel.guests * (set?.pricePerGuest ?? 0);
   const included = new Set(set?.dishIds ?? []);
   const lines: Line[] = [];
+  const h = hallFor(cat.halls, sel.guests, sel.hall);
 
   for (const a of cat.addons) {
-    if (sel.addons.includes(a.id)) lines.push({ id: a.id, kind: 'addon', label: a.name, price: a.price });
+    if (sel.addons.includes(a.id)) lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id) });
   }
   for (const d of cat.dishes) {
     if (sel.dishes.includes(d.id) && !included.has(d.id)) {
@@ -65,5 +70,5 @@ export function calc(cat: Catalog, sel: Selection) {
     }
   }
   const extras = lines.reduce((s, l) => s + l.price, 0);
-  return { set, tables, base, lines, extras, total: base + extras, ...hallFor(cat.halls, sel.guests, sel.hall) };
+  return { set, tables, base, lines, extras, total: base + extras, ...h };
 }

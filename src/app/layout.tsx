@@ -10,8 +10,8 @@ import { CONFIG } from '@/lib/config';
 const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: `Royal Rose — той до ${CONFIG.maxGuests} гостей`,
-  description: 'Выберите сет, посчитайте стоимость тоя за минуту и узнайте свободные даты в Royal Rose.',
+  title: `Royal Rose — банкеты до ${CONFIG.maxGuests} гостей`,
+  description: 'Банкеты и мероприятия в Royal Rose, Шымкент: меню Classic, Exclusive, VIP, Luxury. Посчитайте стоимость за минуту и узнайте свободные даты.',
 };
 
 export const dynamic = 'force-dynamic';

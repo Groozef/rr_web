@@ -32,7 +32,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
       <div className="wrap header-in">
         <Logo />
         <nav className="nav" aria-label="Основная навигация">
-          <Link href="/#sets"><T ru="Сеты" kk="Сеттер" /></Link>
+          <Link href="/#sets"><T ru="Цены" kk="Бағалар" /></Link>
           <Link href="/menu"><T ru="Меню" kk="Мәзір" /></Link>
           <Link href="/#halls"><T ru="Залы" kk="Залдар" /></Link>
           <Link href="/#faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
@@ -43,7 +43,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
           <button className="present-toggle" aria-pressed={present} onClick={togglePresent} aria-label="Режим презентации для менеджера" title="Режим презентации">▭</button>
           {cta && (
             <Link href="/calc" className="btn btn-sm">
-              <T ru="Рассчитать той" kk="Тойды есептеу" />
+              <T ru="Рассчитать банкет" kk="Банкетті есептеу" />
             </Link>
           )}
         </div>
@@ -58,13 +58,19 @@ export function Footer() {
       <div>
         <b>Royal Rose</b>
         <div className="muted small">{BUSINESS.address} · {BUSINESS.hours}</div>
+        <div className="muted small">Бронь и информация: <a href={`tel:${BUSINESS.reservePhone.replace(/s/g, '')}`}>{BUSINESS.reservePhone}</a> · WhatsApp {BUSINESS.whatsappPhone}</div>
       </div>
       <nav className="social" aria-label="Мы в сети">
         <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
         <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram</a>
         <a href={LINKS.gis} target="_blank" rel="noopener">2ГИС</a>
         <a href={LINKS.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
-        <a href={LINKS.instagramResto} target="_blank" rel="noopener">Resto Bar · Instagram</a>
+        <a href={LINKS.instagramResto} target="_blank" rel="noopener">Бар · Instagram</a>
+      </nav>
+      <nav className="footer-legal" aria-label="Правила">
+        <Link href="/rules/rules"><T ru="Правила проведения мероприятий" kk="Іс-шараларды өткізу ережелері" /></Link>
+        <Link href="/rules/penalties"><T ru="Правила и штрафные санкции" kk="Ережелер мен айыппұлдар" /></Link>
+        <Link href="/rules/penalties-kk">Қазақша</Link>
       </nav>
     </footer>
   );

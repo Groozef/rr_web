@@ -1,13 +1,15 @@
 // DTO каталога — общие для сервера и клиента (без Prisma-типов).
 export type EventDTO = { id: string; name: string; nameKk: string };
 export type HallDTO = { id: string; name: string; capacity: number | null; note: string | null };
+export type SetSection = { title: string; lines: string[] };
 export type SetDTO = {
   id: string;
   name: string;
   pricePerGuest: number;
   description: string;
   badge: string | null;
-  dishIds: string[]; // блюда, входящие в сет
+  dishIds: string[]; // блюда, входящие в сет (задел под позиции à la carte)
+  sections: SetSection[]; // состав тарифа из меню
 };
 export type CategoryDTO = { id: string; name: string };
 export type DishDTO = {
@@ -18,7 +20,7 @@ export type DishDTO = {
   pricePerTable: number;
   popular: boolean;
 };
-export type AddonDTO = { id: string; name: string; price: number };
+export type AddonDTO = { id: string; name: string; price: number; hallPrices?: Record<string, number> };
 
 export type Catalog = {
   events: EventDTO[];

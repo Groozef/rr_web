@@ -21,7 +21,7 @@ export async function createLead(input: LeadInput) {
   const s = input.selection;
   if (!s.ev) throw new ValidationError('Выберите мероприятие');
   if (!cat.events.some((e) => e.id === s.ev)) throw new ValidationError('Неизвестное мероприятие');
-  if (!cat.sets.some((x) => x.id === s.set)) throw new ValidationError('Неизвестный сет');
+  if (!cat.sets.some((x) => x.id === s.set)) throw new ValidationError('Неизвестное меню');
 
   // Пересчитываем на сервере и берём только существующие позиции — клиенту не доверяем
   const sel: Selection = {
@@ -56,7 +56,7 @@ export async function createLead(input: LeadInput) {
     `Мероприятие: ${eventName}`,
     `Гостей: ${sel.guests} (${r.tables} столов), ${hallName}`,
     sel.date ? `Дата: ${sel.date}` : null,
-    `Сет: ${r.set?.name}`,
+    `Меню: ${r.set?.name}`,
     r.lines.length ? `Добавлено: ${r.lines.map((l) => l.label).join(', ')}` : null,
     `Итого ≈ ${fmt(r.total)}`,
   ].filter(Boolean).join('\n');

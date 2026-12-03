@@ -1,7 +1,7 @@
 // Правила рекомендаций v1 (чистая функция, без сети и React).
 // Источник весов (scores) — БД: стартовые веса по мероприятиям + тренды заявок, см. server/recommendations.ts.
 import type { Catalog, Selection } from '@/lib/types';
-import { calc, fmt } from '@/lib/pricing';
+import { addonPrice, calc, fmt } from '@/lib/pricing';
 
 export type Scores = Record<string, number>; // ключ "addon:decor" | "dish:fish"
 export type Rec = {
@@ -36,7 +36,7 @@ export function pickRecommendations(opts: {
   for (const a of cat.addons) {
     const score = scores[scoreKey('addon', a.id)] ?? 0;
     if (score > 0 && !sel.addons.includes(a.id)) {
-      items.push({ key: `addon:${a.id}`, kind: 'addon', id: a.id, label: a.name, hint: 'услуга', amount: a.price, score });
+      items.push({ key: `addon:${a.id}`, kind: 'addon', id: a.id, label: a.name, hint: 'услуга', amount: addonPrice(a, r.hall?.id), score });
     }
   }
   for (const d of cat.dishes) {
@@ -51,7 +51,7 @@ export function pickRecommendations(opts: {
   const next = cat.sets.filter((s) => s.pricePerGuest > (r.set?.pricePerGuest ?? 0)).sort((a, b) => a.pricePerGuest - b.pricePerGuest)[0];
   if (next && r.set) {
     const diff = next.pricePerGuest - r.set.pricePerGuest;
-    upsell.push({ key: `set:${next.id}`, kind: 'set', id: next.id, label: `Сет «${next.name}»`, hint: `+${fmt(diff)} на гостя`, amount: diff * sel.guests });
+    upsell.push({ key: `set:${next.id}`, kind: 'set', id: next.id, label: `Меню «${next.name}»`, hint: `+${fmt(diff)} на гостя`, amount: diff * sel.guests });
   }
 
   return [...upsell, ...top]

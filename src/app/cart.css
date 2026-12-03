@@ -1,4 +1,4 @@
-/* ── Корзина «Ваш той»: раскладка, панель, шторка, режим презентации ─────────── */
+/* ── Корзина «Ваш банкет»: раскладка, панель, шторка, режим презентации ─────────── */
 
 /* Сетки с ФИКСИРОВАННЫМ числом колонок на десктопе: при сворачивании панели меняется только ширина карточек */
 .fixed-2, .fixed-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -113,3 +113,17 @@ html[data-present] .hide-present, html[data-present] .fab { display: none; }
 .guests-input:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 8px; }
 .cart-wa { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); padding: 6px; }
 .cart-wa:hover { color: var(--ink); }
+
+/* меню: состав тарифов, допы, «важно знать» */
+.set-sections { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; }
+.set-sections li { display: flex; flex-direction: column; }
+.set-sections b { font-weight: 700; font-size: 12px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+.set-sections span { color: var(--muted); }
+.extra { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.extra h3 { font-size: 18px; font-weight: 800; }
+.extra .btn { margin-top: auto; }
+.extra-prices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.extra-prices li { display: flex; justify-content: space-between; gap: 8px; }
+.know { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.know ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.cart .set-sections { max-height: 240px; overflow-y: auto; padding-right: 4px; }

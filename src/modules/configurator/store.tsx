@@ -1,6 +1,6 @@
 'use client';
 
-// Единое состояние «Ваш той» на весь сайт: корзина + состояние панели.
+// Единое состояние «Ваш банкет» на весь сайт: корзина + состояние панели.
 // Синхронизация: localStorage (между визитами) и URL (ссылка для пары). Итог считает lib/pricing.calc.
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';

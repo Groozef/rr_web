@@ -51,13 +51,13 @@ export function Checkout() {
       <main className="wrap k-main">
         <div className="k-left">
           <section className="panel">
-            <h1><T ru="Оформление тоя" kk="Тойды рәсімдеу" /></h1>
+            <h1><T ru="Оформление банкета" kk="Банкетті рәсімдеу" /></h1>
             <p className="muted small">Всё, что вы выбрали на сайте, уже здесь. Можно поправить сводку, допы и дату.</p>
             <CartPanel variant="summary" />
           </section>
 
           <section className="panel">
-            <h2 style={{ fontSize: 22, fontWeight: 800 }}>Допы и блюда</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 800 }}>Дополнительные услуги</h2>
             <AddonToggles />
           </section>
 

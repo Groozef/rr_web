@@ -3,10 +3,26 @@
 import Link from 'next/link';
 import { T, useCatalog } from './ctx';
 import { useCart } from '@/modules/configurator/store';
-import { fmt } from '@/lib/pricing';
+import { addonPrice, fmt } from '@/lib/pricing';
+import { BUSINESS, waLink } from '@/lib/contact';
+import type { SetDTO } from '@/lib/types';
 
-/** Сеты: кнопка пишет выбор в общую корзину (панель справа обновляется сразу). */
-export function SetCards() {
+/** Состав тарифа списком: «Заголовок — строка · строка». Используется на главной и в меню. */
+export function SetSections({ set }: { set: SetDTO }) {
+  return (
+    <ul className="set-sections">
+      {set.sections.map((s) => (
+        <li key={s.title}>
+          <b>{s.title}</b>
+          <span>{s.lines.join(' · ')}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Тарифы меню: кнопка пишет выбор в общую корзину (панель справа обновляется сразу). */
+export function SetCards({ compact = true }: { compact?: boolean }) {
   const { sets } = useCatalog();
   const { sel, update } = useCart();
   return (
@@ -15,15 +31,23 @@ export function SetCards() {
         const on = sel.set === s.id;
         return (
           <article key={s.id} className={`card set-card ${on ? 'feat' : ''}`}>
-            <div className="ph ar-169">ФОТО СТОЛА</div>
             <div className="set-body">
               <div className="set-top">
                 <h3>{s.name} {s.badge && <span className="badge">{s.badge}</span>}</h3>
-                <span className="price">от {fmt(s.pricePerGuest)}</span>
+                <span className="price">{fmt(s.pricePerGuest)}</span>
               </div>
-              <p className="muted small">{s.description} [Состав]</p>
+              <div className="muted small" style={{ marginTop: -6 }}>за гостя</div>
+              <p className="muted small">{s.description}</p>
+              {compact ? (
+                <details className="cart-more">
+                  <summary><T ru="Что входит в меню" kk="Мәзірге не кіреді" /></summary>
+                  <SetSections set={s} />
+                </details>
+              ) : (
+                <SetSections set={s} />
+              )}
               <button className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} style={{ marginTop: 6 }} onClick={() => update({ set: s.id })}>
-                {on ? '✓ Выбран' : <T ru="Выбрать этот сет" kk="Осы сетті таңдау" />}
+                {on ? '✓ Выбрано' : <T ru="Выбрать это меню" kk="Осы мәзірді таңдау" />}
               </button>
             </div>
           </article>
@@ -33,43 +57,41 @@ export function SetCards() {
   );
 }
 
-/** «Часто докупают»: плюс добавляет блюдо в корзину, блюда из выбранного сета помечены. */
-export function PopularStrip() {
-  const { dishes } = useCatalog();
-  const { sel, toggleDish, result } = useCart();
-  const included = new Set(result.set?.dishIds ?? []);
-  const popular = dishes.filter((d) => d.popular).slice(0, 6);
+/** «Дополнительно»: оборудование (цена по залу, добавляется в расчёт), торты на заказ и Decor Studio (по запросу). */
+export function ExtrasBlock() {
+  const { addons, halls } = useCatalog();
+  const { sel, toggleAddon, result } = useCart();
+  const equip = addons.find((a) => a.id === 'equip');
+  const on = !!equip && sel.addons.includes(equip.id);
+  const bookable = halls.filter((h) => h.capacity);
+
   return (
-    <>
-      <div className="row-between" style={{ marginBottom: 16 }}>
-        <h2 className="h2" style={{ fontSize: 28 }}><T ru="Часто докупают к сету" kk="Сетке жиі қосады" /></h2>
-        <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Всё меню →" kk="Бүкіл мәзір →" /></Link>
+    <div className="grid fixed-3">
+      {equip && (
+        <div className="card extra">
+          <h3>Оборудование</h3>
+          <p className="muted small">Музыкальное и световое оборудование, тросовая кино-система съёмки (2 видеокамеры).</p>
+          <ul className="extra-prices">
+            {bookable.map((h) => (
+              <li key={h.id}><span>{h.name}</span><b>{fmt(addonPrice(equip, h.id))}</b></li>
+            ))}
+          </ul>
+          <button className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => toggleAddon(equip.id)}>
+            {on ? `✓ Добавлено · ${fmt(addonPrice(equip, result.hall?.id))}` : `+ Добавить для ${result.hall?.name ?? 'зала'}`}
+          </button>
+        </div>
+      )}
+      <div className="card extra">
+        <h3>Торты на заказ</h3>
+        <p className="muted small">По вкусной цене. Подберём и согласуем в WhatsApp.</p>
+        <a className="btn btn-chip" target="_blank" rel="noopener" href={waLink('Здравствуйте! Хочу узнать про торт на заказ.')}>Узнать цену</a>
       </div>
-      <div className="grid fixed-3">
-        {popular.map((d) => {
-          const inSet = included.has(d.id);
-          const on = sel.dishes.includes(d.id);
-          return (
-            <div key={d.id} className="mini">
-              <span className="ph ar-11" />
-              <span className="mini-body">
-                <b>{d.name}</b>
-                <span className="mini-foot">
-                  <span>{inSet ? 'в сете' : `${fmt(d.pricePerTable)} / стол`}</span>
-                  {inSet ? (
-                    <span className="plus on" aria-hidden="true">✓</span>
-                  ) : (
-                    <button className={`plus ${on ? 'on' : ''}`} aria-pressed={on} aria-label={`${on ? 'Убрать' : 'Добавить'}: ${d.name}`} onClick={() => toggleDish(d.id)}>
-                      {on ? '✓' : '+'}
-                    </button>
-                  )}
-                </span>
-              </span>
-            </div>
-          );
-        })}
+      <div className="card extra">
+        <h3>Decor Studio</h3>
+        <p className="muted small">Весь спектр услуг по оформлению: цифровое украшение, оформление зала живыми цветами, незабываемый выход.</p>
+        <a className="btn btn-chip" href={`tel:${BUSINESS.decorPhone.replace(/\s/g, '')}`}>{BUSINESS.decorPhone}</a>
       </div>
-      <p className="muted" style={{ marginTop: 10, fontSize: 13 }}>Демо-цены.</p>
-    </>
+    </div>
   );
 }
+
