@@ -6,7 +6,6 @@ import { DatePicker } from '@/components/DatePicker';
 import { T } from '@/components/ctx';
 import { useCart } from '@/modules/configurator/store';
 import { AddonToggles, CartPanel } from '@/modules/configurator/CartPanel';
-import { CONFIG } from '@/lib/config';
 import { fmt } from '@/lib/pricing';
 
 type Done = { kind: 'wa' | 'book'; waUrl: string };
@@ -94,7 +93,7 @@ export function Checkout() {
             </form>
           )}
           <button className="btn btn-dark2" onClick={copy}>{copied ? 'Ссылка скопирована ✓' : 'Скопировать ссылку на расчёт'}</button>
-          <div className="note">{CONFIG.paymentNote} Дату подтверждает менеджер.</div>
+          <div className="note">Дату и условия брони подтверждает менеджер.</div>
         </aside>
       </main>
     </div>
