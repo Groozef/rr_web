@@ -29,12 +29,13 @@ model Hall {
 }
 
 model MenuSet {
-  id            String    @id // s22, s27
+  id            String    @id // classic, exclusive, vip, luxury
   name          String
   pricePerGuest Int
   description   String
   badge         String?
   imageUrl      String?
+  details       Json? // состав тарифа: [{ title, lines[] }]
   sort          Int       @default(0)
   dishes        SetDish[]
 }
@@ -73,6 +74,7 @@ model Addon {
   name     String
   price    Int
   imageUrl String?
+  hallPrices Json? // цена по залам, если зависит от зала: { "grand": 400000, "ball": 350000 }
   sort     Int     @default(0)
 }
 
