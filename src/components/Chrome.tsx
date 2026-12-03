@@ -71,6 +71,7 @@ export function Footer() {
         <Link href="/rules/rules"><T ru="Правила проведения мероприятий" kk="Іс-шараларды өткізу ережелері" /></Link>
         <Link href="/rules/penalties"><T ru="Правила и штрафные санкции" kk="Ережелер мен айыппұлдар" /></Link>
         <Link href="/rules/penalties-kk">Қазақша</Link>
+        <Link href="/rules/privacy"><T ru="Политика конфиденциальности" kk="Құпиялылық саясаты" /></Link>
       </nav>
     </footer>
   );

@@ -33,7 +33,8 @@ export function MobileCart() {
     return () => window.removeEventListener('keydown', onKey);
   }, [sheet, setSheet]);
 
-  if (pathname.startsWith('/calc')) return null; // на оформлении своя панель
+  // на оформлении, в админке и на одноразовых ссылках плашка не нужна
+  if (['/calc', '/admin', '/s/', '/v/'].some((p) => pathname.startsWith(p))) return null;
 
   const onDown = (e: React.PointerEvent) => { startY.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); };
   const onMove = (e: React.PointerEvent) => { if (startY.current !== null) setDrag(Math.max(0, e.clientY - startY.current)); };

@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { guard } from '@/server/antispam';
 
 const TYPES = new Set(['rec_shown', 'rec_click', 'cart_remove']);
 
 export async function POST(req: Request) {
+  const blocked = await guard(req, { name: 'ev', limit: 200, windowSec: 600, maxBytes: 10_000 });
+  if (blocked) return blocked;
   try {
     const body = await req.json();
     const sessionId = String(body.sessionId ?? '').slice(0, 64);

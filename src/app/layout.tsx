@@ -11,7 +11,7 @@ const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', 
 
 export const metadata: Metadata = {
   title: `Royal Rose — банкеты до ${CONFIG.maxGuests} гостей`,
-  description: 'Банкеты и мероприятия в Royal Rose, Шымкент: меню Classic, Exclusive, VIP, Luxury. Посчитайте стоимость за минуту и узнайте свободные даты.',
+  description: 'Банкеты и мероприятия в Royal Rose, Шымкент: меню Classic, Exclusive, VIP, Luxury. Посчитайте стоимость за минуту и оставьте заявку на консультацию.',
 };
 
 export const dynamic = 'force-dynamic';

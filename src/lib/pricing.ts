@@ -36,7 +36,6 @@ export const fmt = (n: number) =>
 export const defaultSelection = (cat: Catalog): Selection => ({
   ev: '', // мероприятие пользователь выбирает сам
   guests: 350,
-  date: '',
   set: cat.sets[0]?.id ?? '',
   addons: [],
   dishes: [],
