@@ -78,20 +78,6 @@ model Addon {
   sort     Int     @default(0)
 }
 
-// ── Занятость залов ──────────────────────────────────────────────────────────
-// Копия броней из источника (Google Таблица / AmoCRM), обновляется синхронизацией.
-// Наружу отдаём только статус, без данных клиентов. source='demo' — тестовые данные из seed.
-model Booking {
-  id     String   @id @default(cuid())
-  date   DateTime @db.Date
-  hallId String
-  status String   @default("booked") // booked — предоплата есть; hold — дата придержана
-  source String   @default("demo")
-
-  @@unique([date, hallId])
-  @@index([date])
-}
-
 // ── Рекомендации ─────────────────────────────────────────────────────────────
 
 // Стартовый вес (prior) «к мероприятию обычно берут X».
@@ -124,6 +110,9 @@ model Lead {
   hall      String
   source    String?
   status    String    @default("new")
+  consentAt      DateTime? // когда дано согласие на обработку персональных данных
+  consentVersion String?   // версия текста согласия
+  ipHash         String?   // хэш IP (антиспам), сам IP не храним
   crmId     String? // id сделки в AmoCRM, когда подключим
 
   @@index([eventId, createdAt])
@@ -141,4 +130,52 @@ model EventLog {
 
   @@index([type, createdAt])
   @@index([sessionId])
+}
+
+// ── Антиспам: счётчики запросов (фиксированное окно) ─────────────────────────
+model RateLimit {
+  key         String   @id // например "lead:ip:<hash>"
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@index([windowStart])
+}
+
+// ── Одноразовые ссылки на 1 час (выбор клиента, договор) ─────────────────────
+// В базе только хэш токена. Первый, кто открыл ссылку, «забирает» её (cookie-привязка);
+// другой человек по той же ссылке уже не попадёт. Срок жизни — 1 час от создания.
+model ShareLink {
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  kind       String // cart | contract
+  tokenHash  String    @unique
+  payload    Json? // снимок выбора для kind=cart
+  contractId String?
+  expiresAt  DateTime
+  claimedAt  DateTime?
+  claimHash  String? // хэш секрета из cookie первого открывшего
+  consumedAt DateTime? // для договора: подписан, ссылка закрыта
+
+  @@index([expiresAt])
+  @@index([contractId])
+}
+
+// ── Онлайн-договор ───────────────────────────────────────────────────────────
+model Contract {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  leadId          String?
+  status          String    @default("draft") // draft | sent | signed | void
+  terms           Json // условия, введённые менеджером (дата, сумма, аванс…)
+  body            Json // готовый текст договора, заморожен при создании
+  templateVersion String
+  contentHash     String // sha256 от terms + body: что именно подписано
+  signedAt        DateTime?
+  signerName      String?
+  signature       String?   @db.Text // изображение подписи (PNG, data URL)
+  signerIp        String?
+  signerUa        String?
+
+  @@index([leadId])
+  @@index([status])
 }
