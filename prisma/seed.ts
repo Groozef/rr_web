@@ -21,7 +21,7 @@ const halls = [
   { id: 'lounge', name: 'Лаундж бар', capacity: null, note: 'цокольный этаж' },
 ];
 
-type Section = { title: string; lines: string[] };
+type Section = { title: string; lines: string[]; pick?: number; options?: string[]; other?: boolean };
 const sets: { id: string; name: string; pricePerGuest: number; badge: string | null; description: string; details: Section[] }[] = [
   {
     id: 'classic', name: 'Classic', pricePerGuest: 24000, badge: null,
@@ -115,6 +115,30 @@ const sets: { id: string; name: string; pricePerGuest: number; badge: string | n
   },
 ];
 
+// Выбор внутри тарифа (входит в цену). Варианты указаны только там, где они есть в меню ресторана;
+// списки блюд для остальных разделов ресторан пришлёт: их достаточно вписать в options, сайт подхватит сам.
+const CHOICES: Record<string, Record<string, { pick?: number; options?: string[]; other?: boolean }>> = {
+  classic: { 'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 }, '2-е горячее блюдо': { pick: 1, other: true } },
+  exclusive: {
+    'Холодные закуски': { pick: 2 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    'Горячие закуски': { pick: 1, options: ['Запечённая сёмга', 'Запечённая утка'] },
+    '2-е горячее блюдо': { pick: 1, other: true },
+  },
+  vip: {
+    'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    'Горячие деликатесы': { pick: 1, options: ['Запечённая утка', 'Запечённая сёмга'] },
+    'Пирожные (порционно)': { pick: 1, options: ['«Королевское»', 'Медовик с ягодами'] },
+    '2-е горячее блюдо': { pick: 1, other: true },
+  },
+  luxury: {
+    'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    'Горячие деликатесы': { pick: 1, options: ['Запечённая утка', 'Осётрина'] },
+    'Пирожные (порционно)': { pick: 1, options: ['Манго-маракуйя', '«Молочная девочка»'] },
+    '2-е горячее блюдо': { pick: 1, other: true },
+  },
+};
+const withChoices = (setId: string, details: Section[]): Section[] => details.map((d) => ({ ...d, ...(CHOICES[setId]?.[d.title] ?? {}) }));
+
 // Оборудование: цена зависит от зала (по меню). Торты на заказ и Decor Studio цены не имеют — это контакты, не позиции корзины.
 const addons = [
   {
@@ -140,7 +164,7 @@ async function main() {
   }
   await db.hall.createMany({ data: halls.map((h, sort) => ({ ...h, sort })) });
   for (const [sort, s] of sets.entries()) {
-    await db.menuSet.create({ data: { id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, badge: s.badge, description: s.description, details: s.details, sort } });
+    await db.menuSet.create({ data: { id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, badge: s.badge, description: s.description, details: withChoices(s.id, s.details), sort } });
   }
   await db.addon.createMany({ data: addons.map((a, sort) => ({ ...a, sort })) });
   await db.eventPick.createMany({ data: picks.map(([eventId, itemType, itemId, weight]) => ({ eventId, itemType, itemId, weight })) });

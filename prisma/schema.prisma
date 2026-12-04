@@ -113,6 +113,7 @@ model Lead {
   consentAt      DateTime? // когда дано согласие на обработку персональных данных
   consentVersion String?   // версия текста согласия
   ipHash         String?   // хэш IP (антиспам), сам IP не храним
+  picks     Json?   // выбор блюд внутри тарифа: { picks, custom, notes }
   crmId     String? // id сделки в AmoCRM, когда подключим
 
   @@index([eventId, createdAt])

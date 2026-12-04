@@ -6,6 +6,38 @@ export const fill = (s: string, vars?: Record<string, string | number>) =>
   vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : s;
 
 export const DICT: Record<string, Tr> = {
+  // оформление пошагово
+  'Мероприятие и гости': { en: 'Event and guests', kk: 'Іс-шара және қонақтар' },
+  'Блюда': { en: 'Dishes', kk: 'Тағамдар' },
+  'Заявка': { en: 'Request', kk: 'Өтінім' },
+  'не выбрано': { en: 'not chosen', kk: 'таңдалмаған' },
+  'выбрано {a} из {b}': { en: '{a} of {b} chosen', kk: '{b} ішінен {a} таңдалды' },
+  'по желанию': { en: 'optional', kk: 'қалауыңызша' },
+  'услуг: {n}': { en: 'services: {n}', kk: 'қызмет: {n}' },
+  'Выберите мероприятие': { en: 'Choose an event', kk: 'Іс-шараны таңдаңыз' },
+  'Шаги оформления': { en: 'Checkout steps', kk: 'Рәсімдеу қадамдары' },
+  '{n} гостей · {t} столов': { en: '{n} guests · {t} tables', kk: '{n} қонақ · {t} үстел' },
+  'Ваш расчёт': { en: 'Your estimate', kk: 'Сіздің есебіңіз' },
+  'Пройдите шаги: выбор сохраняется, к любому шагу можно вернуться. Окончательное меню, дату и условия менеджер обсудит с вами на консультации.': { en: 'Go through the steps: your choices are saved and you can return to any step. The manager will discuss the final menu, date and terms with you at a consultation.' },
+  'Дату и свободные залы менеджер подтвердит на консультации: календаря на сайте нет.': { en: 'The manager will confirm the date and available halls at a consultation: there is no calendar on the site.' },
+  'Место для фото зала': { en: 'Hall photo goes here' },
+  'Цена за гостя. Состав можно уточнить и скорректировать на консультации.': { en: 'Price per guest. The contents can be clarified and adjusted at a consultation.' },
+  'Фото меню': { en: 'Menu photo' },
+  'Выбор блюд входит в стоимость меню и цену не меняет. Он предварительный: окончательное меню согласует менеджер на консультации.': { en: 'Dish choices are included in the menu price and do not change it. They are preliminary: the manager will agree the final menu at a consultation.' },
+  'В этом меню блюда выбирать не нужно.': { en: 'No dishes to choose in this menu.' },
+  'выберите {n}': { en: 'choose {n}', kk: 'таңдаңыз: {n}' },
+  'выбрать: {n}': { en: 'to choose: {n}', kk: 'таңдау: {n}' },
+  'Фото блюда': { en: 'Dish photo' },
+  'Список блюд скоро появится на сайте. Пока напишите пожелания ниже или обсудите с менеджером.': { en: 'The dish list will appear on the site soon. For now, write your wishes below or discuss them with the manager.' },
+  'Или другое блюдо': { en: 'Or another dish' },
+  'Своё блюдо (например, национальное)': { en: 'Your own dish (for example, a national one)' },
+  'Название блюда, менеджер согласует': { en: 'Dish name, the manager will confirm' },
+  'Пожелания по меню (необязательно)': { en: 'Menu wishes (optional)' },
+  'Например: без острого, нужны блюда для детей': { en: 'For example: not spicy, dishes for children needed' },
+  'Торты на заказ и оформление зала обсуждаются индивидуально: цены и варианты вам покажет менеджер.': { en: 'Custom cakes and hall decoration are discussed individually: the manager will show you prices and options.' },
+  'Менеджер свяжется с вами, обсудит дату и условия брони. Онлайн-оплаты на сайте нет.': { en: 'The manager will contact you and discuss the date and booking terms. There is no online payment on the site.' },
+  'Далее': { en: 'Next', kk: 'Әрі қарай' },
+  'Отправить расчёт ссылкой (одноразовая, на 1 час)': { en: 'Share the estimate by link (single-use, 1 hour)', kk: 'Есепті сілтемемен жіберу (бір рет, 1 сағат)' },
   // шапка, подвал, навигация
   'Цены': { en: 'Prices' },
   'Меню': { en: 'Menu' },
@@ -136,7 +168,6 @@ export const DICT: Record<string, Tr> = {
   'Получить расчёт в WhatsApp': { en: 'Get the estimate on WhatsApp' },
   'Оставить заявку': { en: 'Send request' },
   'Отправляем…': { en: 'Sending…' },
-  'Скопировать одноразовую ссылку на расчёт': { en: 'Copy a one-time link to the estimate' },
   'Выберите мероприятие в сводке слева': { en: 'Choose an event in the summary on the left' },
   'Не удалось отправить. Попробуйте ещё раз.': { en: 'Could not send. Please try again.' },
   'Ссылка скопирована. Она одноразовая и действует {n} минут: откроется только у первого, кто её откроет.': { en: 'Link copied. It is single-use and valid for {n} minutes: it opens only for the first person who opens it.' },
@@ -180,6 +211,10 @@ export const DICT: Record<string, Tr> = {
 
 // Содержимое меню, тарифы, оборудование из БД. Ключ — русский текст из seed.
 export const DATA: Record<string, string> = {
+  '«Королевское»': '"Royal" cake',
+  'Медовик с ягодами': 'Honey cake with berries',
+  'Манго-маракуйя': 'Mango-passion fruit',
+  '«Молочная девочка»': '"Milk Girl" cake',
   // описания тарифов
   'Базовый банкетный тариф: закуски, ассорти, салаты, бешбармак и второе горячее, выпечка, чай.': 'The base banquet menu: starters, platters, salads, beshbarmak and a second hot dish, pastries, tea.',
   'Изысканные закуски, горячие закуски, премиум мясное ассорти, казы к бешбармаку.': 'Refined starters, hot starters, a premium meat platter, kazy with beshbarmak.',

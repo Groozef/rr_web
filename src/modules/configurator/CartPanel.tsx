@@ -12,7 +12,7 @@ import { createShareLink } from './share';
 import { waLink, waShare } from '@/lib/contact';
 
 /** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
-function GuestsInput() {
+export function GuestsInput() {
   const { sel, update } = useCart();
   const [draft, setDraft] = useState<string | null>(null); // то, что набирается прямо сейчас
   const commit = () => {
