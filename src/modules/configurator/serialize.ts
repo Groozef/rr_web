@@ -44,6 +44,7 @@ export function sanitize(p: Partial<Selection>, cat: Catalog): Partial<Selection
   if (typeof p.hall === 'string') out.hall = cat.halls.some((h) => h.id === p.hall && h.capacity) ? p.hall : undefined;
   if (Array.isArray(p.addons)) out.addons = [...new Set(p.addons)].filter((id) => cat.addons.some((a) => a.id === id));
   if (Array.isArray(p.dishes)) out.dishes = [...new Set(p.dishes)].filter((id) => cat.dishes.some((d) => d.id === id));
+  if (typeof p.evNote === 'string') out.evNote = p.evNote.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
   // выбор блюд в тарифе приходит только из localStorage (в URL его нет)
   if (p.picks || p.custom || p.notes) {
     const set = cat.sets.find((x) => x.id === (out.set ?? p.set ?? ''));

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Header } from '@/components/Chrome';
 import { Turnstile } from '@/components/Turnstile';
+import { PhoneField } from '@/components/PhoneField';
 import { T, useCatalog, useData, useEventName, useLang, useTr } from '@/components/ctx';
 import { ExtrasBlock, SetSections } from '@/components/HomeClient';
 import { useCart } from '@/modules/configurator/store';
@@ -11,7 +12,9 @@ import { GuestsInput } from '@/modules/configurator/CartPanel';
 import { createShareLink } from '@/modules/configurator/share';
 import { CONSENT_TEXT } from '@/lib/consent';
 import { MAX_CUSTOM, MAX_NOTES, picksSummary, pickSections } from '@/lib/picks';
-import { fmt, TABLE_SIZE } from '@/lib/pricing';
+import { fmt, hallRange, TABLE_SIZE } from '@/lib/pricing';
+import type { Via } from '@/lib/phone';
+import { waLink } from '@/lib/contact';
 
 type Done = { kind: 'wa' | 'book'; waUrl: string };
 
@@ -36,6 +39,9 @@ export function Checkout() {
   const [seen, setSeen] = useState(0); // дальше всего открытый шаг
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneOk, setPhoneOk] = useState(false);
+  const [via, setVia] = useState<Via[]>(['whatsapp']);
+  const [offline, setOffline] = useState(false);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(''); // поле-ловушка для ботов
   const [formToken, setFormToken] = useState('');
@@ -83,13 +89,15 @@ export function Checkout() {
   async function send(kind: Done['kind']) {
     setError('');
     if (!sel.ev) { go(0); return setError(tr('Выберите мероприятие')); }
+    if (!phoneOk) return setError(tr('Введите номер полностью'));
     if (!formRef.current?.reportValidity()) return;
     setBusy(true);
     try {
-      const res = await fetch('/api/leads', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, selection: sel, source: kind === 'wa' ? 'calc-wa' : 'calc-book', consent, website, formToken, turnstile }),
-      });
+      const body = JSON.stringify({ name, phone, selection: sel, source: kind === 'wa' ? 'calc-wa' : 'calc-book', consent, website, formToken, turnstile, contactVia: via.join(',') });
+      const post = () => fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      // обрыв связи (не ответ сервера): одна повторная попытка, дубль сервер отсекает сам
+      let res: Response;
+      try { res = await post(); } catch { await new Promise((r) => setTimeout(r, 1200)); res = await post(); }
       const data = await res.json();
       if (!res.ok) {
         fetch('/api/form-token').then((x) => x.json()).then((x) => setFormToken(x.token ?? '')).catch(() => {}); // токен одноразовый
@@ -98,7 +106,10 @@ export function Checkout() {
       setDone({ kind, waUrl: data.waUrl });
       if (kind === 'wa') window.open(data.waUrl, '_blank', 'noopener');
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Не удалось отправить. Попробуйте ещё раз.'));
+      // «Failed to fetch» — это обрыв связи, а не ошибка заявки: показываем понятный текст и запасной путь
+      const net = e instanceof TypeError;
+      setOffline(net);
+      setError(net ? tr('Нет связи с сервером. Проверьте интернет и нажмите ещё раз или напишите нам в WhatsApp.') : e instanceof Error ? e.message : tr('Не удалось отправить. Попробуйте ещё раз.'));
     } finally { setBusy(false); }
   }
 
@@ -153,14 +164,19 @@ export function Checkout() {
                     <button key={e.id} type="button" className="chip" aria-pressed={sel.ev === e.id} onClick={() => update({ ev: sel.ev === e.id ? '' : e.id })}>{evName(e)}</button>
                   ))}
                 </div>
+                {sel.ev === 'other' && (
+                  <label className="field-label">
+                    <span><T ru="Краткое описание" /></span>
+                    <input className="input" maxLength={120} value={sel.evNote ?? ''} onChange={(e) => update({ evNote: e.target.value })} placeholder={tr('Опишите мероприятие в двух словах')} />
+                  </label>
+                )}
                 <div className="cart-cap"><T ru="Гости" kk="Қонақтар" /></div>
                 <GuestsInput />
                 <div className="cart-sub">{tr('{n} столов · по {size} гостей за столом', { n: r.tables, size: TABLE_SIZE })}</div>
                 <label className="cart-hall">
                   <span><T ru="Зал" /></span>
-                  <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
-                    <option value="">{tr('Авто — {name}', { name: d(r.autoHall?.name ?? '') })}</option>
-                    {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: d(h.name), cap: h.capacity ?? '' })}</option>)}
+                  <select value={r.hall?.id ?? ''} onChange={(e) => update({ hall: e.target.value || undefined })}>
+                    {r.suitable.map((h) => { const g = hallRange(h); return <option key={h.id} value={h.id}>{g.min ? tr('{name} (от {min} до {max})', { name: d(h.name), min: g.min, max: g.max }) : tr('{name} (до {cap})', { name: d(h.name), cap: g.max })}</option>; })}
                   </select>
                 </label>
                 {r.hall && <div className="cart-sub">{d(r.hall.name)}: {!r.fits ? tr('Для такого числа гостей менеджер подберёт вариант') : r.isAuto ? tr('подобран по числу гостей · до {cap}', { cap: r.hall.capacity ?? '' }) : tr('выбран вами')}</div>}
@@ -216,11 +232,11 @@ export function Checkout() {
                           ))}
                         </div>
                       ) : (
-                        s.pick ? <div className="wz-soon"><T ru="Список блюд скоро появится на сайте. Пока напишите пожелания ниже или обсудите с менеджером." /></div> : null
+                        s.pick ? <div className="wz-soon"><T ru="Блюда из этого раздела согласует менеджер. Можно написать пожелание:" /></div> : null
                       )}
-                      {s.other && (
+                      {(s.other || (s.options?.length ?? 0) === 0) && (
                         <label className="field-label">
-                          <span>{(s.options?.length ?? 0) > 0 ? tr('Или другое блюдо') : tr('Своё блюдо (например, национальное)')}</span>
+                          <span>{s.other ? ((s.options?.length ?? 0) > 0 ? tr('Или другое блюдо') : tr('Своё блюдо (например, национальное)')) : tr('Пожелание к этому разделу')}</span>
                           <input className="input" maxLength={MAX_CUSTOM} value={sel.custom?.[s.title] ?? ''} onChange={(e) => update({ custom: { ...sel.custom, [s.title]: e.target.value } })} placeholder={tr('Название блюда, менеджер согласует')} />
                         </label>
                       )}
@@ -255,9 +271,7 @@ export function Checkout() {
                     <label className="field-label"><T ru="Имя" />
                       <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Как к вам обращаться')} required minLength={2} maxLength={60} autoComplete="name" />
                     </label>
-                    <label className="field-label">WhatsApp
-                      <input className="input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+7 7__ ___ __ __" required autoComplete="tel" />
-                    </label>
+                    <PhoneField onChange={(p, ok) => { setPhone(p); setPhoneOk(ok); }} via={via} onVia={setVia} />
                     {/* Ловушка: человек поля не видит, бот заполняет */}
                     <div className="hp" aria-hidden="true">
                       <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
@@ -268,9 +282,10 @@ export function Checkout() {
                     </label>
                     <Turnstile onToken={onTurnstile} />
                     {error && <div className="err" role="alert">{error}</div>}
+                    {offline && <a className="btn btn-chip" href={waLink(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
                     <div className="btn-row">
-                      <button type="button" className="btn" disabled={busy || !consent} onClick={() => send('wa')}>{busy ? tr('Отправляем…') : tr('Получить расчёт в WhatsApp')}</button>
-                      <button type="button" className="btn btn-chip" disabled={busy || !consent} onClick={() => send('book')}>{tr('Оставить заявку')}</button>
+                      <button type="button" className="btn" disabled={busy || !consent || !phoneOk} onClick={() => send('wa')}>{busy ? tr('Отправляем…') : tr('Получить расчёт в WhatsApp')}</button>
+                      <button type="button" className="btn btn-chip" disabled={busy || !consent || !phoneOk} onClick={() => send('book')}>{tr('Оставить заявку')}</button>
                     </div>
                   </form>
                 )}

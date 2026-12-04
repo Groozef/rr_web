@@ -27,7 +27,7 @@ export function cleanPicks(
     const chosen = Array.isArray(rawPicks[sec.title]) ? (rawPicks[sec.title] as unknown[]) : [];
     const ok = [...new Set(chosen)].filter((x): x is string => typeof x === 'string' && opts.includes(x)).slice(0, sec.pick ?? 1);
     if (ok.length) picks[sec.title] = ok;
-    if (sec.other) {
+    if (sec.other || opts.length === 0) {
       const c = clean(rawCustom[sec.title], MAX_CUSTOM);
       if (c) custom[sec.title] = c;
     }

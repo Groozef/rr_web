@@ -7,7 +7,7 @@ import { useCart } from './store';
 import { useRecs } from '@/modules/recommendations/useRecs';
 import type { Rec } from '@/modules/recommendations/rules';
 import { track } from './track';
-import { clampGuests, fmt, fmtShort, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
+import { clampGuests, fmt, fmtShort, hallRange, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
 import { createShareLink } from './share';
 import { waLink, waShare } from '@/lib/contact';
 
@@ -130,9 +130,8 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
           <div className="cart-sub">{tr('{n} столов · по {size} гостей за столом', { n: r.tables, size: TABLE_SIZE })}</div>
           <label className="cart-hall">
             <span><T ru="Зал" /></span>
-            <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
-              <option value="">{tr('Авто — {name}', { name: r.autoHall?.name ?? '' })}</option>
-              {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: d(h.name), cap: h.capacity ?? '' })}</option>)}
+            <select value={r.hall?.id ?? ''} onChange={(e) => update({ hall: e.target.value || undefined })}>
+              {r.suitable.map((h) => { const g = hallRange(h); return <option key={h.id} value={h.id}>{g.min ? tr('{name} (от {min} до {max})', { name: d(h.name), min: g.min, max: g.max }) : tr('{name} (до {cap})', { name: d(h.name), cap: g.max })}</option>; })}
             </select>
           </label>
           <div className="cart-sub">{r.hall?.name}: {hallNote}</div>

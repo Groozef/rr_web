@@ -48,6 +48,7 @@ export type Selection = {
   picks?: Record<string, string[]>; // выбор внутри тарифа: название раздела → выбранные варианты
   custom?: Record<string, string>; // «своё блюдо» по разделу
   notes?: string; // пожелания по меню
+  evNote?: string; // краткое описание, если мероприятие «Другое»
 };
 
 export type Recommendation = {

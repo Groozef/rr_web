@@ -114,6 +114,8 @@ model Lead {
   consentVersion String?   // версия текста согласия
   ipHash         String?   // хэш IP (антиспам), сам IP не храним
   picks     Json?   // выбор блюд внутри тарифа: { picks, custom, notes }
+  eventNote  String? // описание мероприятия, если выбрано «Другое»
+  contactVia String? // где удобно общаться: whatsapp,telegram,viber,call
   crmId     String? // id сделки в AmoCRM, когда подключим
 
   @@index([eventId, createdAt])
