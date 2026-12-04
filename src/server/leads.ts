@@ -2,10 +2,11 @@ import { db } from './db';
 import { getCatalog } from './catalog';
 import { crm } from './integrations';
 import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
-import { calc, clampGuests, fmt } from '@/lib/pricing';
+import { fmt } from '@/lib/pricing';
+import { buildSelection } from './selection';
 import { waLink } from '@/lib/contact';
 import { CONSENT_VERSION } from '@/lib/consent';
-import { cleanPicks, picksSummary } from '@/lib/picks';
+import { picksSummary } from '@/lib/picks';
 import { cleanVia } from '@/lib/phone';
 import type { Selection } from '@/lib/types';
 
@@ -57,23 +58,10 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
   const cat = await getCatalog();
   const s = input.selection;
   if (!s || typeof s !== 'object') throw new ValidationError('Не выбрано меню');
-  if (!s.ev) throw new ValidationError('Выберите мероприятие');
-  if (!cat.events.some((e) => e.id === s.ev)) throw new ValidationError('Неизвестное мероприятие');
-  if (!cat.sets.some((x) => x.id === s.set)) throw new ValidationError('Неизвестное меню');
-
-  // Пересчитываем на сервере и берём только существующие позиции: клиенту не доверяем
-  const sel: Selection = {
-    ev: s.ev,
-    set: s.set,
-    guests: clampGuests(Number(s.guests)),
-    hall: cat.halls.some((h) => h.id === s.hall && h.capacity) ? s.hall : undefined,
-    addons: (Array.isArray(s.addons) ? s.addons : []).filter((id) => cat.addons.some((a) => a.id === id)),
-    dishes: (Array.isArray(s.dishes) ? s.dishes : []).filter((id) => cat.dishes.some((d) => d.id === id)),
-  };
-  const evNote = sel.ev === 'other' && typeof s.evNote === 'string' ? s.evNote.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+  let built;
+  try { built = buildSelection(cat, s); } catch (e) { throw new ValidationError(e instanceof Error ? e.message : 'Проверьте выбор'); }
+  const { sel, evNote, result: r } = built;
   const via = cleanVia(input.contactVia) || 'whatsapp';
-  Object.assign(sel, cleanPicks(cat.sets.find((x) => x.id === sel.set), s));
-  const r = calc(cat, sel);
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
   const hallName = r.hall?.name ?? '';
 

@@ -8,7 +8,6 @@ import { useRecs } from '@/modules/recommendations/useRecs';
 import type { Rec } from '@/modules/recommendations/rules';
 import { track } from './track';
 import { clampGuests, fmt, fmtShort, hallRange, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
-import { createShareLink } from './share';
 import { waLink, waShare } from '@/lib/contact';
 
 /** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
@@ -53,7 +52,6 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
   const evName = useEventName();
   const cart = useCart();
   const { sel, result: r, update, remove, toggleAddon, toggleDish, closePanel, setSheet, present, panelOpen, sheet } = cart;
-  const [shareErr, setShareErr] = useState('');
   const recs = useRecs(variant === 'side' ? panelOpen : variant === 'sheet' ? sheet : false);
   const track_ = useRef<HTMLDivElement>(null);
 
@@ -64,18 +62,6 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
     if (x.kind === 'set') update({ set: x.id });
     else if (x.kind === 'addon') toggleAddon(x.id);
     else toggleDish(x.id);
-  };
-
-  // «Отправить паре»: одноразовая ссылка на час, выбор в адрес не попадает
-  const sendToCouple = async () => {
-    setShareErr('');
-    try {
-      const { url, ttlMinutes } = await createShareLink(sel);
-      try { await navigator.clipboard.writeText(url); } catch {}
-      window.open(waShare(`Ваш расчёт банкета в Royal Rose (≈ ${fmt(r.total)}). Ссылка одноразовая, действует ${ttlMinutes} минут: ${url}`), '_blank', 'noopener');
-    } catch (e) {
-      setShareErr(e instanceof Error ? e.message : 'Не удалось создать ссылку');
-    }
   };
 
   return (
@@ -192,8 +178,6 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             <a className="cart-wa" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, меню: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
               <T ru="Спросить про дату в WhatsApp" />
             </a>
-            {present && <button className="btn btn-chip" onClick={sendToCouple}><T ru="Отправить паре (ссылка на час)" /></button>}
-            {shareErr && <div className="err" role="alert">{shareErr}</div>}
           </div>
         )}
       </div>

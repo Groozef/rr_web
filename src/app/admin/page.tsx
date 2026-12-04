@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
+import { NewLead } from '@/components/admin/NewLead';
+import { LEAD_STATUS } from '@/server/leadform';
 import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
 import { adminConfigured, contractsEnabled, isAdmin } from '@/server/admin';
@@ -37,12 +39,12 @@ export default async function Admin() {
       <>
         <div className="row-between" style={{ alignItems: 'center' }}>
           <h1 className="h2" style={{ fontSize: 30 }}>Заявки</h1>
-          <LogoutButton />
+          <div className="btn-row" style={{ gap: 8 }}><NewLead /><LogoutButton /></div>
         </div>
         {!contractsEnabled() && <p className="adm-warn">Договоры выключены (CONTRACTS_ENABLED не задан): включайте после проверки шаблона юристом.</p>}
         <div className="adm-table-wrap">
           <table className="adm-table">
-            <thead><tr><th>Когда</th><th>Клиент</th><th>Телефон</th><th>Мероприятие</th><th>Гостей</th><th>Меню</th><th>Итого</th><th>Договор</th></tr></thead>
+            <thead><tr><th>Когда</th><th>Клиент</th><th>Телефон</th><th>Мероприятие</th><th>Гостей</th><th>Меню</th><th>Итого</th><th>Статус</th><th>Договор</th></tr></thead>
             <tbody>
               {leads.map((l) => (
                 <tr key={l.id}>
@@ -53,10 +55,11 @@ export default async function Admin() {
                   <td>{l.guests}</td>
                   <td>{set[l.setId] ?? l.setId}</td>
                   <td>{fmt(l.total)}</td>
+                  <td>{LEAD_STATUS[l.status] ?? l.status}</td>
                   <td>{byLead.has(l.id) ? STATUS[byLead.get(l.id)!] : '—'}</td>
                 </tr>
               ))}
-              {leads.length === 0 && <tr><td colSpan={8} className="muted">Заявок пока нет.</td></tr>}
+              {leads.length === 0 && <tr><td colSpan={9} className="muted">Заявок пока нет.</td></tr>}
             </tbody>
           </table>
         </div>

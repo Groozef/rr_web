@@ -13,9 +13,11 @@ const tokenHash = (t: string) => sha('link|' + t);
 const claimHash = (secret: string) => sha('claim|' + secret);
 export const claimCookieName = (id: string) => 'rr_c_' + id.slice(-12);
 
-export async function createLink(opts: { kind: 'cart' | 'contract'; payload?: unknown; contractId?: string }) {
+export type LinkKind = 'cart' | 'contract' | 'form';
+
+export async function createLink(opts: { kind: LinkKind; payload?: unknown; contractId?: string; ttlMinutes?: number }) {
   const token = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(Date.now() + CONFIG.linkTtlMinutes * 60_000);
+  const expiresAt = new Date(Date.now() + (opts.ttlMinutes ?? CONFIG.linkTtlMinutes) * 60_000);
   const link = await db.shareLink.create({
     data: { kind: opts.kind, tokenHash: tokenHash(token), payload: (opts.payload ?? undefined) as never, contractId: opts.contractId, expiresAt },
   });
@@ -23,6 +25,14 @@ export async function createLink(opts: { kind: 'cart' | 'contract'; payload?: un
 }
 
 export type LinkState = 'ok' | 'expired' | 'used' | 'invalid';
+
+/** Состояние и вид ссылки БЕЗ «сжигания» (для текста на странице «Открыть»). */
+export async function peekLinkInfo(token: string): Promise<{ state: LinkState; kind?: string }> {
+  const state = await peekLink(token);
+  if (state === 'invalid') return { state };
+  const l = await db.shareLink.findUnique({ where: { tokenHash: tokenHash(token) }, select: { kind: true } });
+  return { state, kind: l?.kind };
+}
 
 /** Состояние ссылки БЕЗ «сжигания»: для страницы с кнопкой «Открыть». */
 export async function peekLink(token: string): Promise<LinkState> {

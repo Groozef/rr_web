@@ -6,6 +6,9 @@ export const fill = (s: string, vars?: Record<string, string | number>) =>
   vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : s;
 
 export const DICT: Record<string, Tr> = {
+  'Пройдите шаги: выбор сохраняется, к любому шагу можно вернуться. Блюда, дату и условия менеджер обсудит с вами на консультации.': { en: 'Go through the steps: your choices are saved and you can return to any step. The manager will discuss dishes, the date and terms with you at a consultation.' },
+  'Пожелания (необязательно)': { en: 'Wishes (optional)', kk: 'Тілектер (міндетті емес)' },
+  'Продолжить в WhatsApp': { en: 'Continue on WhatsApp', kk: 'WhatsApp-та жалғастыру' },
   'День рождения': { en: 'Birthday' },
   'Никах': { en: 'Nikah ceremony' },
   'Банкет': { en: 'Banquet' },
