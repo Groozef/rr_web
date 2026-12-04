@@ -1,74 +1,108 @@
 import { db } from './db';
 import { getCatalog } from './catalog';
 import { crm } from './integrations';
+import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
 import { calc, clampGuests, fmt } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
-import { dateState } from '@/lib/availability';
-import { getAvailability } from './availability';
+import { CONSENT_VERSION } from '@/lib/consent';
 import type { Selection } from '@/lib/types';
 
-export type LeadInput = { name: string; phone: string; selection: Selection; source?: string };
+export type LeadInput = {
+  name?: unknown;
+  phone?: unknown;
+  selection: Selection;
+  source?: string;
+  consent?: unknown;
+  website?: unknown; // поле-ловушка: человек его не видит и не заполняет
+  formToken?: unknown;
+  turnstile?: unknown;
+};
 
+/** Понятная пользователю ошибка (показываем текст). */
 export class ValidationError extends Error {}
+/** Похоже на бота: текст нейтральный, причину не раскрываем. */
+export class SpamError extends Error {}
 
-export async function createLead(input: LeadInput) {
-  const name = input.name?.trim().slice(0, 80);
-  const phone = (input.phone ?? '').replace(/[^\d+]/g, '');
-  if (!name) throw new ValidationError('Укажите имя');
-  if (phone.replace(/\D/g, '').length < 10) throw new ValidationError('Проверьте номер телефона');
+const GENERIC = 'Не удалось отправить заявку. Обновите страницу и попробуйте ещё раз.';
+
+export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: string }) {
+  // 1) ловушка: боты заполняют все поля. Отвечаем «успехом», ничего не сохраняя
+  if (typeof input.website === 'string' && input.website.trim() !== '') {
+    return { id: 'ok', total: 0, waUrl: waLink(), fake: true as const };
+  }
+
+  // 2) подписанный токен формы (не раньше чем через пару секунд, не старше 2 часов, одноразовый) и Turnstile, если включён
+  const tok = await verifyFormToken(input.formToken);
+  if (tok !== 'ok') throw new SpamError(tok === 'fast' ? 'Слишком быстро. Проверьте данные и нажмите ещё раз.' : GENERIC);
+  if (!(await verifyTurnstile(input.turnstile, ctx.ip))) throw new SpamError('Не удалось пройти проверку. Обновите страницу и попробуйте ещё раз.');
+
+  // 3) согласие на обработку данных обязательно
+  if (input.consent !== true) throw new ValidationError('Подтвердите согласие на обработку персональных данных');
+
+  // 4) поля
+  const name = cleanName(input.name);
+  if (!name) throw new ValidationError('Укажите имя (буквами, 2–60 символов, без ссылок)');
+  const phone = normalizePhone(input.phone);
+  if (!phone) throw new ValidationError('Проверьте номер телефона');
+
+  // 5) лимиты: на номер и глобальный (защита от заливки базы)
+  const byPhone = await hit('lead:phone:' + sha(phone).slice(0, 24), 3, 86400);
+  if (!byPhone.ok) throw new SpamError('С этого номера уже отправлено несколько заявок. Менеджер свяжется с вами, или напишите в WhatsApp.');
+  const global = await hit('lead:global', 120, 3600);
+  if (!global.ok) throw new SpamError('Сейчас очень много обращений. Напишите нам в WhatsApp.');
 
   const cat = await getCatalog();
   const s = input.selection;
+  if (!s || typeof s !== 'object') throw new ValidationError('Не выбрано меню');
   if (!s.ev) throw new ValidationError('Выберите мероприятие');
   if (!cat.events.some((e) => e.id === s.ev)) throw new ValidationError('Неизвестное мероприятие');
   if (!cat.sets.some((x) => x.id === s.set)) throw new ValidationError('Неизвестное меню');
 
-  // Пересчитываем на сервере и берём только существующие позиции — клиенту не доверяем
+  // Пересчитываем на сервере и берём только существующие позиции: клиенту не доверяем
   const sel: Selection = {
     ev: s.ev,
     set: s.set,
-    guests: clampGuests(s.guests),
-    date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : '',
+    guests: clampGuests(Number(s.guests)),
     hall: cat.halls.some((h) => h.id === s.hall && h.capacity) ? s.hall : undefined,
-    addons: s.addons.filter((id) => cat.addons.some((a) => a.id === id)),
-    dishes: s.dishes.filter((id) => cat.dishes.some((d) => d.id === id)),
+    addons: (Array.isArray(s.addons) ? s.addons : []).filter((id) => cat.addons.some((a) => a.id === id)),
+    dishes: (Array.isArray(s.dishes) ? s.dishes : []).filter((id) => cat.dishes.some((d) => d.id === id)),
   };
   const r = calc(cat, sel);
-  if (sel.date) {
-    const av = await getAvailability(sel.date, sel.date);
-    if (dateState(av, sel.date, cat.halls, sel.guests) !== 'free') {
-      throw new ValidationError('Эта дата уже занята. Выберите другую дату в календаре');
-    }
-  }
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
   const hallName = r.hall?.name ?? '';
 
-  const lead = await db.lead.create({
-    data: {
-      name, phone, eventId: sel.ev, guests: sel.guests,
-      date: sel.date ? new Date(sel.date) : null,
-      setId: sel.set, addonIds: sel.addons, dishIds: sel.dishes,
-      total: r.total, hall: r.hall?.id ?? '', source: input.source ?? null,
-    },
+  // 6) дубль: та же заявка с того же номера за 10 минут не создаётся повторно
+  const dup = await db.lead.findFirst({
+    where: { phone, eventId: sel.ev, setId: sel.set, guests: sel.guests, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } },
+    select: { id: true, total: true },
   });
 
   const summary = [
     `Мероприятие: ${eventName}`,
     `Гостей: ${sel.guests} (${r.tables} столов), ${hallName}`,
-    sel.date ? `Дата: ${sel.date}` : null,
     `Меню: ${r.set?.name}`,
     r.lines.length ? `Добавлено: ${r.lines.map((l) => l.label).join(', ')}` : null,
     `Итого ≈ ${fmt(r.total)}`,
   ].filter(Boolean).join('\n');
+  const waUrl = waLink(`Здравствуйте! Меня зовут ${name}. Хочу получить консультацию.\n\n${summary}`);
+  if (dup) return { id: dup.id, total: dup.total, waUrl };
+
+  const lead = await db.lead.create({
+    data: {
+      name, phone, eventId: sel.ev, guests: sel.guests,
+      setId: sel.set, addonIds: sel.addons, dishIds: sel.dishes,
+      total: r.total, hall: r.hall?.id ?? '', source: typeof input.source === 'string' ? input.source.slice(0, 40) : null,
+      consentAt: new Date(), consentVersion: CONSENT_VERSION, ipHash: ctx.ipHash,
+    },
+  });
 
   // CRM не должна ронять заявку: ошибки логируем
   crm
-    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: sel.date || null, summary, total: r.total })
+    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total })
     .then(async ({ externalId }) => {
       if (externalId) await db.lead.update({ where: { id: lead.id }, data: { crmId: externalId } });
     })
     .catch((e) => console.error('[crm] failed', e));
 
-  const waUrl = waLink(`Здравствуйте! Меня зовут ${name}. Хочу узнать свободные даты.\n\n${summary}`);
   return { id: lead.id, total: r.total, waUrl };
 }

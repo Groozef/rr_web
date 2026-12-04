@@ -3,7 +3,7 @@
 // Единое состояние «Ваш банкет» на весь сайт: корзина + состояние панели.
 // Синхронизация: localStorage (между визитами) и URL (ссылка для пары). Итог считает lib/pricing.calc.
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCatalog } from '@/components/ctx';
 import { calc, defaultSelection } from '@/lib/pricing';
 import type { Selection } from '@/lib/types';
@@ -21,7 +21,6 @@ type CartApi = {
   toggleDish: (id: string) => void;
   remove: (kind: 'addon' | 'dish', id: string) => void;
   applyParams: (p: URLSearchParams) => void;
-  shareUrl: (path?: string) => string;
   // панель
   panelOpen: boolean; // фактически открыта (в режиме презентации всегда)
   openPanel: () => void;
@@ -44,7 +43,6 @@ const toggle = (arr: string[], id: string) => (arr.includes(id) ? arr.filter((x)
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const cat = useCatalog();
-  const pathname = usePathname();
   const [sel, setSel] = useState<Selection>(() => defaultSelection(cat));
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -91,13 +89,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(CART_KEY, JSON.stringify(sel)); } catch {}
   }, [sel, hydrated, dirty]);
 
-  // Корзина → адресная строка (не создаём записей в истории)
-  useEffect(() => {
-    if (!hydrated || !dirty) return;
-    const q = toQuery(sel) + (present ? '&mode=present' : '');
-    window.history.replaceState(window.history.state, '', `${pathname}?${q}${window.location.hash}`);
-  }, [sel, dirty, hydrated, present, pathname]);
-
   const mutate = useCallback((fn: (s: Selection) => Selection) => { setSel(fn); setDirty(true); autoOpen(); }, [autoOpen]);
 
   // Стабильная ссылка: от неё зависит UrlSync, он не должен срабатывать на каждое изменение корзины
@@ -118,7 +109,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       mutate((s) => (kind === 'addon' ? { ...s, addons: s.addons.filter((x) => x !== id) } : { ...s, dishes: s.dishes.filter((x) => x !== id) }));
     },
     applyParams,
-    shareUrl: (path = '/calc') => `${window.location.origin}${path}?${toQuery(sel)}`,
     panelOpen: present || open,
     openPanel: () => { userCollapsed.current = false; savePanelPref(); setOpen(true); },
     closePanel: () => { userCollapsed.current = true; savePanelPref(); setOpen(false); },

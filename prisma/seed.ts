@@ -1,6 +1,5 @@
 // Данные Royal Rose из меню (PDF Classic / Exclusive / VIP / Luxury) и правил ресторана.
 // Перезапускать можно: заявки (Lead), события и справочник мероприятий не стираются.
-// Демо остаётся только в занятости дат (Booking source='demo'), пока нет настоящей таблицы броней.
 import { PrismaClient } from '@prisma/client';
 
 const db = new PrismaClient();
@@ -127,25 +126,6 @@ const addons = [
 // Стартовые рекомендации: оборудование подходит ко всем мероприятиям
 const picks: [string, string, string, number][] = events.map(([id]) => [id, 'addon', 'equip', 5]);
 
-// Тестовая занятость на ~8 месяцев вперёд: выходные заняты чаще. Детерминированный генератор.
-// Настоящие брони (source != 'demo') seed не трогает.
-function demoBookings() {
-  let s = 20261129;
-  const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const bookable = halls.filter((h) => h.capacity);
-  const out: { date: Date; hallId: string; status: string; source: string }[] = [];
-  const today = new Date();
-  for (let i = 1; i <= 240; i++) {
-    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i));
-    const dow = date.getUTCDay(); // 0 вс, 5 пт, 6 сб
-    const p = dow === 6 || dow === 5 ? 0.78 : dow === 0 ? 0.5 : 0.12;
-    for (const h of bookable) {
-      if (rnd() < p) out.push({ date, hallId: h.id, status: rnd() < 0.2 ? 'hold' : 'booked', source: 'demo' });
-    }
-  }
-  return out;
-}
-
 async function main() {
   await db.eventPick.deleteMany();
   await db.setDish.deleteMany();
@@ -164,8 +144,6 @@ async function main() {
   }
   await db.addon.createMany({ data: addons.map((a, sort) => ({ ...a, sort })) });
   await db.eventPick.createMany({ data: picks.map(([eventId, itemType, itemId, weight]) => ({ eventId, itemType, itemId, weight })) });
-  await db.booking.deleteMany({ where: { source: 'demo' } });
-  await db.booking.createMany({ data: demoBookings(), skipDuplicates: true });
   console.log('Seed OK');
 }
 

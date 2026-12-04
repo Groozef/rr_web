@@ -28,6 +28,7 @@ export default async function DocPage({ params }: { params: Promise<{ doc: strin
         <article>
           <h1>{doc.title}</h1>
           {doc.subtitle && <p className="legal-meta">{doc.subtitle}</p>}
+          {doc.draft && <p className="legal-draft">Черновик документа: реквизиты оператора и часть условий ещё уточняются, места помечены в [квадратных скобках].</p>}
           {doc.sections.map((s, i) => (
             <section key={i}>
               {s.h && <h2>{s.h}</h2>}

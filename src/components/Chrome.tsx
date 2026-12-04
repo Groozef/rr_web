@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { T, useLang } from './ctx';
+import { LANGS, T, useLang, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
 import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 
@@ -38,8 +38,9 @@ export function Header({ cta = true }: { cta?: boolean }) {
           <Link href="/#faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
         </nav>
         <div className="header-actions">
-          <button className="lang" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>RU</button>
-          <button className="lang" aria-pressed={lang === 'kk'} onClick={() => setLang('kk')}>ҚАЗ</button>
+          {LANGS.map((l) => (
+            <button key={l.id} className="lang" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.label}</button>
+          ))}
           <button className="present-toggle" aria-pressed={present} onClick={togglePresent} aria-label="Режим презентации для менеджера" title="Режим презентации">▭</button>
           {cta && (
             <Link href="/calc" className="btn btn-sm">
@@ -58,19 +59,20 @@ export function Footer() {
       <div>
         <b>Royal Rose</b>
         <div className="muted small">{BUSINESS.address} · {BUSINESS.hours}</div>
-        <div className="muted small">Бронь и информация: <a href={`tel:${BUSINESS.reservePhone.replace(/s/g, '')}`}>{BUSINESS.reservePhone}</a> · WhatsApp {BUSINESS.whatsappPhone}</div>
+        <div className="muted small"><T ru="Бронь и информация" />: <a href={`tel:${BUSINESS.reservePhone.replace(/\s/g, '')}`}>{BUSINESS.reservePhone}</a> · WhatsApp {BUSINESS.whatsappPhone}</div>
       </div>
       <nav className="social" aria-label="Мы в сети">
         <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
         <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram</a>
         <a href={LINKS.gis} target="_blank" rel="noopener">2ГИС</a>
         <a href={LINKS.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
-        <a href={LINKS.instagramResto} target="_blank" rel="noopener">Бар · Instagram</a>
+        <a href={LINKS.instagramResto} target="_blank" rel="noopener"><T ru="Бар · Instagram" /></a>
       </nav>
       <nav className="footer-legal" aria-label="Правила">
         <Link href="/rules/rules"><T ru="Правила проведения мероприятий" kk="Іс-шараларды өткізу ережелері" /></Link>
         <Link href="/rules/penalties"><T ru="Правила и штрафные санкции" kk="Ережелер мен айыппұлдар" /></Link>
         <Link href="/rules/penalties-kk">Қазақша</Link>
+        <Link href="/rules/privacy"><T ru="Политика конфиденциальности" kk="Құпиялылық саясаты" /></Link>
       </nav>
     </footer>
   );

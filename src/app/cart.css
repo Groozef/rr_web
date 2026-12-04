@@ -127,3 +127,45 @@ html[data-present] .hide-present, html[data-present] .fab { display: none; }
 .know { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .know ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
 .cart .set-sections { max-height: 240px; overflow-y: auto; padding-right: 4px; }
+
+/* согласие, ловушка для ботов */
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; font-weight: 500; cursor: pointer; }
+.check input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: #161616; }
+.check.on-dark { color: var(--on-dark-muted); }
+.check.on-dark input { accent-color: #fff; }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* подпись и договор */
+.sig { display: flex; flex-direction: column; gap: 8px; }
+.sig-canvas { width: 100%; height: 180px; background: #fff; border: 2px dashed var(--line); border-radius: 14px; touch-action: none; cursor: crosshair; }
+.sig-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sig-img { max-width: 320px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.contract h2 { font-size: 18px; font-weight: 800; margin: 22px 0 6px; }
+.contract p { line-height: 1.7; margin: 0 0 8px; }
+.sign-form { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 18px; }
+.signed-box { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 4px; }
+.err { color: #b3261e; font-size: 14px; font-weight: 600; }
+
+/* админка менеджера */
+.adm-table-wrap { overflow-x: auto; background: #fff; border-radius: 16px; border: 1px solid var(--line); }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adm-table th, .adm-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.adm-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+.adm-table a { font-weight: 700; }
+.adm-facts { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.adm-facts li { display: flex; justify-content: space-between; gap: 16px; }
+.adm-facts span { color: var(--muted); }
+.adm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.adm-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.adm-warn { background: #fff7e0; border: 1px solid #f0d58a; color: #6b5200; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.adm-status { font-size: 12px; font-weight: 700; background: var(--chip); border-radius: 999px; padding: 4px 10px; }
+.adm-status.s-signed { background: #dff3e3; color: #14532d; }
+.adm-status.s-sent { background: #e5eefb; color: #1e3a8a; }
+.issued { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+@media print {
+  .no-print, .header, .footer, .fab, .mcart-bar { display: none !important; }
+  body { background: #fff; }
+  .panel { border: 0; padding: 0; }
+}

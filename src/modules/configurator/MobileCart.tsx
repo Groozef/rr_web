@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCart } from './store';
 import { CartPanel } from './CartPanel';
-import { useCatalog, useLang } from '@/components/ctx';
+import { useCatalog, useEventName, useLang, useTr } from '@/components/ctx';
 import { fmtShort } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
 import { WaIcon } from '@/components/Chrome';
@@ -14,12 +14,14 @@ export function MobileCart() {
   const { sel, result, sheet, setSheet, present } = useCart();
   const cat = useCatalog();
   const { lang } = useLang();
+  const tr = useTr();
+  const evName = useEventName();
   const pathname = usePathname();
   const [drag, setDrag] = useState(0);
   const startY = useRef<number | null>(null);
 
   const ev = cat.events.find((e) => e.id === sel.ev);
-  const title = ev ? (lang === 'kk' ? ev.nameKk : ev.name) : 'Ваш банкет';
+  const title = ev ? evName(ev) : tr('Ваш банкет');
 
   useEffect(() => { setSheet(false); }, [pathname, setSheet]);
   useEffect(() => {
@@ -33,7 +35,8 @@ export function MobileCart() {
     return () => window.removeEventListener('keydown', onKey);
   }, [sheet, setSheet]);
 
-  if (pathname.startsWith('/calc')) return null; // на оформлении своя панель
+  // на оформлении, в админке и на одноразовых ссылках плашка не нужна
+  if (['/calc', '/admin', '/s/', '/v/'].some((p) => pathname.startsWith(p))) return null;
 
   const onDown = (e: React.PointerEvent) => { startY.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); };
   const onMove = (e: React.PointerEvent) => { if (startY.current !== null) setDrag(Math.max(0, e.clientY - startY.current)); };
@@ -43,7 +46,7 @@ export function MobileCart() {
     <>
       <div className="mcart-bar">
         <button className="mcart-main" onClick={() => setSheet(true)} aria-haspopup="dialog">
-          <b>{title}</b> · {sel.guests} гостей · ≈ {fmtShort(result.total)} ›
+          <b>{title}</b> · {tr('{n} гостей', { n: sel.guests })} · ≈ {fmtShort(result.total, lang)} ›
         </button>
         {!present && (
           <a className="mcart-wa" href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp"><WaIcon size={24} color="#161616" /></a>
@@ -51,7 +54,7 @@ export function MobileCart() {
       </div>
 
       {sheet && (
-        <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label="Ваш банкет">
+        <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label={tr('Ваш банкет')}>
           <div className="sheet-back" onClick={() => setSheet(false)} />
           <div className="sheet" style={{ transform: `translateY(${drag}px)`, transition: drag ? 'none' : undefined }}>
             <div className="sheet-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>

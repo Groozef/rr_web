@@ -1,17 +1,49 @@
 'use client';
 
 // Базовые контексты (язык, каталог). Вынесены отдельно, чтобы модули могли их импортировать без циклов.
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
 import type { Catalog } from '@/lib/types';
+import { DATA, DICT, fill } from '@/lib/i18n';
 
-export type Lang = 'ru' | 'kk';
+export type Lang = 'ru' | 'kk' | 'en';
+export const LANGS: { id: Lang; label: string }[] = [{ id: 'ru', label: 'RU' }, { id: 'kk', label: 'ҚАЗ' }, { id: 'en', label: 'EN' }];
 export const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'ru', setLang: () => {} });
 export const useLang = () => useContext(LangCtx);
 
-/** Переводимая строка: <T ru="..." kk="..." />. Без kk — показываем русский. */
-export function T({ ru, kk }: { ru: string; kk?: string }) {
+/** Выбор перевода: явный пропс, затем словарь (lib/i18n.ts), иначе русский. */
+const pick = (lang: Lang, ru: string, kk?: string, en?: string) =>
+  lang === 'kk' ? (kk ?? DICT[ru]?.kk ?? ru) : lang === 'en' ? (en ?? DICT[ru]?.en ?? DATA[ru] ?? ru) : ru;
+
+/** Переводимая строка: <T ru="..." kk="..." en="..." />. Без пропса берётся словарь, иначе русский. */
+export function T({ ru, kk, en }: { ru: string; kk?: string; en?: string }) {
   const { lang } = useLang();
-  return <>{lang === 'kk' && kk ? kk : ru}</>;
+  return <>{pick(lang, ru, kk, en)}</>;
+}
+
+/** Перевод строки в коде: tr('Ключ {n}', { n: 5 }). */
+export function useTr() {
+  const { lang } = useLang();
+  return useCallback((ru: string, vars?: Record<string, string | number>) => fill(pick(lang, ru), vars), [lang]);
+}
+
+/** Перевод данных из БД (состав меню, названия залов и допов): по словарю, иначе как есть. */
+export function useData() {
+  const { lang } = useLang();
+  return useCallback(
+    (s: string) => {
+      if (lang !== 'en') return s;
+      const m = /^(\d+)[–-](\d+) гостей$/.exec(s);
+      if (m) return `${m[1]}–${m[2]} guests`;
+      return DATA[s] ?? DICT[s]?.en ?? s;
+    },
+    [lang],
+  );
+}
+
+/** Название мероприятия: казахское для kk, английское по словарю для en. */
+export function useEventName() {
+  const { lang } = useLang();
+  return useCallback((e: { name: string; nameKk: string }) => (lang === 'kk' ? e.nameKk : lang === 'en' ? (DICT[e.name]?.en ?? e.name) : e.name), [lang]);
 }
 
 export const CatalogCtx = createContext<Catalog | null>(null);

@@ -1,0 +1,72 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Logo } from '@/components/Chrome';
+import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
+import { db } from '@/server/db';
+import { getCatalog } from '@/server/catalog';
+import { adminConfigured, contractsEnabled, isAdmin } from '@/server/admin';
+import { fmt } from '@/lib/pricing';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Менеджер — Royal Rose', robots: { index: false, follow: false } };
+
+const STATUS: Record<string, string> = { draft: 'черновик', sent: 'отправлен', signed: 'подписан', void: 'аннулирован' };
+
+export default async function Admin() {
+  let body: React.ReactNode;
+  if (!adminConfigured()) {
+    body = (
+      <section className="panel">
+        <h1>Админка не настроена</h1>
+        <p className="muted" style={{ lineHeight: 1.6 }}>Задайте переменную <code>ADMIN_PASSWORD</code> в Vercel (Settings → Environment Variables) и перезапустите деплой.</p>
+      </section>
+    );
+  } else if (!(await isAdmin())) {
+    body = <AdminLogin />;
+  } else {
+    const [cat, leads, contracts] = await Promise.all([
+      getCatalog(),
+      db.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
+      db.contract.findMany({ select: { id: true, leadId: true, status: true } }),
+    ]);
+    const ev = Object.fromEntries(cat.events.map((e) => [e.id, e.name]));
+    const set = Object.fromEntries(cat.sets.map((s) => [s.id, s.name]));
+    const byLead = new Map<string, string>();
+    contracts.forEach((c) => c.leadId && byLead.set(c.leadId, c.status));
+    body = (
+      <>
+        <div className="row-between" style={{ alignItems: 'center' }}>
+          <h1 className="h2" style={{ fontSize: 30 }}>Заявки</h1>
+          <LogoutButton />
+        </div>
+        {!contractsEnabled() && <p className="adm-warn">Договоры выключены (CONTRACTS_ENABLED не задан): включайте после проверки шаблона юристом.</p>}
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead><tr><th>Когда</th><th>Клиент</th><th>Телефон</th><th>Мероприятие</th><th>Гостей</th><th>Меню</th><th>Итого</th><th>Договор</th></tr></thead>
+            <tbody>
+              {leads.map((l) => (
+                <tr key={l.id}>
+                  <td>{l.createdAt.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                  <td><Link href={`/admin/leads/${l.id}`}>{l.name}</Link></td>
+                  <td>{l.phone}</td>
+                  <td>{ev[l.eventId] ?? l.eventId}</td>
+                  <td>{l.guests}</td>
+                  <td>{set[l.setId] ?? l.setId}</td>
+                  <td>{fmt(l.total)}</td>
+                  <td>{byLead.has(l.id) ? STATUS[byLead.get(l.id)!] : '—'}</td>
+                </tr>
+              ))}
+              {leads.length === 0 && <tr><td colSpan={8} className="muted">Заявок пока нет.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  }
+  return (
+    <main className="wrap" style={{ padding: '32px 20px 60px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Logo />
+      {body}
+    </main>
+  );
+}
