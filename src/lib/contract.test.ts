@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContractBody, contractFingerprint, stable, type ContractTerms } from './contract';
 
 const terms: ContractTerms = {
-  customerName: 'Динара Ахметова', customerPhone: '+77011112233', eventName: 'Юбилей', eventDate: '2027-06-20', hallName: 'Grand Ballroom',
+  customerName: 'Динара Ахметова', customerPhone: '+77011112233', eventName: 'Юбилей', eventDate: '2027-06-20', hallName: 'Большой зал',
   guests: 300, menuName: 'VIP', menuPricePerGuest: 35000, extras: [{ label: 'Оборудование', price: 400000 }], total: 10900000,
   paymentTerms: 'Аванс 50% в течение 3 рабочих дней', customerIin: undefined,
 };
@@ -21,7 +21,7 @@ describe('договор', () => {
     const text = buildContractBody(terms).flatMap((s) => [s.h, ...s.p]).join('\n');
     expect(text).toMatch(/Динара Ахметова/);
     expect(text).toMatch(/20\.06\.2027/);
-    expect(text).toMatch(/Grand Ballroom/);
+    expect(text).toMatch(/Большой зал/);
     expect(text).toMatch(/VIP/);
     expect(text).toMatch(/Аванс 50%/);
   });

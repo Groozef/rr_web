@@ -29,7 +29,7 @@ describe('рекомендации v1', () => {
   it('цена оборудования зависит от зала', () => {
     const grand = pickRecommendations({ catalog, sel, scores: { 'addon:equip': 5 }, max: 5 }); // 350 гостей → Grand
     expect(grand.find((r) => r.key === 'addon:equip')?.amount).toBe(400000);
-    const small = pickRecommendations({ catalog, sel: { ...sel, guests: 150 }, scores: { 'addon:equip': 5 }, max: 5 }); // Ballroom
+    const small = pickRecommendations({ catalog, sel: { ...sel, guests: 150 }, scores: { 'addon:equip': 5 }, max: 5 }); // малый зал
     expect(small.find((r) => r.key === 'addon:equip')?.amount).toBe(350000);
   });
   it('сортировка по влиянию на сумму', () => {

@@ -6,7 +6,7 @@ import { SetCards, ExtrasBlock, KnowBlock, Faq, HallNote } from '@/components/Ho
 import { Shell } from '@/modules/configurator/Shell';
 import { BUSINESS, LINKS, waLink } from '@/lib/contact';
 import { CONFIG } from '@/lib/config';
-import { homeReviews } from '@/lib/reviews';
+import { homeReviews, VIDEO_REVIEW } from '@/lib/reviews';
 
 export default async function Home() {
   const cat = await getCatalog();
@@ -59,7 +59,7 @@ export default async function Home() {
                 <article key={h.id} className="card" style={{ overflow: 'hidden' }}>
                   <div className="ph ar-43" />
                   <div className="row-between" style={{ padding: '16px 18px', alignItems: 'center' }}>
-                    <h3 style={{ fontSize: 18, fontWeight: 800 }}>{h.name}</h3>
+                    <h3 style={{ fontSize: 18, fontWeight: 800 }}><HallNote text={h.name} /></h3>
                     <span style={{ fontWeight: 700, fontSize: 14 }}><HallNote text={h.note ?? ''} /></span>
                   </div>
                 </article>
@@ -90,11 +90,14 @@ export default async function Home() {
               {homeReviews.map((r) => (
                 <figure key={r.id} className="card review" style={{ margin: 0 }}>
                   <blockquote style={{ margin: '0 0 12px', lineHeight: 1.6 }}>«{r.text}»</blockquote>
-                  <small>{r.author} · <T ru="отзыв из 2ГИС" /></small>
+                  <small>{r.author}{r.date ? ` · ${r.date}` : ''} · <T ru="отзыв из 2ГИС" /></small>
                 </figure>
               ))}
             </div>
-            <div className="ph" style={{ borderRadius: 22, minHeight: 120, marginTop: 12 }}><T ru="ВИДЕО-ОТЗЫВ" /></div>
+            <a className="ph video-review" href={LINKS.gisReviews} target="_blank" rel="noopener">
+              <span className="play" aria-hidden="true">▶</span>
+              <span><b><T ru="Видеоотзыв гостя" /></b><br /><T ru="смотреть в 2ГИС" /> · {VIDEO_REVIEW.seconds} <T ru="сек" /> · {VIDEO_REVIEW.author}, {VIDEO_REVIEW.date}</span>
+            </a>
           </section>
 
           <section id="faq" className="section hide-present">

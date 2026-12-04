@@ -1,7 +1,13 @@
 // DTO каталога — общие для сервера и клиента (без Prisma-типов).
 export type EventDTO = { id: string; name: string; nameKk: string };
 export type HallDTO = { id: string; name: string; capacity: number | null; note: string | null };
-export type SetSection = { title: string; lines: string[] };
+export type SetSection = {
+  title: string;
+  lines: string[];
+  pick?: number; // сколько позиций клиент выбирает в этом разделе (входит в тариф, цену не меняет)
+  options?: string[]; // варианты на выбор; пока список блюд не получен от ресторана, пусто
+  other?: boolean; // можно написать своё блюдо (например, национальное), согласует менеджер
+};
 export type SetDTO = {
   id: string;
   name: string;
@@ -39,6 +45,9 @@ export type Selection = {
   set: string;
   addons: string[];
   dishes: string[];
+  picks?: Record<string, string[]>; // выбор внутри тарифа: название раздела → выбранные варианты
+  custom?: Record<string, string>; // «своё блюдо» по разделу
+  notes?: string; // пожелания по меню
 };
 
 export type Recommendation = {

@@ -12,7 +12,7 @@ import { createShareLink } from './share';
 import { waLink, waShare } from '@/lib/contact';
 
 /** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
-function GuestsInput() {
+export function GuestsInput() {
   const { sel, update } = useCart();
   const [draft, setDraft] = useState<string | null>(null); // то, что набирается прямо сейчас
   const commit = () => {
@@ -132,7 +132,7 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             <span><T ru="Зал" /></span>
             <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
               <option value="">{tr('Авто — {name}', { name: r.autoHall?.name ?? '' })}</option>
-              {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: h.name, cap: h.capacity ?? '' })}</option>)}
+              {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: d(h.name), cap: h.capacity ?? '' })}</option>)}
             </select>
           </label>
           <div className="cart-sub">{r.hall?.name}: {hallNote}</div>

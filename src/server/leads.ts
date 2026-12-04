@@ -5,6 +5,7 @@ import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile }
 import { calc, clampGuests, fmt } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
 import { CONSENT_VERSION } from '@/lib/consent';
+import { cleanPicks, picksSummary } from '@/lib/picks';
 import type { Selection } from '@/lib/types';
 
 export type LeadInput = {
@@ -67,6 +68,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     addons: (Array.isArray(s.addons) ? s.addons : []).filter((id) => cat.addons.some((a) => a.id === id)),
     dishes: (Array.isArray(s.dishes) ? s.dishes : []).filter((id) => cat.dishes.some((d) => d.id === id)),
   };
+  Object.assign(sel, cleanPicks(cat.sets.find((x) => x.id === sel.set), s));
   const r = calc(cat, sel);
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
   const hallName = r.hall?.name ?? '';
@@ -81,6 +83,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     `Мероприятие: ${eventName}`,
     `Гостей: ${sel.guests} (${r.tables} столов), ${hallName}`,
     `Меню: ${r.set?.name}`,
+    ...picksSummary(r.set, sel),
     r.lines.length ? `Добавлено: ${r.lines.map((l) => l.label).join(', ')}` : null,
     `Итого ≈ ${fmt(r.total)}`,
   ].filter(Boolean).join('\n');
@@ -91,6 +94,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     data: {
       name, phone, eventId: sel.ev, guests: sel.guests,
       setId: sel.set, addonIds: sel.addons, dishIds: sel.dishes,
+      picks: { picks: sel.picks ?? {}, custom: sel.custom ?? {}, notes: sel.notes ?? '' },
       total: r.total, hall: r.hall?.id ?? '', source: typeof input.source === 'string' ? input.source.slice(0, 40) : null,
       consentAt: new Date(), consentVersion: CONSENT_VERSION, ipHash: ctx.ipHash,
     },
