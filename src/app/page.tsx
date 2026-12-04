@@ -59,7 +59,7 @@ export default async function Home() {
                 <article key={h.id} className="card" style={{ overflow: 'hidden' }}>
                   <div className="ph ar-43" />
                   <div className="row-between" style={{ padding: '16px 18px', alignItems: 'center' }}>
-                    <h3 style={{ fontSize: 18, fontWeight: 800 }}>{h.name}</h3>
+                    <h3 style={{ fontSize: 18, fontWeight: 800 }}><HallNote text={h.name} /></h3>
                     <span style={{ fontWeight: 700, fontSize: 14 }}><HallNote text={h.note ?? ''} /></span>
                   </div>
                 </article>

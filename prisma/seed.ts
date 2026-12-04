@@ -16,9 +16,9 @@ const events = [
 
 // Порядок = порядок подбора: первый зал, куда помещаются гости. Лаундж-бар без capacity в подборе не участвует.
 const halls = [
-  { id: 'ball', name: 'Ballroom', capacity: 228, note: '100–228 гостей' },
-  { id: 'grand', name: 'Grand Ballroom', capacity: 700, note: '250–700 гостей' },
-  { id: 'lounge', name: 'Lounge Bar', capacity: null, note: 'цокольный этаж' },
+  { id: 'ball', name: 'Малый зал', capacity: 228, note: '100–228 гостей' },
+  { id: 'grand', name: 'Большой зал', capacity: 700, note: '250–700 гостей' },
+  { id: 'lounge', name: 'Лаундж бар', capacity: null, note: 'цокольный этаж' },
 ];
 
 type Section = { title: string; lines: string[] };

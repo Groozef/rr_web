@@ -132,7 +132,7 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             <span><T ru="Зал" /></span>
             <select value={r.isAuto ? '' : r.hall?.id} onChange={(e) => update({ hall: e.target.value || undefined })}>
               <option value="">{tr('Авто — {name}', { name: r.autoHall?.name ?? '' })}</option>
-              {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: h.name, cap: h.capacity ?? '' })}</option>)}
+              {r.suitable.map((h) => <option key={h.id} value={h.id}>{tr('{name} (до {cap})', { name: d(h.name), cap: h.capacity ?? '' })}</option>)}
             </select>
           </label>
           <div className="cart-sub">{r.hall?.name}: {hallNote}</div>

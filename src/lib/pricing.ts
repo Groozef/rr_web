@@ -3,7 +3,7 @@ import type { Catalog, HallDTO, Selection } from './types';
 import { CONFIG } from './config';
 
 export const TABLE_SIZE = 12; // гостей за одним столом
-export const MIN_GUESTS = 100; // от этого числа гостей работает самый маленький зал (Ballroom от 100)
+export const MIN_GUESTS = 100; // от этого числа гостей работает самый маленький зал (малый зал от 100)
 export const MAX_GUESTS = CONFIG.maxGuests;
 export const MAX_TABLES = Math.ceil(MAX_GUESTS / TABLE_SIZE);
 
@@ -47,7 +47,7 @@ export function clampGuests(n: number) {
   return Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.round(n)));
 }
 
-/** Цена допа: если она зависит от зала (оборудование в Grand Ballroom и Ballroom), берём цену зала. */
+/** Цена допа: если она зависит от зала (оборудование в большом и малом зале), берём цену зала. */
 export const addonPrice = (a: { price: number; hallPrices?: Record<string, number> }, hallId?: string) =>
   (hallId && a.hallPrices?.[hallId]) || a.price;
 

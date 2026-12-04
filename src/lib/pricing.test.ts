@@ -17,7 +17,7 @@ describe('calc', () => {
     expect(calc(catalog, base).total).toBe(350 * 24000);
     expect(calc(catalog, { ...base, set: 'vip' }).total).toBe(350 * 35000);
   });
-  it('оборудование стоит по залу: Ballroom 350 000, Grand Ballroom 400 000', () => {
+  it('оборудование стоит по залу: малый зал 350 000, большой 400 000', () => {
     const small = calc(catalog, { ...base, guests: 150, addons: ['equip'] });
     expect(small.hall?.id).toBe('ball');
     expect(small.total).toBe(150 * 24000 + 350000);
@@ -46,7 +46,7 @@ describe('calc', () => {
 });
 
 describe('hallFor', () => {
-  it('Ballroom до 228 гостей, дальше Grand Ballroom до 700', () => {
+  it('малый зал до 228 гостей, дальше большой до 700', () => {
     expect(hallFor(catalog.halls, 100).hall?.id).toBe('ball');
     expect(hallFor(catalog.halls, 228).hall?.id).toBe('ball');
     expect(hallFor(catalog.halls, 229).hall?.id).toBe('grand');
@@ -57,7 +57,7 @@ describe('hallFor', () => {
   });
   it('ручной выбор действует, пока зал вмещает гостей', () => {
     expect(hallFor(catalog.halls, 150, 'grand').hall?.id).toBe('grand');
-    expect(hallFor(catalog.halls, 300, 'ball').hall?.id).toBe('grand'); // Ballroom уже мал
+    expect(hallFor(catalog.halls, 300, 'ball').hall?.id).toBe('grand'); // малый зал уже мал
   });
   it('больше любого зала: fits=false', () => {
     expect(hallFor(catalog.halls, 701).fits).toBe(false);

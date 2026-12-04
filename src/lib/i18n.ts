@@ -150,6 +150,9 @@ export const DICT: Record<string, Tr> = {
   'Выпускной': { en: 'Graduation' },
   'Корпоратив': { en: 'Corporate event' },
   'цокольный этаж': { en: 'ground-floor level' },
+  'Малый зал': { en: 'Small Hall' },
+  'Большой зал': { en: 'Grand Hall' },
+  'Лаундж бар': { en: 'Lounge Bar' },
   '{a}–{b} гостей': { en: '{a}–{b} guests' },
   'Свет, звук и кино-съёмка (2 камеры)': { en: 'Sound, lighting & film shooting (2 cameras)' },
 
@@ -167,7 +170,7 @@ export const DICT: Record<string, Tr> = {
   'Свет, звук и кино-съёмка (2 камеры), цена зависит от зала': { en: 'Sound, lighting & film shooting (2 cameras), price depends on the hall' },
   'Оформление зала живыми цветами, цифровое украшение, выход': { en: 'Fresh-flower hall design, digital decor, entrance' },
   'ФОТО С ҚЫЗ ҰЗАТУ В ЗАЛЕ': { en: 'PHOTO FROM A QYZ UZATU IN THE HALL' },
-  'гостей в Большом зале': { en: 'guests in the Grand Ballroom' },
+  'гостей в Большом зале': { en: 'guests in the Grand Hall' },
   'Категорически запрещается приносить в зал любые салаты, закуски или горячие блюда.': { en: 'Bringing any salads, starters or hot dishes into the hall is strictly forbidden.' },
   'Размещение за одним столом — не более 12 персон.': { en: 'No more than 12 people per table.' },
   'За бой или износ посуды взимается компенсация в размере 30 000 ₸.': { en: 'Breakage or wear of tableware is compensated at 30,000 ₸.' },

@@ -64,6 +64,7 @@ export function ExtrasBlock() {
   const { addons, halls } = useCatalog();
   const { sel, toggleAddon, result } = useCart();
   const tr = useTr();
+  const d = useData();
   const bookable = halls.filter((h) => h.capacity);
   const equip = addons.find((a) => a.id === 'equip');
   const on = !!equip && sel.addons.includes(equip.id);
@@ -76,13 +77,13 @@ export function ExtrasBlock() {
           <p className="muted small"><T ru="Музыкальное и световое оборудование, тросовая кино-система съёмки (2 видеокамеры)." /></p>
           <ul className="extra-prices">
             {bookable.map((h) => (
-              <li key={h.id}><span>{h.name}</span><b>{fmt(addonPrice(equip, h.id))}</b></li>
+              <li key={h.id}><span>{d(h.name)}</span><b>{fmt(addonPrice(equip, h.id))}</b></li>
             ))}
           </ul>
           <button className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => toggleAddon(equip.id)}>
             {on
               ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(equip, result.hall?.id)) })
-              : tr('+ Добавить для {hall}', { hall: result.hall?.name ?? tr('зала') })}
+              : tr('+ Добавить для {hall}', { hall: result.hall ? d(result.hall.name) : tr('зала') })}
           </button>
         </div>
       )}
