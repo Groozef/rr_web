@@ -6,6 +6,9 @@ export const fill = (s: string, vars?: Record<string, string | number>) =>
   vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : s;
 
 export const DICT: Record<string, Tr> = {
+  'Видеоотзыв гостя': { en: 'Guest video review', kk: 'Қонақтың бейнепікірі' },
+  'смотреть в 2ГИС': { en: 'watch on 2GIS', kk: '2ГИС-те көру' },
+  'сек': { en: 'sec', kk: 'сек' },
   // оформление пошагово
   'Мероприятие и гости': { en: 'Event and guests', kk: 'Іс-шара және қонақтар' },
   'Блюда': { en: 'Dishes', kk: 'Тағамдар' },

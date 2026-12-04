@@ -4,6 +4,7 @@ import { getCatalog } from '@/server/catalog';
 import { sha } from '@/server/antispam';
 import { contractsEnabled, requireAdmin } from '@/server/admin';
 import { addonPrice } from '@/lib/pricing';
+import { cleanPicks, picksSummary } from '@/lib/picks';
 import { buildContractBody, contractFingerprint, CONTRACT_VERSION, type ContractTerms } from '@/lib/contract';
 
 export const dynamic = 'force-dynamic';
@@ -38,11 +39,16 @@ export async function POST(req: Request) {
   const ids: string[] = Array.isArray(b.addonIds) ? b.addonIds.filter((x: unknown): x is string => typeof x === 'string') : [];
   const extras = cat.addons.filter((a) => ids.includes(a.id)).map((a) => ({ label: a.name, price: addonPrice(a, hall.id) }));
 
+  const lead = str(b.leadId, 40) ? await db.lead.findUnique({ where: { id: str(b.leadId, 40) }, select: { picks: true } }) : null;
+  const lp = (lead?.picks ?? {}) as Record<string, unknown>;
+  const menuChoices = picksSummary(set, cleanPicks(set, lp));
+
   const terms: ContractTerms = {
     customerName, customerIin: str(b.customerIin, 20) || undefined, customerPhone,
     eventName: str(b.eventName, 80) || 'Банкет', eventDate, hallName: hall.name, guests,
     menuName: set.name, menuPricePerGuest: set.pricePerGuest, extras, total, paymentTerms,
     specialTerms: str(b.specialTerms, 800) || undefined,
+    ...(menuChoices.length ? { menuChoices } : {}),
   };
   const body = buildContractBody(terms);
   const contentHash = sha(contractFingerprint(CONTRACT_VERSION, terms, body));

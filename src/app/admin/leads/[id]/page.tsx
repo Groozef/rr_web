@@ -7,6 +7,7 @@ import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
 import { contractsEnabled, isAdmin } from '@/server/admin';
 import { fmt } from '@/lib/pricing';
+import { cleanPicks, picksSummary } from '@/lib/picks';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Заявка — Royal Rose', robots: { index: false, follow: false } };
@@ -20,6 +21,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     db.contract.findMany({ where: { leadId: id }, orderBy: { createdAt: 'desc' }, select: { id: true, status: true, createdAt: true } }),
   ]);
   if (!lead) notFound();
+  const setDto = cat.sets.find((s) => s.id === lead.setId);
+  const menuLines = picksSummary(setDto, cleanPicks(setDto, (lead.picks ?? {}) as Record<string, unknown>));
   const eventName = cat.events.find((e) => e.id === lead.eventId)?.name ?? lead.eventId;
 
   return (
@@ -32,6 +35,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <li><span>Телефон</span><b>{lead.phone}</b></li>
           <li><span>Мероприятие</span><b>{eventName}</b></li>
           <li><span>Гостей</span><b>{lead.guests}</b></li>
+          <li><span>Меню</span><b>{setDto?.name ?? lead.setId}</b></li>
+          {menuLines.map((l) => <li key={l}><span>Выбор клиента</span><b>{l}</b></li>)}
           <li><span>Итого по расчёту</span><b>{fmt(lead.total)}</b></li>
           <li><span>Подана</span><b>{lead.createdAt.toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })}</b></li>
           <li><span>Согласие на данные</span><b>{lead.consentAt ? `${lead.consentAt.toLocaleDateString('ru-RU')} (версия ${lead.consentVersion})` : 'не зафиксировано'}</b></li>
