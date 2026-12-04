@@ -6,6 +6,23 @@ export const fill = (s: string, vars?: Record<string, string | number>) =>
   vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : s;
 
 export const DICT: Record<string, Tr> = {
+  'День рождения': { en: 'Birthday' },
+  'Никах': { en: 'Nikah ceremony' },
+  'Банкет': { en: 'Banquet' },
+  'Другое': { en: 'Other' },
+  'Опишите мероприятие в двух словах': { en: 'Describe the event in a few words' },
+  'Краткое описание': { en: 'Short description' },
+  '{name} (от {min} до {max})': { en: '{name} (from {min} to {max})', kk: '{name} ({min}–{max} қонақ)' },
+  'Номер телефона': { en: 'Phone number', kk: 'Телефон нөмірі' },
+  'Страна': { en: 'Country', kk: 'Ел' },
+  'Введите номер полностью': { en: 'Enter the full number', kk: 'Нөмірді толық енгізіңіз' },
+  'Где вам удобнее общаться? Отметьте приложения, которые есть на этом номере': { en: 'Where is it easier to reach you? Mark the apps available on this number', kk: 'Қайда жазған ыңғайлы? Осы нөмірдегі қолданбаларды белгілеңіз' },
+  'Только звонки': { en: 'Calls only', kk: 'Тек қоңырау' },
+  'Нет связи с сервером. Проверьте интернет и нажмите ещё раз или напишите нам в WhatsApp.': { en: 'No connection to the server. Check your internet and try again, or message us on WhatsApp.' },
+  'Написать в WhatsApp вместо этого': { en: 'Message us on WhatsApp instead' },
+  'Блюда из этого раздела согласует менеджер. Можно написать пожелание:': { en: 'The manager will agree the dishes for this section. You can write a wish:' },
+  'Пожелание к этому разделу': { en: 'Wish for this section' },
+  'Номер WhatsApp': { en: 'WhatsApp number' },
   'Видеоотзыв гостя': { en: 'Guest video review', kk: 'Қонақтың бейнепікірі' },
   'смотреть в 2ГИС': { en: 'watch on 2GIS', kk: '2ГИС-те көру' },
   'сек': { en: 'sec', kk: 'сек' },

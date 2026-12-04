@@ -33,7 +33,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <h1>{lead.name}</h1>
         <ul className="adm-facts">
           <li><span>Телефон</span><b>{lead.phone}</b></li>
-          <li><span>Мероприятие</span><b>{eventName}</b></li>
+          <li><span>Мероприятие</span><b>{eventName}{lead.eventNote ? ` (${lead.eventNote})` : ''}</b></li>
+          <li><span>Где удобно общаться</span><b>{(lead.contactVia ?? 'whatsapp').split(',').map((v) => ({ whatsapp: 'WhatsApp', telegram: 'Telegram', viber: 'Viber', call: 'Только звонки' } as Record<string, string>)[v] ?? v).join(', ')}</b></li>
           <li><span>Гостей</span><b>{lead.guests}</b></li>
           <li><span>Меню</span><b>{setDto?.name ?? lead.setId}</b></li>
           {menuLines.map((l) => <li key={l}><span>Выбор клиента</span><b>{l}</b></li>)}

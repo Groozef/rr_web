@@ -23,6 +23,12 @@ export function hallFor(halls: HallDTO[], guests: number, prefer?: string) {
   return { hall, fits: !!hall && guests <= hall.capacity!, isAuto: !chosen, autoHall: auto, suitable };
 }
 
+/** Диапазон гостей зала из подписи БД («100–228 гостей»): от и до. Если подпись иная, от не известен. */
+export function hallRange(h: HallDTO): { min: number | null; max: number } {
+  const m = /^(\d+)\s*[–-]\s*(\d+)/.exec(h.note ?? '');
+  return m ? { min: Number(m[1]), max: Number(m[2]) } : { min: null, max: h.capacity ?? 0 };
+}
+
 /** Короткая сумма для плашек: «7,7 млн ₸», «450 тыс ₸». */
 export function fmtShort(n: number, lang: string = 'ru') {
   const en = lang === 'en';
