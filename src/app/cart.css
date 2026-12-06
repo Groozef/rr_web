@@ -216,3 +216,4 @@ html[data-present] .hide-present, html[data-present] .fab { display: none; }
 .phone-num { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .phone-num[aria-invalid='true'] { outline: 2px solid #b3261e; }
 .phone-hint { color: #b3261e; font-size: 13px; font-weight: 600; }
+button.chip:disabled { opacity: .4; cursor: not-allowed; }

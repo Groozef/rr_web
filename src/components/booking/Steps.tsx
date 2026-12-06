@@ -151,17 +151,26 @@ export function StepDishes({ sel, r, update }: StepApi) {
           <div key={s.title} className="wz-dish">
             <div className="row-between">
               <h3>{d(s.title)}</h3>
-              {s.pick ? <span className="muted small">{hasOpts ? tr('выберите {n}', { n: max }) : tr('выбрать: {n}', { n: max })}</span> : null}
+              {s.pick ? <span className="muted small">{hasOpts ? tr('выбрано {a} из {b}', { a: cur.length, b: max }) : tr('выбрать: {n}', { n: max })}</span> : null}
             </div>
             {hasOpts ? (
-              <div className="wz-opts">
-                {s.options!.map((o) => (
-                  <button key={o} type="button" className="wz-opt" aria-pressed={cur.includes(o)} onClick={() => toggle(s.title, o, max)}>
-                    <span className="wz-photo ph ar-43"><T ru="Фото блюда" /></span>
-                    <b>{cur.includes(o) ? '✓ ' : ''}{d(o)}</b>
-                  </button>
-                ))}
-              </div>
+              s.options!.length > 8 ? (
+                <div className="chips" role="group" aria-label={d(s.title)}>
+                  {s.options!.map((o) => {
+                    const on = cur.includes(o);
+                    return <button key={o} type="button" className="chip" aria-pressed={on} disabled={!on && max > 1 && cur.length >= max} onClick={() => toggle(s.title, o, max)}>{d(o)}</button>;
+                  })}
+                </div>
+              ) : (
+                <div className="wz-opts">
+                  {s.options!.map((o) => (
+                    <button key={o} type="button" className="wz-opt" aria-pressed={cur.includes(o)} onClick={() => toggle(s.title, o, max)}>
+                      <span className="wz-photo ph ar-43"><T ru="Фото блюда" /></span>
+                      <b>{cur.includes(o) ? '✓ ' : ''}{d(o)}</b>
+                    </button>
+                  ))}
+                </div>
+              )
             ) : (
               s.pick ? <div className="wz-soon"><T ru="Блюда из этого раздела согласует менеджер. Можно написать пожелание:" /></div> : null
             )}
