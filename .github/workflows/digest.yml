@@ -1,0 +1,39 @@
+# Напоминания по задачам в Telegram: утро, обед, вечер (время Казахстана UTC+5).
+# Нужны секреты репозитория: SITE_URL (например https://rr-web-gamma.vercel.app) и CRON_SECRET (тот же, что в Vercel).
+# Пока секретов нет, запуск просто пропускается без ошибки.
+name: digest
+on:
+  schedule:
+    - cron: '0 4 * * *' # 09:00 Алматы
+    - cron: '0 8 * * *' # 13:00
+    - cron: '0 13 * * *' # 18:00
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'morning | noon | evening'
+        required: true
+        default: morning
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Напоминание
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          INPUT_SLOT: ${{ github.event.inputs.slot }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "SITE_URL или CRON_SECRET не заданы, пропускаю"
+            exit 0
+          fi
+          if [ -n "$INPUT_SLOT" ]; then
+            SLOT="$INPUT_SLOT"
+          else
+            case "$(date -u +%H)" in
+              04) SLOT=morning ;;
+              08) SLOT=noon ;;
+              *) SLOT=evening ;;
+            esac
+          fi
+          curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/digest?slot=$SLOT"

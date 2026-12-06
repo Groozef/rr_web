@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
 import { NewLead } from '@/components/admin/NewLead';
+import { DeleteLead } from '@/components/admin/DeleteLead';
 import { LEAD_STATUS } from '@/server/leadform';
 import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
@@ -14,7 +15,8 @@ export const metadata: Metadata = { title: 'Менеджер — Royal Rose', ro
 
 const STATUS: Record<string, string> = { draft: 'черновик', sent: 'отправлен', signed: 'подписан', void: 'аннулирован' };
 
-export default async function Admin() {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const archive = (await searchParams).tab === 'archive';
   let body: React.ReactNode;
   if (!adminConfigured()) {
     body = (
@@ -28,7 +30,7 @@ export default async function Admin() {
   } else {
     const [cat, leads, contracts] = await Promise.all([
       getCatalog(),
-      db.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
+      db.lead.findMany({ where: archive ? { status: 'archived' } : { status: { not: 'archived' } }, orderBy: { createdAt: 'desc' }, take: 100 }),
       db.contract.findMany({ select: { id: true, leadId: true, status: true } }),
     ]);
     const ev = Object.fromEntries(cat.events.map((e) => [e.id, e.name]));
@@ -41,10 +43,17 @@ export default async function Admin() {
           <h1 className="h2" style={{ fontSize: 30 }}>Заявки</h1>
           <div className="btn-row" style={{ gap: 8 }}><NewLead /><LogoutButton /></div>
         </div>
+        <div className="chips" role="tablist">
+          <Link className="chip" role="tab" aria-selected={!archive} aria-pressed={!archive} href="/admin">Активные</Link>
+          <Link className="chip" role="tab" aria-selected={archive} aria-pressed={archive} href="/admin?tab=archive">Архив</Link>
+          <Link className="chip" href="/admin/tasks">Задачи</Link>
+          <Link className="chip" href="/admin/inbox">Входящие</Link>
+          <Link className="chip" href="/admin/team">Команда</Link>
+        </div>
         {!contractsEnabled() && <p className="adm-warn">Договоры выключены (CONTRACTS_ENABLED не задан): включайте после проверки шаблона юристом.</p>}
         <div className="adm-table-wrap">
           <table className="adm-table">
-            <thead><tr><th>Когда</th><th>Клиент</th><th>Телефон</th><th>Мероприятие</th><th>Гостей</th><th>Меню</th><th>Итого</th><th>Статус</th><th>Договор</th></tr></thead>
+            <thead><tr><th>Когда</th><th>Клиент</th><th>Телефон</th><th>Мероприятие</th><th>Гостей</th><th>Меню</th><th>Итого</th><th>Статус</th><th>Договор</th>{archive && <th></th>}</tr></thead>
             <tbody>
               {leads.map((l) => (
                 <tr key={l.id}>
@@ -57,9 +66,10 @@ export default async function Admin() {
                   <td>{fmt(l.total)}</td>
                   <td>{LEAD_STATUS[l.status] ?? l.status}</td>
                   <td>{byLead.has(l.id) ? STATUS[byLead.get(l.id)!] : '—'}</td>
+                  {archive && <td><DeleteLead leadId={l.id} redirect={false} /></td>}
                 </tr>
               ))}
-              {leads.length === 0 && <tr><td colSpan={9} className="muted">Заявок пока нет.</td></tr>}
+              {leads.length === 0 && <tr><td colSpan={10} className="muted">{archive ? 'В архиве пусто.' : 'Заявок пока нет.'}</td></tr>}
             </tbody>
           </table>
         </div>

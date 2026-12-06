@@ -59,33 +59,50 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
   );
 }
 
-/** «Дополнительно»: оборудование (цена по залу), торты на заказ и Decor Studio (по запросу). Не привязан к корзине сайта: годится и для анкеты. */
+/**
+ * «Дополнительно»: услуги из каталога. Три вида (поле mode):
+ *  fixed — цена известна, добавляется в расчёт (кнопка «Добавить»);
+ *  from — «от N ₸», окончательно индивидуально, в расчёт не входит;
+ *  request — стоимость определяет менеджер, в расчёт не входит.
+ * Торты на заказ и Decor Studio — контакты. Не привязан к корзине сайта: годится и для анкеты.
+ */
 export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; onToggle: (id: string) => void; hall?: { id: string; name: string } }) {
   const { addons, halls } = useCatalog();
   const tr = useTr();
   const d = useData();
   const bookable = halls.filter((h) => h.capacity);
-  const equip = addons.find((a) => a.id === 'equip');
-  const on = !!equip && addonIds.includes(equip.id);
 
   return (
     <div className="grid fixed-3">
-      {equip && (
-        <div className="card extra">
-          <h3><T ru="Оборудование" /></h3>
-          <p className="muted small"><T ru="Музыкальное и световое оборудование, тросовая кино-система съёмки (2 видеокамеры)." /></p>
-          <ul className="extra-prices">
-            {bookable.map((h) => (
-              <li key={h.id}><span>{d(h.name)}</span><b>{fmt(addonPrice(equip, h.id))}</b></li>
-            ))}
-          </ul>
-          <button type="button" className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => onToggle(equip.id)}>
-            {on
-              ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(equip, hall?.id)) })
-              : tr('+ Добавить для {hall}', { hall: hall ? d(hall.name) : tr('зала') })}
-          </button>
-        </div>
-      )}
+      {addons.map((a) => {
+        const on = addonIds.includes(a.id);
+        const mode = a.mode ?? 'fixed';
+        return (
+          <div className="card extra" key={a.id}>
+            <h3>{d(a.name)}</h3>
+            {a.note && <p className="muted small">{d(a.note)}</p>}
+            {a.hallPrices && (
+              <ul className="extra-prices">
+                {bookable.map((h) => (
+                  <li key={h.id}><span>{d(h.name)}</span><b>{fmt(addonPrice(a, h.id))}</b></li>
+                ))}
+              </ul>
+            )}
+            {mode === 'fixed' && !a.hallPrices && <div className="extra-price"><b>{fmt(a.price)}</b></div>}
+            {mode === 'from' && <div className="extra-price"><b>{tr('от')} {fmt(a.price)}</b> <span className="muted small">· {tr('индивидуально')}</span></div>}
+            {mode === 'request' && <div className="extra-price"><span className="muted small">{tr('Стоимость определяет менеджер')}</span></div>}
+            {mode === 'fixed' ? (
+              <button type="button" className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => onToggle(a.id)}>
+                {on
+                  ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(a, hall?.id)) })
+                  : a.hallPrices ? tr('+ Добавить для {hall}', { hall: hall ? d(hall.name) : tr('зала') }) : tr('+ Добавить')}
+              </button>
+            ) : (
+              <a className="btn btn-chip" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про услугу: ${a.name}.`)}><T ru="Узнать цену" /></a>
+            )}
+          </div>
+        );
+      })}
       <div className="card extra">
         <h3><T ru="Торты на заказ" /></h3>
         <p className="muted small"><T ru="По вкусной цене. Подберём и согласуем в WhatsApp." /></p>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Chrome';
 import { LeadActions } from '@/components/admin/LeadActions';
+import { DeleteLead } from '@/components/admin/DeleteLead';
 import { LeadTools } from '@/components/admin/LeadTools';
 import { LEAD_STATUS } from '@/server/leadform';
 import { db } from '@/server/db';
@@ -42,11 +43,13 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {menuLines.map((l) => <li key={l}><span>Выбор клиента</span><b>{l}</b></li>)}
           <li><span>Итого по расчёту</span><b>{fmt(lead.total)}</b></li>
           <li><span>Статус</span><b>{LEAD_STATUS[lead.status] ?? lead.status}</b></li>
+          {lead.crmStage && <li><span>Этап в amoCRM</span><b>{lead.crmStage}</b></li>}
           <li><span>Подана</span><b>{lead.createdAt.toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })}</b></li>
           <li><span>Согласие на данные</span><b>{lead.consentAt ? `${lead.consentAt.toLocaleDateString('ru-RU')} (версия ${lead.consentVersion})` : 'не зафиксировано'}</b></li>
         </ul>
       </section>
       <LeadActions leadId={lead.id} phone={lead.phone} status={lead.status} />
+      {lead.status === 'archived' && <section className="panel"><h2 style={{ fontSize: 20, fontWeight: 800 }}>Заявка в архиве</h2><p className="muted small">Удалить заявку навсегда можно только отсюда, из архива.</p><DeleteLead leadId={lead.id} /></section>}
       <LeadTools
         leadId={lead.id}
         phone={lead.phone}

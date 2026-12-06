@@ -25,7 +25,7 @@ export async function getCatalog(): Promise<Catalog> {
       pricePerTable: d.pricePerTable, popular: d.popular,
     })),
     addons: addons.map((a) => ({
-      id: a.id, name: a.name, price: a.price,
+      id: a.id, name: a.name, price: a.price, mode: (a.mode as 'fixed' | 'from' | 'request') ?? 'fixed', note: a.note,
       hallPrices: a.hallPrices && typeof a.hallPrices === 'object' ? (a.hallPrices as Record<string, number>) : undefined,
     })),
   };
