@@ -15,7 +15,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const signed = await db.contract.count({ where: { leadId: id, status: 'signed' } });
   if (signed) return NextResponse.json({ error: 'У заявки есть подписанный договор: его нельзя удалить.' }, { status: 400 });
   await db.$transaction([
-    db.task.deleteMany({ where: { leadId: id } }),
     db.contract.deleteMany({ where: { leadId: id } }),
     db.lead.delete({ where: { id } }),
   ]);

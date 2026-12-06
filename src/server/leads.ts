@@ -95,7 +95,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     },
   });
 
-  await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', via });
+  await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', hall: r.hall?.name, via });
 
   // CRM не должна ронять заявку: ошибки логируем
   crm
