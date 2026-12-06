@@ -1,6 +1,8 @@
 // Данные Royal Rose из меню (PDF Classic / Exclusive / VIP / Luxury) и правил ресторана.
 // Перезапускать можно: заявки (Lead), события и справочник мероприятий не стираются.
 import { PrismaClient } from '@prisma/client';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const db = new PrismaClient();
 
@@ -119,26 +121,53 @@ const sets: { id: string; name: string; pricePerGuest: number; badge: string | n
   },
 ];
 
-// Выбор внутри тарифа (входит в цену). Варианты указаны только там, где они есть в меню ресторана;
-// списки блюд для остальных разделов ресторан пришлёт: их достаточно вписать в options, сайт подхватит сам.
-const CHOICES: Record<string, Record<string, { pick?: number; options?: string[]; other?: boolean }>> = {
-  classic: { 'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 }, '2-е горячее блюдо': { pick: 1, other: true } },
+// Выбор внутри тарифа (входит в цену). Названия блюд взяты из выгрузки банкетной кухни ресторана (файл «Блюда.xlsx»,
+// раздел «Тойхана кухня»): только названия, без служебных пометок, цен и себестоимости. Состав по тарифам ресторан уточнит:
+// пока все тарифы предлагают один и тот же набор в своём разделе. Правка списка = правка массива ниже и запуск seed.
+const COLD = [
+  'Ассорти спринг-роллов', 'Запечённый баклажан с сыром', 'Закуска «Бенефорте»', 'Свёкла с сыром моцарелла', 'Капрезе',
+  'Овощная нарезка «Арзу»', 'Овощная нарезка с квашеной капустой', 'Овощная нарезка', 'Рисовые шарики с соусом манго',
+  'Рулет из баклажанов', 'Рулет из кабачков', 'Рыбное ассорти с лангустинами', 'Сырное плато', 'Сырные мешочки',
+  'Запечённая тыква', 'Тыква со страчателлой', 'Харумаки с сёмгой', 'Харумаки с курицей', 'Закуска «Royal fish»',
+  'Руккола с норвежским лососем',
+];
+const SALADS = [
+  'Ачичук', 'Мужской каприз', 'Рикотта со свёклой', 'Азия с курицей', 'Белла', 'Волдовский с креветками', 'Греческий', 'Гурман',
+  'Итальянский с креветками', 'Панцанелла', 'Роял Роуз', 'Троя', 'Шанхай', 'Винегрет «Ауыз ашар»', 'Витаминный', 'Капустный',
+  'Оливье', 'С авокадо и лососем', 'С бураттой', 'С грушей и свёклой', 'С инжиром', 'С козьим сыром', 'С рукколой и креветками',
+  'Руккола с жареным сыром', 'С сёмгой', 'С тыквой и моцареллой', 'С уткой', 'С хрустящими баклажанами', 'Свекольный с фетой',
+  'Со сладким сыром', 'Тайский с кониной', 'Цезарь с курицей',
+];
+const SECOND = [
+  'Бараний окорок', 'BBQ «Симфония»', 'Куырдак в тесте', 'Медальоны с овощами', 'Микс «Рандеву»', 'Пангасиус', 'Плов',
+  'Стейк из сёмги', 'Жареный сазан кусковой', 'Сёмга с рисом', 'Судак со спаржей', 'Запечённая утка', 'Хуго Босс', 'Запечённые шампиньоны',
+];
+const FRUIT = ['Фруктовая ваза без ананаса', 'Ягодная ваза (инжир, персик, ежевика, клубника)', 'Фрукты с мини-грушей', 'Фрукты «Экзотика»', 'Фруктовая нарезка'];
+type Choice = { pick?: number; options?: string[]; other?: boolean };
+const common = (cold: number): Record<string, Choice> => ({
+  'Холодные закуски': { pick: cold, options: COLD },
+  'Мясное ассорти': { pick: 1 },
+  'Салаты': { pick: 3, options: SALADS },
+  '2-е горячее блюдо': { pick: 1, options: SECOND, other: true },
+});
+const CHOICES: Record<string, Record<string, Choice>> = {
+  classic: { ...common(3), 'Фруктовая ваза': { pick: 1, options: FRUIT } },
   exclusive: {
-    'Холодные закуски': { pick: 2 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    ...common(2),
     'Горячие закуски': { pick: 1, options: ['Запечённая сёмга', 'Запечённая утка'] },
-    '2-е горячее блюдо': { pick: 1, other: true },
+    'Фруктовая ваза': { pick: 1, options: FRUIT },
   },
   vip: {
-    'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    ...common(3),
     'Горячие деликатесы': { pick: 1, options: ['Запечённая утка', 'Запечённая сёмга'] },
     'Пирожные (порционно)': { pick: 1, options: ['«Королевское»', 'Медовик с ягодами'] },
-    '2-е горячее блюдо': { pick: 1, other: true },
+    'Фруктовая нарезка (LUX)': { pick: 1, options: FRUIT },
   },
   luxury: {
-    'Холодные закуски': { pick: 3 }, 'Мясное ассорти': { pick: 1 }, 'Салаты': { pick: 3 },
+    ...common(3),
     'Горячие деликатесы': { pick: 1, options: ['Запечённая утка', 'Осётрина'] },
     'Пирожные (порционно)': { pick: 1, options: ['Манго-маракуйя', '«Молочная девочка»'] },
-    '2-е горячее блюдо': { pick: 1, other: true },
+    'Фруктовая нарезка (LUX)': { pick: 1, options: FRUIT },
   },
 };
 const withChoices = (setId: string, details: Section[]): Section[] => details.map((d) => ({ ...d, ...(CHOICES[setId]?.[d.title] ?? {}) }));
@@ -153,6 +182,24 @@ const addons = [
 
 // Стартовые рекомендации: оборудование подходит ко всем мероприятиям
 const picks: [string, string, string, number][] = events.map(([id]) => [id, 'addon', 'equip', 5]);
+
+type RestoFile = { section: string; groups: { name: string; items: [string, number, string][] }[] }[];
+
+/** Меню рестобара из prisma/resto-menu.json (выгрузка POS: только названия, цены, единицы). */
+async function seedResto() {
+  const data = JSON.parse(readFileSync(join(__dirname, 'resto-menu.json'), 'utf8')) as RestoFile;
+  await db.menuItem.deleteMany();
+  await db.menuGroup.deleteMany();
+  let g = 0;
+  for (const s of data) {
+    for (const grp of s.groups) {
+      const id = `${s.section}-${g}`;
+      await db.menuGroup.create({ data: { id, section: s.section, name: grp.name, sort: g } });
+      await db.menuItem.createMany({ data: grp.items.map(([name, price, unit], i) => ({ id: `${id}-${i}`, groupId: id, name, price, unit, sort: i })) });
+      g++;
+    }
+  }
+}
 
 async function main() {
   await db.eventPick.deleteMany();
@@ -172,6 +219,7 @@ async function main() {
   }
   await db.addon.createMany({ data: addons.map((a, sort) => ({ ...a, sort })) });
   await db.eventPick.createMany({ data: picks.map(([eventId, itemType, itemId, weight]) => ({ eventId, itemType, itemId, weight })) });
+  await seedResto();
   console.log('Seed OK');
 }
 

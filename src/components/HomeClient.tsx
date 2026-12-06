@@ -59,15 +59,14 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
   );
 }
 
-/** «Дополнительно»: оборудование (цена по залу, добавляется в расчёт), торты на заказ и Decor Studio (по запросу). */
-export function ExtrasBlock() {
+/** «Дополнительно»: оборудование (цена по залу), торты на заказ и Decor Studio (по запросу). Не привязан к корзине сайта: годится и для анкеты. */
+export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; onToggle: (id: string) => void; hall?: { id: string; name: string } }) {
   const { addons, halls } = useCatalog();
-  const { sel, toggleAddon, result } = useCart();
   const tr = useTr();
   const d = useData();
   const bookable = halls.filter((h) => h.capacity);
   const equip = addons.find((a) => a.id === 'equip');
-  const on = !!equip && sel.addons.includes(equip.id);
+  const on = !!equip && addonIds.includes(equip.id);
 
   return (
     <div className="grid fixed-3">
@@ -80,10 +79,10 @@ export function ExtrasBlock() {
               <li key={h.id}><span>{d(h.name)}</span><b>{fmt(addonPrice(equip, h.id))}</b></li>
             ))}
           </ul>
-          <button className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => toggleAddon(equip.id)}>
+          <button type="button" className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => onToggle(equip.id)}>
             {on
-              ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(equip, result.hall?.id)) })
-              : tr('+ Добавить для {hall}', { hall: result.hall ? d(result.hall.name) : tr('зала') })}
+              ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(equip, hall?.id)) })
+              : tr('+ Добавить для {hall}', { hall: hall ? d(hall.name) : tr('зала') })}
           </button>
         </div>
       )}
@@ -99,6 +98,12 @@ export function ExtrasBlock() {
       </div>
     </div>
   );
+}
+
+/** Блок «Дополнительно» на сайте: работает с общей корзиной. */
+export function ExtrasBlock() {
+  const { sel, toggleAddon, result } = useCart();
+  return <ExtrasView addonIds={sel.addons} onToggle={toggleAddon} hall={result.hall ?? undefined} />;
 }
 
 /** Подпись зала из БД («100–228 гостей», «цокольный этаж») на нужном языке. */

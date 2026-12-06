@@ -15,7 +15,6 @@ export function PhoneField({ onChange, via, onVia }: { onChange: (phone: string,
   const country = countryById(cid);
 
   const push = (c: typeof country, d: string) => onChange(buildPhone(c, d), isComplete(c, d));
-  const toggleVia = (v: Via) => onVia(via.includes(v) ? via.filter((x) => x !== v) : [...via, v]);
 
   return (
     <div className="phone">
@@ -34,11 +33,20 @@ export function PhoneField({ onChange, via, onVia }: { onChange: (phone: string,
         </div>
       </label>
       {digits.length > 0 && !isComplete(country, digits) && <div className="phone-hint"><T ru="Введите номер полностью" /></div>}
-      <div className="field-label">
-        <span><T ru="Где вам удобнее общаться? Отметьте приложения, которые есть на этом номере" /></span>
-        <div className="chips" role="group">
-          {VIA.map((v) => <button key={v} type="button" className="chip" aria-pressed={via.includes(v)} onClick={() => toggleVia(v)}>{v === 'call' ? tr(VIA_LABEL[v]) : VIA_LABEL[v]}</button>)}
-        </div>
+      <ViaChips via={via} onVia={onVia} />
+    </div>
+  );
+}
+
+/** Где удобнее общаться: приложения, которые есть на номере. */
+export function ViaChips({ via, onVia }: { via: Via[]; onVia: (v: Via[]) => void }) {
+  const tr = useTr();
+  const toggleVia = (v: Via) => onVia(via.includes(v) ? via.filter((x) => x !== v) : [...via, v]);
+  return (
+    <div className="field-label">
+      <span><T ru="Где вам удобнее общаться? Отметьте приложения, которые есть на этом номере" /></span>
+      <div className="chips" role="group">
+        {VIA.map((v) => <button key={v} type="button" className="chip" aria-pressed={via.includes(v)} onClick={() => toggleVia(v)}>{v === 'call' ? tr(VIA_LABEL[v]) : VIA_LABEL[v]}</button>)}
       </div>
     </div>
   );

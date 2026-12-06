@@ -38,13 +38,13 @@ export function LogoutButton() {
 }
 
 /** Показывает выданную ссылку: скопировать и отправить клиенту в WhatsApp. */
-export function IssuedLink({ url, ttl, phone, text }: { url: string; ttl: number; phone?: string; text: string }) {
+export function IssuedLink({ url, ttl, ttlHours, phone, text }: { url: string; ttl?: number; ttlHours?: number; phone?: string; text: string }) {
   const [copied, setCopied] = useState(false);
   const digits = (phone ?? '').replace(/\D/g, '');
   const wa = `https://wa.me/${digits}?text=${encodeURIComponent(`${text} ${url}`)}`;
   return (
     <div className="issued">
-      <div className="muted small">Одноразовая ссылка, действует {ttl} минут. Покажется один раз, скопируйте сейчас:</div>
+      <div className="muted small">{ttlHours ? `Личная ссылка, действует ${ttlHours} ч (${ttlHours / 24} суток): её откроет только первый, кто нажмёт «Открыть».` : `Одноразовая ссылка, действует ${ttl} минут.`} Покажется один раз, скопируйте сейчас:</div>
       <input className="input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
       <div className="btn-row" style={{ gap: 8 }}>
         <button type="button" className="btn btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} }}>{copied ? 'Скопировано ✓' : 'Скопировать'}</button>

@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Chrome';
+import { LeadActions } from '@/components/admin/LeadActions';
 import { LeadTools } from '@/components/admin/LeadTools';
+import { LEAD_STATUS } from '@/server/leadform';
 import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
 import { contractsEnabled, isAdmin } from '@/server/admin';
@@ -39,10 +41,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <li><span>Меню</span><b>{setDto?.name ?? lead.setId}</b></li>
           {menuLines.map((l) => <li key={l}><span>Выбор клиента</span><b>{l}</b></li>)}
           <li><span>Итого по расчёту</span><b>{fmt(lead.total)}</b></li>
+          <li><span>Статус</span><b>{LEAD_STATUS[lead.status] ?? lead.status}</b></li>
           <li><span>Подана</span><b>{lead.createdAt.toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })}</b></li>
           <li><span>Согласие на данные</span><b>{lead.consentAt ? `${lead.consentAt.toLocaleDateString('ru-RU')} (версия ${lead.consentVersion})` : 'не зафиксировано'}</b></li>
         </ul>
       </section>
+      <LeadActions leadId={lead.id} phone={lead.phone} status={lead.status} />
       <LeadTools
         leadId={lead.id}
         phone={lead.phone}
