@@ -43,6 +43,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {menuLines.map((l) => <li key={l}><span>Выбор клиента</span><b>{l}</b></li>)}
           <li><span>Итого по расчёту</span><b>{fmt(lead.total)}</b></li>
           <li><span>Статус</span><b>{LEAD_STATUS[lead.status] ?? lead.status}</b></li>
+          {lead.crmStage && <li><span>Этап в amoCRM</span><b>{lead.crmStage}</b></li>}
           <li><span>Подана</span><b>{lead.createdAt.toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })}</b></li>
           <li><span>Согласие на данные</span><b>{lead.consentAt ? `${lead.consentAt.toLocaleDateString('ru-RU')} (версия ${lead.consentVersion})` : 'не зафиксировано'}</b></li>
         </ul>

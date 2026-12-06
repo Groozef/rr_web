@@ -1,11 +1,11 @@
 // События воронки → уведомления в Telegram. Вызываются из заявки, анкеты и подписания договора.
 // Уведомление никогда не ломает основное действие: ошибки глотаем, ждём не дольше 2,5 с (на serverless фоновая работа обрывается).
 import { db } from './db';
-import { esc, notify, openApp, tgEnabled } from './telegram';
+import { esc, notify, openApp, siteUrl } from './telegram';
 import { fmt } from '@/lib/pricing';
+import { crm } from './integrations';
 
 async function safe(task: () => Promise<unknown>) {
-  if (!tgEnabled()) return;
   try {
     await Promise.race([task(), new Promise((r) => setTimeout(r, 2500))]);
   } catch (e) {
@@ -29,6 +29,8 @@ export function onFormFilled(leadId: string) {
   return safe(async () => {
     const l = await db.lead.findUnique({ where: { id: leadId }, select: { name: true, phone: true, guests: true, total: true } });
     if (!l) return;
+    const full = await db.lead.findUnique({ where: { id: leadId }, select: { crmId: true } });
+    if (full?.crmId) await crm.addNote(full.crmId, `Анкета заполнена клиентом. ${l.guests} гостей, итого ≈ ${fmt(l.total)}. Подробности: ${siteUrl()}/admin/leads/${leadId}`);
     await notify(`📝 <b>Анкета заполнена</b>\n${esc(l.name)} · ${esc(l.phone)}\n${l.guests} гостей · ≈ ${fmt(l.total)}`, { rows: [[openApp('Открыть заявку', `/admin/leads/${leadId}`)]] });
   });
 }
@@ -39,6 +41,13 @@ export function onContractSigned(contractId: string) {
     const c = await db.contract.findUnique({ where: { id: contractId }, select: { signerName: true, leadId: true, terms: true } });
     if (!c) return;
     const t = (c.terms ?? {}) as { total?: number; eventDate?: string };
+    if (c.leadId) {
+      const lead = await db.lead.findUnique({ where: { id: c.leadId }, select: { crmId: true } });
+      if (lead?.crmId) {
+        await crm.addNote(lead.crmId, `Договор подписан клиентом (${c.signerName ?? ''}). Сумма ${t.total ? fmt(t.total) : '—'}, дата ${t.eventDate ?? '—'}. Нужно принять аванс.`);
+        if (t.total) await crm.setPrice(lead.crmId, t.total);
+      }
+    }
     await notify(`✍️ <b>Договор подписан</b>\n${esc(c.signerName ?? '')}${t.total ? ` · ${fmt(t.total)}` : ''}${t.eventDate ? ` · ${esc(t.eventDate)}` : ''}\nНужно принять аванс.`, {
       rows: [[openApp('Открыть договор', `/admin/contracts/${contractId}`)]],
     });

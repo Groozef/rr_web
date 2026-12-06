@@ -15,6 +15,8 @@ export type CrmLead = {
 
 export interface CrmClient {
   createLead(lead: CrmLead): Promise<{ externalId: string | null }>;
+  addNote(leadId: string, text: string): Promise<boolean>;
+  setPrice(leadId: string, price: number): Promise<boolean>;
 }
 
 class NoopCrm implements CrmClient {
@@ -22,9 +24,12 @@ class NoopCrm implements CrmClient {
     console.log('[crm:noop] lead', lead.id);
     return { externalId: null };
   }
+  async addNote() { return false; }
+  async setPrice() { return false; }
 }
 
-// TODO(AmoCRM): когда будет доступ — класс AmoCrm implements CrmClient (POST /api/v4/leads/complex)
-export const crm: CrmClient = new NoopCrm();
+// amoCRM подключается переменными AMO_DOMAIN и AMO_TOKEN (см. server/amocrm.ts); без них работает заглушка.
+import { amoFromEnv } from './amocrm';
+export const crm: CrmClient = amoFromEnv() ?? new NoopCrm();
 
 // Онлайн-оплаты на сайте не будет: бронь подтверждает менеджер, аванс вносится по правилам ресторана.
