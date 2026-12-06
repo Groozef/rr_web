@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { db } from '@/server/db';
 import { esc, findTgUser, tgAnswer, tgEdit, tgSend, openApp } from '@/server/telegram';
+import { messageToLead } from '@/server/inbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,14 @@ export async function POST(req: Request) {
       const res = await db.lead.updateMany({ where: { id, status: { in: ['new', 'form_sent'] } }, data: { status: 'in_work' } });
       await tgAnswer(cb.id, res.count ? 'Заявка взята в работу' : 'Уже в работе или закрыта');
       if (res.count && cb.message?.chat?.id) await tgEdit(String(cb.message.chat.id), cb.message.message_id, `${cb.message.text ?? ''}\n\n✅ В работе: ${esc(user.name)}`);
+    } else if (kind === 'mk' && id) {
+      // из входящего сообщения — в заявку
+      const r = await messageToLead(id);
+      await tgAnswer(cb.id, r ? (r.existing ? 'Заявка уже создана' : 'Заявка создана') : 'Не удалось создать');
+      if (r && cb.message?.chat?.id) await tgSend(String(cb.message.chat.id), `Заявка создана. Отправьте клиенту анкету.`, [[openApp('Открыть заявку', `/admin/leads/${r.id}`)]]);
+    } else if (kind === 'ar' && id) {
+      await db.inboxMessage.updateMany({ where: { id }, data: { status: 'archived' } });
+      await tgAnswer(cb.id, 'В архиве');
     } else {
       await tgAnswer(cb.id);
     }
