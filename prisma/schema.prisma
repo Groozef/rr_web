@@ -75,6 +75,8 @@ model Addon {
   price    Int
   imageUrl String?
   hallPrices Json? // цена по залам, если зависит от зала: { "grand": 400000, "ball": 350000 }
+  mode     String  @default("fixed") // fixed — в расчёт; from — «от N», индивидуально; request — цену назовёт менеджер
+  note     String? // пояснение под названием
   sort     Int     @default(0)
 }
 

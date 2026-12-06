@@ -6,6 +6,9 @@ export const fill = (s: string, vars?: Record<string, string | number>) =>
   vars ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`)) : s;
 
 export const DICT: Record<string, Tr> = {
+  'индивидуально': { en: 'individual' },
+  'Стоимость определяет менеджер': { en: 'Price set by the manager' },
+  '+ Добавить': { en: '+ Add' },
   'Рестобар': { en: 'Restobar' },
   'Кухня': { en: 'Kitchen' },
   'Бар': { en: 'Bar' },
@@ -243,6 +246,24 @@ export const DICT: Record<string, Tr> = {
 
 // Содержимое меню, тарифы, оборудование из БД. Ключ — русский текст из seed.
 export const DATA: Record<string, string> = {
+  'Барашек на вертеле': 'Spit-roasted lamb',
+  'Около 25 кг, подаётся с шоу-эффектом.': 'About 25 kg, served with a show effect.',
+  'Аренда льда': 'Ice rental',
+  'Ледовая инсталляция для зала или бара.': 'Ice installation for the hall or bar.',
+  'Красная дорожка': 'Red carpet',
+  'Для встречи гостей на входе.': 'For welcoming guests at the entrance.',
+  'Видеомаппинг': 'Video mapping',
+  'Проекция на стены и потолок зала. Скидка обсуждается индивидуально.': 'Projection on the walls and ceiling of the hall. Discounts are discussed individually.',
+  'Фотозона': 'Photo zone',
+  'Цена зависит от оформления и может доходить до 1 500 000 ₸.': 'The price depends on the design and can reach 1,500,000 ₸.',
+  'Фото- и видеосъёмка': 'Photo and video shooting',
+  'Отдельная услуга, стоимость индивидуальная.': 'A separate service, priced individually.',
+  'Фуршет': 'Buffet',
+  'Три варианта: Фуршет №1, Фуршет №2 и казахский национальный.': 'Three options: Buffet No. 1, Buffet No. 2 and a Kazakh national one.',
+  'LED-экран': 'LED screen',
+  'Аренда экрана под ваш контент.': 'Screen rental for your content.',
+  'Оформление зала': 'Hall decoration',
+  'Надписи, скатерти, подсвечники, уличное оформление, стенд рассадки, салфетки с логотипом.': 'Lettering, tablecloths, candlesticks, outdoor decor, seating chart stand, napkins with a logo.',
   'Блюда на заказ': 'Made to order',
   'Гарниры': 'Sides',
   'Горячие блюда': 'Main courses',
