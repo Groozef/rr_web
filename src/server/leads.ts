@@ -4,6 +4,7 @@ import { crm } from './integrations';
 import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
 import { fmt } from '@/lib/pricing';
 import { buildSelection } from './selection';
+import { onNewLead } from './events';
 import { waLink } from '@/lib/contact';
 import { CONSENT_VERSION } from '@/lib/consent';
 import { picksSummary } from '@/lib/picks';
@@ -93,6 +94,8 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
       consentAt: new Date(), consentVersion: CONSENT_VERSION, ipHash: ctx.ipHash,
     },
   });
+
+  await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', via });
 
   // CRM не должна ронять заявку: ошибки логируем
   crm

@@ -1,0 +1,26 @@
+# Напоминания по задачам в Telegram: утро, обед, вечер (время Казахстана UTC+5).
+# Нужны секреты репозитория: SITE_URL (например https://rr-web-gamma.vercel.app) и CRON_SECRET (тот же, что в Vercel).
+name: digest
+on:
+  schedule:
+    - cron: '0 4 * * *'   # 09:00 Алматы
+    - cron: '0 8 * * *'   # 13:00
+    - cron: '0 13 * * *'  # 18:00
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'morning | noon | evening'
+        required: true
+        default: morning
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Выбор слота
+        id: s
+        run: |
+          if [ -n "${{ github.event.inputs.slot }}" ]; then S="${{ github.event.inputs.slot }}"; else
+          H=$(date -u +%H); case "$H" in 04) S=morning;; 08) S=noon;; *) S=evening;; esac; fi
+          echo "slot=$S" >> "$GITHUB_OUTPUT"
+      - name: Запрос к сайту
+        run: curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/digest?slot=${{ steps.s.outputs.slot }}"

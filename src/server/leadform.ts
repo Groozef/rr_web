@@ -4,16 +4,19 @@ import { getCatalog } from './catalog';
 import { buildSelection, SelectionError } from './selection';
 import { cleanVia } from '@/lib/phone';
 import type { Selection } from '@/lib/types';
+import { onFormFilled } from './events';
 
 /** Статусы заявки. Править анкету может клиент, пока менеджер не подтвердил заявку. */
 export const LEAD_STATUS: Record<string, string> = {
   new: 'Новая',
   form_sent: 'Анкета отправлена',
   form_filled: 'Анкета заполнена',
+  in_work: 'В работе',
   confirmed: 'Подтверждена',
   cancelled: 'Отменена',
+  archived: 'Архив',
 };
-export const LOCKED = new Set(['confirmed', 'cancelled']);
+export const LOCKED = new Set(['confirmed', 'cancelled', 'archived']);
 
 export class FormError extends Error {}
 
@@ -42,6 +45,7 @@ export async function saveLeadForm(leadId: string, input: { selection: unknown; 
       ...(by === 'client' ? { status: 'form_filled' } : {}),
     },
   });
+  if (by === 'client') await onFormFilled(leadId);
   return { total: r.total };
 }
 

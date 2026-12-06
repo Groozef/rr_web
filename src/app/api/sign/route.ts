@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { onContractSigned } from '@/server/events';
 import { db } from '@/server/db';
 import { clientIp, guard, sha } from '@/server/antispam';
 import { contractsEnabled } from '@/server/admin';
@@ -50,5 +51,6 @@ export async function POST(req: Request) {
     db.shareLink.update({ where: { id: link.id }, data: { consumedAt: signedAt } }),
     db.eventLog.create({ data: { sessionId: 'server', type: 'contract_signed', payload: { contractId: contract.id, version: CONTRACT_VERSION } } }),
   ]);
+  await onContractSigned(contract.id);
   return NextResponse.json({ ok: true, signedAt: signedAt.toISOString(), hash: contract.contentHash });
 }

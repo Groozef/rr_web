@@ -117,6 +117,7 @@ model Lead {
   eventNote  String? // описание мероприятия, если выбрано «Другое»
   contactVia String? // где удобно общаться: whatsapp,telegram,viber,call
   crmId     String? // id сделки в AmoCRM, когда подключим
+  crmStage  String? // этап сделки в AmoCRM (приходит веб-хуком)
 
   @@index([eventId, createdAt])
 }
@@ -204,4 +205,50 @@ model MenuItem {
   sort    Int       @default(0)
 
   @@index([groupId, sort])
+}
+
+// Пользователи Telegram-приложения: руководитель (owner) и менеджеры. Вход без пароля, по подписи Telegram.
+model TgUser {
+  id         String   @id @default(cuid())
+  telegramId String   @unique
+  name       String
+  role       String   @default("manager") // owner | manager
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  tasks      Task[]
+}
+
+// Задачи сотрудников и дедлайны (операционка). Зеркалируются в Google Таблицу.
+model Task {
+  id         String    @id @default(cuid())
+  title      String
+  note       String?
+  assigneeId String?
+  assignee   TgUser?   @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  dueAt      DateTime?
+  status     String    @default("open") // open | done
+  leadId     String?
+  source     String    @default("manual") // manual | sheet | auto
+  createdAt  DateTime  @default(now())
+  doneAt     DateTime?
+
+  @@index([status, dueAt])
+}
+
+// Входящие сообщения (WhatsApp, Instagram) и результат сортировки: лид, вопрос, спам и т. д.
+model InboxMessage {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  channel    String   // whatsapp | instagram | other
+  venue      String?  // hall | resto
+  contact    String   // телефон или ник
+  name       String?
+  text       String
+  category   String   // lead_banquet | lead_resto | question | existing | spam | other
+  confidence Int      @default(0)
+  status     String   @default("new") // new | linked | archived
+  leadId     String?
+  externalId String?  @unique
+
+  @@index([status, createdAt])
 }

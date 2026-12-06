@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { IssuedLink } from './AdminBits';
 
 const STATUS: [string, string][] = [
-  ['new', 'Новая'], ['form_sent', 'Анкета отправлена'], ['form_filled', 'Анкета заполнена'], ['confirmed', 'Подтверждена'], ['cancelled', 'Отменена'],
+  ['new', 'Новая'], ['in_work', 'В работе'], ['form_sent', 'Анкета отправлена'], ['form_filled', 'Анкета заполнена'], ['confirmed', 'Подтверждена'], ['cancelled', 'Отменена'], ['archived', 'Архив'],
 ];
 
 /** Воронка по заявке: анкета клиенту по ссылке или за клиента, статус. */

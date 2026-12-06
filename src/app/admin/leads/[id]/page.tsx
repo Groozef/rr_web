@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Chrome';
 import { LeadActions } from '@/components/admin/LeadActions';
+import { DeleteLead } from '@/components/admin/DeleteLead';
 import { LeadTools } from '@/components/admin/LeadTools';
 import { LEAD_STATUS } from '@/server/leadform';
 import { db } from '@/server/db';
@@ -47,6 +48,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         </ul>
       </section>
       <LeadActions leadId={lead.id} phone={lead.phone} status={lead.status} />
+      {lead.status === 'archived' && <section className="panel"><h2 style={{ fontSize: 20, fontWeight: 800 }}>Заявка в архиве</h2><p className="muted small">Удалить заявку навсегда можно только отсюда, из архива.</p><DeleteLead leadId={lead.id} /></section>}
       <LeadTools
         leadId={lead.id}
         phone={lead.phone}
