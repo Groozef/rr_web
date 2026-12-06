@@ -1,6 +1,8 @@
 // Данные Royal Rose из меню (PDF Classic / Exclusive / VIP / Luxury) и правил ресторана.
 // Перезапускать можно: заявки (Lead), события и справочник мероприятий не стираются.
 import { PrismaClient } from '@prisma/client';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const db = new PrismaClient();
 
@@ -181,6 +183,24 @@ const addons = [
 // Стартовые рекомендации: оборудование подходит ко всем мероприятиям
 const picks: [string, string, string, number][] = events.map(([id]) => [id, 'addon', 'equip', 5]);
 
+type RestoFile = { section: string; groups: { name: string; items: [string, number, string][] }[] }[];
+
+/** Меню рестобара из prisma/resto-menu.json (выгрузка POS: только названия, цены, единицы). */
+async function seedResto() {
+  const data = JSON.parse(readFileSync(join(__dirname, 'resto-menu.json'), 'utf8')) as RestoFile;
+  await db.menuItem.deleteMany();
+  await db.menuGroup.deleteMany();
+  let g = 0;
+  for (const s of data) {
+    for (const grp of s.groups) {
+      const id = `${s.section}-${g}`;
+      await db.menuGroup.create({ data: { id, section: s.section, name: grp.name, sort: g } });
+      await db.menuItem.createMany({ data: grp.items.map(([name, price, unit], i) => ({ id: `${id}-${i}`, groupId: id, name, price, unit, sort: i })) });
+      g++;
+    }
+  }
+}
+
 async function main() {
   await db.eventPick.deleteMany();
   await db.setDish.deleteMany();
@@ -199,6 +219,7 @@ async function main() {
   }
   await db.addon.createMany({ data: addons.map((a, sort) => ({ ...a, sort })) });
   await db.eventPick.createMany({ data: picks.map(([eventId, itemType, itemId, weight]) => ({ eventId, itemType, itemId, weight })) });
+  await seedResto();
   console.log('Seed OK');
 }
 

@@ -182,3 +182,26 @@ model Contract {
   @@index([leadId])
   @@index([status])
 }
+
+// Меню рестобара: кухня (section=kitchen) и бар (section=bar). Названия, цены и единицы из выгрузки POS, без себестоимости.
+model MenuGroup {
+  id      String     @id
+  section String
+  name    String
+  sort    Int        @default(0)
+  items   MenuItem[]
+
+  @@index([section, sort])
+}
+
+model MenuItem {
+  id      String    @id
+  groupId String
+  group   MenuGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name    String
+  price   Int
+  unit    String    @default("порц")
+  sort    Int       @default(0)
+
+  @@index([groupId, sort])
+}
