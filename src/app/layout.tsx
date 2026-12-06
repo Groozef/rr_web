@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Onest } from 'next/font/google';
 import './globals.css';
 import './cart.css';
+import './motion.css';
 import { Providers } from '@/components/Providers';
 import { MobileCart } from '@/modules/configurator/MobileCart';
 import { getCatalog } from '@/server/catalog';
