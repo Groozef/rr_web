@@ -23,4 +23,9 @@ describe('сводка для бота', () => {
   it('в сводке нет телефонов', () => {
     expect(JSON.stringify(buildSummary([lead('a', 'new', 1)], [], NOW))).not.toMatch(/phone|\+7/);
   });
+  it('анкета блюд: банкет в ближайшие 14 дней без выбранных блюд', () => {
+    const c = (id: string, d: string) => ({ signerName: id, leadId: id, terms: { eventDate: d } });
+    const s = buildSummary([], [c('a', '2027-06-20'), c('b', '2027-06-24'), c('c', '2027-06-30'), c('d', '2027-06-09')], NOW, new Set(['b']));
+    expect(s.menuDue).toEqual([{ date: '20.06.2027', daysLeft: 10, signer: 'a' }]);
+  });
 });
