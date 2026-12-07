@@ -48,6 +48,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <Link className="chip" role="tab" aria-selected={archive} aria-pressed={archive} href="/admin?tab=archive">Архив</Link>
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
+          <Link className="chip" href="/admin/contracts">Договоры</Link>
           <Link className="chip" href="/admin/log">Журнал</Link>
         </div>
         {!contractsEnabled() && <p className="adm-warn">Договоры выключены (CONTRACTS_ENABLED не задан): включайте после проверки шаблона юристом.</p>}

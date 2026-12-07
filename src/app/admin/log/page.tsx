@@ -26,6 +26,7 @@ export default async function LogAdmin() {
           <Link className="chip" href="/admin">Заявки</Link>
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
+          <Link className="chip" href="/admin/contracts">Договоры</Link>
           <Link className="chip" aria-pressed href="/admin/log">Журнал</Link>
         </div>
         <p className="muted small">Последние 200 действий в админке. Имена сотрудников пока не пишем: вход общий.</p>

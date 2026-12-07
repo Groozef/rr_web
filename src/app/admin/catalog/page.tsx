@@ -31,6 +31,7 @@ export default async function CatalogAdmin() {
           <Link className="chip" href="/admin">Заявки</Link>
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" aria-pressed href="/admin/catalog">Каталог</Link>
+          <Link className="chip" href="/admin/contracts">Договоры</Link>
         </div>
         <p className="muted small">Изменения видны на сайте сразу. Цены в уже созданных заявках и договорах не меняются.</p>
 
