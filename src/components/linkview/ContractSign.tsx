@@ -69,7 +69,7 @@ export function ContractSign({ linkId, contract, expiresAt }: { linkId: string; 
             </div>
             <label className="check">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
-              <span>Я прочитал(а) договор и Правила проведения мероприятий, согласен(на) с условиями и подписываю договор.</span>
+              <span>Я прочитал(а) договор и Правила проведения мероприятий, согласен(на) с условиями и подписываю договор. Персональные данные обрабатываются по <a href="/rules/privacy" target="_blank" rel="noopener">Политике конфиденциальности</a>.</span>
             </label>
             {error && <div className="err" role="alert">{error}</div>}
             <button className="btn" disabled={busy || !agree || !signature}>{busy ? 'Подписываем…' : 'Подписать договор'}</button>
