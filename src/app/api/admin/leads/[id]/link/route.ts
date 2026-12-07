@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { logAdmin } from '@/server/adminlog';
 import { requireAdmin } from '@/server/admin';
 import { createLink } from '@/server/links';
 import { CONFIG } from '@/lib/config';
@@ -16,5 +17,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const sel = { ev: lead.eventId, guests: lead.guests, set: lead.setId, hall: lead.hall || undefined, addons: lead.addonIds, dishes: lead.dishIds };
   const { token } = await createLink({ kind: 'cart', payload: sel });
+  await logAdmin('Ссылка на расчёт', id);
   return NextResponse.json({ url: `${new URL(req.url).origin}/s/${token}`, ttlMinutes: CONFIG.linkTtlMinutes });
 }
