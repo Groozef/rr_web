@@ -9,6 +9,7 @@ import type { ContractSection, ContractTerms } from '@/lib/contract';
 type View = { status: string; body: ContractSection[]; terms: ContractTerms; signedAt: string | null; signerName: string | null; signature: string | null; hash: string };
 
 const when = (iso: string) => new Date(iso).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
+const money = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;
 const time = (iso: string) => new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
 /** Договор для клиента: читает и подписывает. После подписания ссылка закрывается. */
@@ -40,7 +41,17 @@ export function ContractSign({ linkId, contract, expiresAt }: { linkId: string; 
     <main className="wrap contract" style={{ maxWidth: 820, padding: '32px 20px 60px' }}>
       <div className="no-print"><Logo /></div>
       <article className="panel" style={{ marginTop: 20 }}>
-        <h1>Договор на организацию банкета</h1>
+        <div className="c-head">
+          <h1>Договор на организацию банкета</h1>
+          <span className={`c-chip${signed ? ' ok' : ''}`}>{signed ? 'Подписан' : 'Ждёт подписи'}</span>
+        </div>
+        <dl className="c-facts">
+          <div><dt>Дата</dt><dd>{contract.terms.eventDate.split('-').reverse().join('.')}</dd></div>
+          <div><dt>Зал</dt><dd>{contract.terms.hallName}</dd></div>
+          <div><dt>Гостей</dt><dd>{contract.terms.guests}</dd></div>
+          <div><dt>Итого</dt><dd>{money(contract.terms.total)}</dd></div>
+        </dl>
+        {contract.terms.paymentTerms && <p className="c-pay"><b>Оплата.</b> {contract.terms.paymentTerms}</p>}
         {!signed && <p className="muted small no-print">Персональная ссылка, доступна до {time(expiresAt)}. Прочитайте договор и подпишите внизу.</p>}
         {contract.body.map((s) => (
           <section key={s.h}>
