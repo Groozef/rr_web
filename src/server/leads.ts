@@ -99,7 +99,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
 
   // CRM не должна ронять заявку: ошибки логируем
   crm
-    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total })
+    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total, hall: r.hall?.name, set: r.set?.name })
     .then(async ({ externalId }) => {
       if (externalId) await db.lead.update({ where: { id: lead.id }, data: { crmId: externalId } });
     })

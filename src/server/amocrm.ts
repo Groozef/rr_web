@@ -2,6 +2,7 @@
 // Необязательно: AMO_PIPELINE_ID и AMO_STATUS_ID (в какую воронку и на какой этап класть новые сделки).
 // Ошибки CRM никогда не должны ронять заявку: наружу идёт null, причина в лог.
 import type { CrmClient, CrmLead } from './integrations';
+import { dealFields, phoneKey } from '@/lib/amo-fields';
 
 type Fetch = typeof fetch;
 export type AmoConfig = { domain: string; token: string; pipelineId?: number; statusId?: number };
@@ -23,7 +24,7 @@ export class AmoCrm implements CrmClient {
 
   /** Контакт по телефону, чтобы не плодить дубли. */
   async findContactId(phone: string): Promise<number | null> {
-    const r = await this.api('GET', `/contacts?query=${encodeURIComponent(phone.replace(/\D/g, ''))}&limit=1`);
+    const r = await this.api('GET', `/contacts?query=${encodeURIComponent(phoneKey(phone))}&limit=1`);
     const c = (r.json as { _embedded?: { contacts?: { id: number }[] } } | null)?._embedded?.contacts?.[0];
     return r.ok && c ? c.id : null;
   }
@@ -35,10 +36,12 @@ export class AmoCrm implements CrmClient {
       const contact = contactId
         ? { id: contactId }
         : { first_name: l.name, custom_fields_values: [{ field_code: 'PHONE', values: [{ value: l.phone, enum_code: 'WORK' }] }] };
+      const { custom_fields_values, tags } = dealFields({ event: l.event, guests: l.guests, hall: l.hall, set: l.set, date: l.date });
       const deal: Record<string, unknown> = {
-        name: `Заявка с сайта: ${l.event}, ${l.guests} гостей`,
+        name: `${l.name}: ${l.event}, ${l.guests} гостей`,
         price: Math.round(l.total),
-        _embedded: { contacts: [contact] },
+        custom_fields_values,
+        _embedded: { contacts: [contact], ...(tags.length ? { tags } : {}) },
       };
       if (this.cfg.pipelineId) deal.pipeline_id = this.cfg.pipelineId;
       if (this.cfg.statusId) deal.status_id = this.cfg.statusId;

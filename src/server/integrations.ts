@@ -11,6 +11,8 @@ export type CrmLead = {
   date: string | null;
   summary: string;
   total: number;
+  hall?: string;
+  set?: string;
 };
 
 export interface CrmClient {
