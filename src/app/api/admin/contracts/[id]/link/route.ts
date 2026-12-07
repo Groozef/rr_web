@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { logAdmin } from '@/server/adminlog';
 import { contractsEnabled, requireAdmin } from '@/server/admin';
 import { createLink } from '@/server/links';
 import { CONFIG } from '@/lib/config';
@@ -21,5 +22,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   await db.shareLink.updateMany({ where: { contractId: id, kind: 'contract', consumedAt: null, expiresAt: { gt: now } }, data: { expiresAt: now } });
   const { token } = await createLink({ kind: 'contract', contractId: id });
   await db.contract.update({ where: { id }, data: { status: 'sent' } });
+  await logAdmin('Ссылка на подписание', id);
   return NextResponse.json({ url: `${new URL(req.url).origin}/s/${token}`, ttlMinutes: CONFIG.linkTtlMinutes });
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { logAdmin } from '@/server/adminlog';
 import { requireAdmin } from '@/server/admin';
 import { definedOnly, parseCatalogEdit } from '@/lib/catalog-edit';
 
@@ -20,6 +21,6 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: 'Позиция не найдена' }, { status: 404 });
   }
-  console.log('[admin] catalog edit', edit.kind, edit.id, Object.keys(data).join(','));
+  await logAdmin('Правка каталога', `${edit.kind}:${edit.id}`, Object.keys(data).join(', '));
   return NextResponse.json({ ok: true });
 }

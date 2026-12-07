@@ -254,3 +254,14 @@ model InboxMessage {
 
   @@index([status, createdAt])
 }
+
+// Журнал действий в админке: что и когда сделали. Один общий пароль, поэтому «кто» пока не пишем.
+model AdminLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  action    String
+  target    String?
+  detail    String?
+
+  @@index([createdAt])
+}

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
 import { sha } from '@/server/antispam';
+import { logAdmin } from '@/server/adminlog';
 import { contractsEnabled, requireAdmin } from '@/server/admin';
 import { addonPrice } from '@/lib/pricing';
 import { cleanPicks, picksSummary } from '@/lib/picks';
@@ -56,5 +57,6 @@ export async function POST(req: Request) {
   const contract = await db.contract.create({
     data: { leadId: str(b.leadId, 40) || null, terms: terms as never, body: body as never, templateVersion: CONTRACT_VERSION, contentHash },
   });
+  await logAdmin('Договор создан', contract.id, `${customerName}, ${eventDate}, ${total} ₸`);
   return NextResponse.json({ id: contract.id });
 }

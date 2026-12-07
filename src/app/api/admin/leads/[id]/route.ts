@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { logAdmin } from '@/server/adminlog';
 import { requireAdmin } from '@/server/admin';
 
 export const dynamic = 'force-dynamic';
@@ -18,5 +19,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     db.contract.deleteMany({ where: { leadId: id } }),
     db.lead.delete({ where: { id } }),
   ]);
+  await logAdmin('Заявка удалена', id);
   return NextResponse.json({ ok: true });
 }

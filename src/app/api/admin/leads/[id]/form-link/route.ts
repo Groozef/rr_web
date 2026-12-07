@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
+import { logAdmin } from '@/server/adminlog';
 import { requireAdmin } from '@/server/admin';
 import { createLink } from '@/server/links';
 import { CONFIG } from '@/lib/config';
@@ -17,5 +18,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { token } = await createLink({ kind: 'form', payload: { leadId: id }, ttlMinutes: CONFIG.formLinkTtlHours * 60 });
   if (lead.status === 'new') await db.lead.update({ where: { id }, data: { status: 'form_sent' } });
+  await logAdmin('Ссылка на анкету', id);
   return NextResponse.json({ url: `${new URL(req.url).origin}/s/${token}`, ttlHours: CONFIG.formLinkTtlHours });
 }
