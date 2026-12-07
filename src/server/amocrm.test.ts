@@ -21,7 +21,7 @@ describe('amoCRM', () => {
     const { f, calls } = fake([{ status: 204 }, { json: [{ id: 555 }] }, { json: {} }]);
     const r = await new AmoCrm({ ...cfg, pipelineId: 7, statusId: 9 }, f).createLead(lead);
     expect(r.externalId).toBe('555');
-    expect(calls[0].url).toBe('https://royalrose.amocrm.ru/api/v4/contacts?query=77015550188&limit=1');
+    expect(calls[0].url).toBe('https://royalrose.amocrm.ru/api/v4/contacts?query=7015550188&limit=1');
     const deal = (calls[1].body as Record<string, unknown>[])[0];
     expect(calls[1].url).toMatch(/\/leads\/complex$/);
     expect(deal.price).toBe(4200000);

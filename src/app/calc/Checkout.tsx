@@ -113,47 +113,50 @@ export function Checkout() {
           </section>
 
           <section className="panel wz-body" aria-live="polite">
-            {step === 0 && <StepEvent {...api} />}
-            {step === 1 && <StepMenu {...api} />}
-            {step === 2 && <StepExtras {...api} />}
+            <div key={step} className="wz-fade">
+              {step === 0 && <StepEvent {...api} />}
+              {step === 1 && <StepMenu {...api} />}
+              {step === 2 && <StepExtras {...api} />}
 
-            {step === 3 && (
-              <>
-                <div className="wz-note"><T ru="Менеджер свяжется с вами, обсудит дату и условия брони. Онлайн-оплаты на сайте нет." /></div>
-                {waUrl ? (
-                  <div role="status" className="wz-done">
-                    <b><T ru="Заявка принята ✓" /></b>
-                    <span><T ru="Менеджер свяжется с вами, обсудит дату и условия." /></span>
-                    <a className="btn" href={waUrl} target="_blank" rel="noopener"><T ru="Продолжить в WhatsApp" /></a>
-                  </div>
-                ) : (
-                  <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="wz-form">
-                    <label className="field-label"><T ru="Имя" />
-                      <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Как к вам обращаться')} required minLength={2} maxLength={60} autoComplete="name" />
-                    </label>
-                    <PhoneField onChange={(p, ok) => { setPhone(p); setPhoneOk(ok); }} via={via} onVia={setVia} />
-                    <label className="field-label">
-                      <span><T ru="Пожелания (необязательно)" /></span>
-                      <textarea className="input" rows={3} maxLength={MAX_NOTES} value={sel.notes ?? ''} onChange={(e) => update({ notes: e.target.value })} placeholder={tr('Например: без острого, нужны блюда для детей')} />
-                    </label>
-                    {/* Ловушка: человек поля не видит, бот заполняет */}
-                    <div className="hp" aria-hidden="true">
-                      <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+              {step === 3 && (
+                <>
+                  <div className="wz-note"><T ru="Менеджер свяжется с вами, обсудит дату и условия брони. Онлайн-оплаты на сайте нет." /></div>
+                  {waUrl ? (
+                    <div role="status" className="wz-done">
+                      <b><T ru="Заявка принята ✓" /></b>
+                      <span><T ru="Менеджер свяжется с вами, обсудит дату и условия." /></span>
+                      <a className="btn" href={waUrl} target="_blank" rel="noopener"><T ru="Продолжить в WhatsApp" /></a>
                     </div>
-                    <label className="check">
-                      <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-                      <span>{CONSENT_TEXT[lang]} <Link href="/rules/privacy" target="_blank" style={{ textDecoration: 'underline' }}><T ru="Политика конфиденциальности" /></Link></span>
-                    </label>
-                    <Turnstile onToken={onTurnstile} />
-                    {error && <div className="err" role="alert">{error}</div>}
-                    {offline && <a className="btn btn-chip" href={waLink(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
-                    <div className="btn-row">
-                      <button type="button" className="btn" disabled={busy || !consent || !phoneOk} onClick={send}>{busy ? tr('Отправляем…') : tr('Оставить заявку')}</button>
-                    </div>
-                  </form>
-                )}
-              </>
-            )}
+                  ) : (
+                    <form ref={formRef} onSubmit={(e) => e.preventDefault()} className="wz-form">
+                      <label className="field-label"><T ru="Имя" />
+                        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Как к вам обращаться')} required minLength={2} maxLength={60} autoComplete="name" />
+                      </label>
+                      <PhoneField onChange={(p, ok) => { setPhone(p); setPhoneOk(ok); }} via={via} onVia={setVia} />
+                      <label className="field-label">
+                        <span><T ru="Пожелания (необязательно)" /></span>
+                        <textarea className="input" rows={3} maxLength={MAX_NOTES} value={sel.notes ?? ''} onChange={(e) => update({ notes: e.target.value })} placeholder={tr('Например: без острого, нужны блюда для детей')} />
+                      </label>
+                      {/* Ловушка: человек поля не видит, бот заполняет */}
+                      <div className="hp" aria-hidden="true">
+                        <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+                      </div>
+                      <label className="check">
+                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
+                        <span>{CONSENT_TEXT[lang]} <Link href="/rules/privacy" target="_blank" style={{ textDecoration: 'underline' }}><T ru="Политика конфиденциальности" /></Link></span>
+                      </label>
+                      <Turnstile onToken={onTurnstile} />
+                      {error && <div className="err" role="alert">{error}</div>}
+                      {offline && <a className="btn btn-chip" href={waLink(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
+                      <div className="btn-row">
+                        <button type="button" className="btn" disabled={busy || !consent || !phoneOk} onClick={send}>{busy ? tr('Отправляем…') : tr('Оставить заявку')}</button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              )}
+
+            </div>
 
             <div className="wz-nav">
               <button type="button" className="btn btn-chip" onClick={() => go(step - 1)} disabled={step === 0}>← <T ru="Назад" /></button>

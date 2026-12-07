@@ -95,11 +95,11 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     },
   });
 
-  await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', via });
+  await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', hall: r.hall?.name, via });
 
   // CRM не должна ронять заявку: ошибки логируем
   crm
-    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total })
+    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total, hall: r.hall?.name, set: r.set?.name })
     .then(async ({ externalId }) => {
       if (externalId) await db.lead.update({ where: { id: lead.id }, data: { crmId: externalId } });
     })

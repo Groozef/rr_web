@@ -98,42 +98,44 @@ export function FormWizard({ mode, linkId, leadId, initial, contact, via: initia
             <div className="wz-done"><b>Анкета закрыта</b><span>Менеджер уже подтвердил заявку. Если нужно что-то изменить, напишите менеджеру.</span></div>
           ) : (
             <>
-              {step === 0 && <StepEvent {...api} />}
-              {step === 1 && <StepMenu {...api} />}
-              {step === 2 && <StepDishes {...api} />}
-              {step === 3 && <StepExtras {...api} />}
-              {step === 4 && (
-                <>
-                  <div className="wz-note">{mode === 'admin' ? 'Проверьте и сохраните. Клиент видит то же самое в своей анкете.' : 'Проверьте и отправьте менеджеру. Окончательные блюда, дату и условия согласуем на консультации.'}</div>
-                  <ul className="adm-facts">
-                    <li><span>Клиент</span><b>{contact.name} · {contact.phone}</b></li>
-                    <li><span>Мероприятие</span><b>{sel.ev ? evName(cat.events.find((e) => e.id === sel.ev)!) : '—'}{sel.ev === 'other' && sel.evNote ? ` (${sel.evNote})` : ''}</b></li>
-                    <li><span>Гостей</span><b>{sel.guests} · {r.tables} столов</b></li>
-                    <li><span>Зал</span><b>{r.hall ? d(r.hall.name) : '—'}</b></li>
-                    <li><span>Меню</span><b>{r.set?.name}</b></li>
-                    {lines.map((l) => <li key={l}><span>Выбор</span><b>{l}</b></li>)}
-                    {r.lines.map((l) => <li key={l.id}><span>Допы</span><b>{d(l.label)} · {fmt(l.price)}</b></li>)}
-                    <li><span>Итого ≈</span><b>{fmt(r.total)}</b></li>
-                  </ul>
-                  <label className="field-label">
-                    <span><T ru="Пожелания (необязательно)" /></span>
-                    <textarea className="input" rows={3} maxLength={MAX_NOTES} value={sel.notes ?? ''} onChange={(e) => update({ notes: e.target.value })} placeholder={tr('Например: без острого, нужны блюда для детей')} />
-                  </label>
-                  <ViaChips via={via} onVia={(v) => { setSaved(false); setVia(v); }} />
-                  {error && <div className="err" role="alert">{error}</div>}
-                  {saved ? (
-                    <div role="status" className="wz-done">
-                      <b>{mode === 'admin' ? 'Сохранено в заявку ✓' : 'Спасибо! Анкета отправлена ✓'}</b>
-                      <span>{mode === 'admin' ? 'Теперь можно создать договор.' : 'Менеджер увидел ваш выбор и свяжется с вами. Пока заявка не подтверждена, анкету можно поправить и отправить снова.'}</span>
-                      {mode === 'admin' && <Link className="btn" href={`/admin/leads/${leadId}`}>К заявке</Link>}
-                    </div>
-                  ) : (
-                    <div className="btn-row">
-                      <button type="button" className="btn" disabled={busy} onClick={submit}>{busy ? 'Сохраняем…' : mode === 'admin' ? 'Сохранить в заявку' : 'Отправить менеджеру'}</button>
-                    </div>
-                  )}
-                </>
-              )}
+              <div key={step} className="wz-fade">
+                {step === 0 && <StepEvent {...api} />}
+                {step === 1 && <StepMenu {...api} />}
+                {step === 2 && <StepDishes {...api} />}
+                {step === 3 && <StepExtras {...api} />}
+                {step === 4 && (
+                  <>
+                    <div className="wz-note">{mode === 'admin' ? 'Проверьте и сохраните. Клиент видит то же самое в своей анкете.' : 'Проверьте и отправьте менеджеру. Окончательные блюда, дату и условия согласуем на консультации.'}</div>
+                    <ul className="adm-facts">
+                      <li><span>Клиент</span><b>{contact.name} · {contact.phone}</b></li>
+                      <li><span>Мероприятие</span><b>{sel.ev ? evName(cat.events.find((e) => e.id === sel.ev)!) : '—'}{sel.ev === 'other' && sel.evNote ? ` (${sel.evNote})` : ''}</b></li>
+                      <li><span>Гостей</span><b>{sel.guests} · {r.tables} столов</b></li>
+                      <li><span>Зал</span><b>{r.hall ? d(r.hall.name) : '—'}</b></li>
+                      <li><span>Меню</span><b>{r.set?.name}</b></li>
+                      {lines.map((l) => <li key={l}><span>Выбор</span><b>{l}</b></li>)}
+                      {r.lines.map((l) => <li key={l.id}><span>Допы</span><b>{d(l.label)} · {fmt(l.price)}</b></li>)}
+                      <li><span>Итого ≈</span><b>{fmt(r.total)}</b></li>
+                    </ul>
+                    <label className="field-label">
+                      <span><T ru="Пожелания (необязательно)" /></span>
+                      <textarea className="input" rows={3} maxLength={MAX_NOTES} value={sel.notes ?? ''} onChange={(e) => update({ notes: e.target.value })} placeholder={tr('Например: без острого, нужны блюда для детей')} />
+                    </label>
+                    <ViaChips via={via} onVia={(v) => { setSaved(false); setVia(v); }} />
+                    {error && <div className="err" role="alert">{error}</div>}
+                    {saved ? (
+                      <div role="status" className="wz-done">
+                        <b>{mode === 'admin' ? 'Сохранено в заявку ✓' : 'Спасибо! Анкета отправлена ✓'}</b>
+                        <span>{mode === 'admin' ? 'Теперь можно создать договор.' : 'Менеджер увидел ваш выбор и свяжется с вами. Пока заявка не подтверждена, анкету можно поправить и отправить снова.'}</span>
+                        {mode === 'admin' && <Link className="btn" href={`/admin/leads/${leadId}`}>К заявке</Link>}
+                      </div>
+                    ) : (
+                      <div className="btn-row">
+                        <button type="button" className="btn" disabled={busy} onClick={submit}>{busy ? 'Сохраняем…' : mode === 'admin' ? 'Сохранить в заявку' : 'Отправить менеджеру'}</button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
               <div className="wz-nav">
                 <button type="button" className="btn btn-chip" onClick={() => go(step - 1)} disabled={step === 0}>← Назад</button>
                 {step < TITLES.length - 1 && <button type="button" className="btn" onClick={() => go(step + 1)}>Далее →</button>}

@@ -1,7 +1,7 @@
 // Входящие сообщения (WhatsApp через Wazzup, Instagram): сортируем и решаем, кого и о чём уведомлять.
 import { db } from './db';
 import { classify, CATEGORY_LABEL, isLead, type Category } from '@/lib/classify';
-import { esc, notify, openApp } from './telegram';
+import { botNotify, siteUrl } from './bot';
 import { createManualLead } from './manual';
 
 export type Incoming = { channel: 'whatsapp' | 'instagram' | 'other'; venue?: string | null; contact: string; name?: string | null; text: string; externalId?: string | null };
@@ -28,10 +28,14 @@ export async function ingest(m: Incoming) {
       where: { contact, id: { not: msg.id }, createdAt: { gte: new Date(Date.now() - 24 * 3600_000) }, category: { in: ['lead_banquet', 'lead_resto'] } },
     });
     if (!recent) {
-      await notify(
-        `💬 <b>${esc(CATEGORY_LABEL[v.category])}</b> · ${esc(m.channel)}${m.venue ? ` · ${m.venue === 'resto' ? 'рестобар' : 'банкетный зал'}` : ''}\n${esc(msg.name ?? '')} ${esc(contact)}\n\n«${esc(text.slice(0, 300))}»`,
-        { rows: [[{ text: '➕ Создать заявку', data: `mk:${msg.id}` }, { text: '🗂 В архив', data: `ar:${msg.id}` }], [openApp('Входящие', '/admin/inbox')]] },
-      );
+      await botNotify({
+        type: 'info',
+        title: `${CATEGORY_LABEL[v.category]} · ${m.channel}${m.venue ? ` · ${m.venue === 'resto' ? 'рестобар' : 'банкетный зал'}` : ''}`,
+        text: `${msg.name ?? ''} ${contact}
+
+«${text.slice(0, 300)}»`,
+        link: `${siteUrl()}/admin/inbox`,
+      });
     }
   }
   return { stored: true as const, id: msg.id, category: v.category };

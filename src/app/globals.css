@@ -249,12 +249,9 @@ h1, h2, h3, p { margin: 0; }
 
 /* Рестобар */
 .resto { display: flex; flex-direction: column; gap: 16px; padding-bottom: 48px; }
-.resto-tabs .chip { font-size: 15px; padding: 10px 20px; min-height: 44px; }
-.resto-jump { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: 8px 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
-.resto-jump .chip { white-space: nowrap; text-decoration: none; }
 .resto-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.resto-group { background: #fff; border-radius: 18px; padding: 20px; scroll-margin-top: 130px; }
-.resto-group h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.resto-group { background: #fff; border-radius: 18px; padding: 20px; scroll-margin-top: calc(var(--hdr, 69px) + 84px); }
+.resto-group h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
 .resto-group ul { list-style: none; padding: 0; margin: 0; }
 .resto-group li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--chip); font-size: 15px; line-height: 1.35; }
 .resto-group li:first-child { border-top: 0; }

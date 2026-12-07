@@ -1,46 +1,43 @@
-// События воронки → уведомления в Telegram. Вызываются из заявки, анкеты и подписания договора.
-// Уведомление никогда не ломает основное действие: ошибки глотаем, ждём не дольше 2,5 с (на serverless фоновая работа обрывается).
+// События воронки: уведомления боту и заметки в amoCRM. Вызываются из заявки, анкеты и подписания договора.
+// Ни то, ни другое никогда не ломает основное действие: ошибки глотаем.
 import { db } from './db';
-import { esc, notify, openApp, siteUrl } from './telegram';
-import { fmt } from '@/lib/pricing';
+import { botNotify, siteUrl } from './bot';
 import { crm } from './integrations';
+import { fmt } from '@/lib/pricing';
 
 async function safe(task: () => Promise<unknown>) {
   try {
-    await Promise.race([task(), new Promise((r) => setTimeout(r, 2500))]);
+    await Promise.race([task(), new Promise((r) => setTimeout(r, 3000))]);
   } catch (e) {
-    console.error('[events] notify failed', e instanceof Error ? e.message : e);
+    console.error('[events] failed', e instanceof Error ? e.message : e);
   }
 }
 
-const VIA: Record<string, string> = { whatsapp: 'WhatsApp', telegram: 'Telegram', viber: 'Viber', call: 'только звонки' };
-const viaText = (v?: string | null) => (v ?? 'whatsapp').split(',').map((x) => VIA[x] ?? x).join(', ');
-
-/** Новая заявка с сайта: менеджерам и руководителю, с кнопками «взять» и «открыть». */
-export function onNewLead(l: { id: string; name: string; phone: string; event: string; eventNote?: string; guests: number; total: number; set: string; via: string }) {
-  return safe(() => notify(
-    `🆕 <b>Новая заявка</b>\n${esc(l.name)} · ${esc(l.phone)}\n${esc(l.event)}${l.eventNote ? ` (${esc(l.eventNote)})` : ''} · ${l.guests} гостей · ${esc(l.set)}\nИтого ≈ ${fmt(l.total)}\nСвязь: ${esc(viaText(l.via))}`,
-    { rows: [[{ text: '✅ Взять в работу', data: `take:${l.id}` }], [openApp('Открыть заявку', `/admin/leads/${l.id}`)]] },
-  ));
+/** Новая заявка с сайта. */
+export function onNewLead(l: { id: string; name: string; phone: string; event: string; eventNote?: string; guests: number; total: number; set: string; hall?: string; via: string }) {
+  return safe(() => botNotify({
+    type: 'lead_new',
+    lead: { id: l.id, name: l.name, phone: l.phone, event: l.event, eventNote: l.eventNote || undefined, guests: l.guests, set: l.set, hall: l.hall, total: l.total, via: l.via, source: 'сайт' },
+    link: `${siteUrl()}/admin/leads/${l.id}`,
+  }));
 }
 
 /** Клиент заполнил анкету. */
 export function onFormFilled(leadId: string) {
   return safe(async () => {
-    const l = await db.lead.findUnique({ where: { id: leadId }, select: { name: true, phone: true, guests: true, total: true } });
+    const l = await db.lead.findUnique({ where: { id: leadId }, select: { name: true, phone: true, guests: true, total: true, crmId: true, eventId: true } });
     if (!l) return;
-    const full = await db.lead.findUnique({ where: { id: leadId }, select: { crmId: true } });
-    if (full?.crmId) await crm.addNote(full.crmId, `Анкета заполнена клиентом. ${l.guests} гостей, итого ≈ ${fmt(l.total)}. Подробности: ${siteUrl()}/admin/leads/${leadId}`);
-    await notify(`📝 <b>Анкета заполнена</b>\n${esc(l.name)} · ${esc(l.phone)}\n${l.guests} гостей · ≈ ${fmt(l.total)}`, { rows: [[openApp('Открыть заявку', `/admin/leads/${leadId}`)]] });
+    if (l.crmId) await crm.addNote(l.crmId, `Анкета заполнена клиентом. ${l.guests} гостей, итого ≈ ${fmt(l.total)}. Подробности: ${siteUrl()}/admin/leads/${leadId}`);
+    await botNotify({ type: 'form_filled', lead: { id: leadId, name: l.name, phone: l.phone, guests: l.guests, total: l.total }, link: `${siteUrl()}/admin/leads/${leadId}` });
   });
 }
 
-/** Договор подписан клиентом: руководителю и менеджерам. */
+/** Договор подписан клиентом. */
 export function onContractSigned(contractId: string) {
   return safe(async () => {
     const c = await db.contract.findUnique({ where: { id: contractId }, select: { signerName: true, leadId: true, terms: true } });
     if (!c) return;
-    const t = (c.terms ?? {}) as { total?: number; eventDate?: string };
+    const t = (c.terms ?? {}) as { total?: number; eventDate?: string; hallName?: string };
     if (c.leadId) {
       const lead = await db.lead.findUnique({ where: { id: c.leadId }, select: { crmId: true } });
       if (lead?.crmId) {
@@ -48,8 +45,10 @@ export function onContractSigned(contractId: string) {
         if (t.total) await crm.setPrice(lead.crmId, t.total);
       }
     }
-    await notify(`✍️ <b>Договор подписан</b>\n${esc(c.signerName ?? '')}${t.total ? ` · ${fmt(t.total)}` : ''}${t.eventDate ? ` · ${esc(t.eventDate)}` : ''}\nНужно принять аванс.`, {
-      rows: [[openApp('Открыть договор', `/admin/contracts/${contractId}`)]],
+    await botNotify({
+      type: 'contract_signed',
+      contract: { signer: c.signerName ?? 'Клиент', total: t.total, eventDate: t.eventDate ? t.eventDate.split('-').reverse().join('.') : undefined, hall: t.hallName },
+      link: `${siteUrl()}/admin/contracts/${contractId}`,
     });
   });
 }
