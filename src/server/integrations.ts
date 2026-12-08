@@ -33,5 +33,7 @@ class NoopCrm implements CrmClient {
 // amoCRM подключается переменными AMO_DOMAIN и AMO_TOKEN (см. server/amocrm.ts); без них работает заглушка.
 import { amoFromEnv } from './amocrm';
 export const crm: CrmClient = amoFromEnv() ?? new NoopCrm();
+/** Подключена ли настоящая CRM (без неё «не ушло в CRM» не повод для тревоги). */
+export const crmEnabled = amoFromEnv() !== null;
 
 // Онлайн-оплаты на сайте не будет: бронь подтверждает менеджер, аванс вносится по правилам ресторана.

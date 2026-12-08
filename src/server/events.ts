@@ -22,6 +22,15 @@ export function onNewLead(l: { id: string; name: string; phone: string; event: s
   }));
 }
 
+/** Заявка сохранена на сайте, но в amoCRM не попала: сообщаем владельцу, чтобы она не потерялась молча. */
+export function onCrmFailed(l: { id: string; name: string }) {
+  return safe(() => botNotify({
+    type: 'info', title: 'Заявка не попала в amoCRM',
+    text: `Заявка от «${l.name}» сохранена на сайте, но сделка в amoCRM не создана. Создайте сделку вручную или проверьте доступ amoCRM.`,
+    link: `${siteUrl()}/admin/leads/${l.id}`,
+  }));
+}
+
 /** Клиент заполнил анкету. */
 export function onFormFilled(leadId: string) {
   return safe(async () => {
