@@ -1,10 +1,10 @@
 import { db } from './db';
 import { getCatalog } from './catalog';
-import { crm } from './integrations';
+import { crm, crmEnabled } from './integrations';
 import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
 import { fmt } from '@/lib/pricing';
 import { buildSelection } from './selection';
-import { onNewLead } from './events';
+import { onCrmFailed, onNewLead } from './events';
 import { waLink } from '@/lib/contact';
 import { CONSENT_VERSION } from '@/lib/consent';
 import { picksSummary } from '@/lib/picks';
@@ -97,13 +97,15 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
 
   await onNewLead({ id: lead.id, name, phone, event: eventName, eventNote: evNote, guests: sel.guests, total: r.total, set: r.set?.name ?? '', hall: r.hall?.name, via });
 
-  // CRM не должна ронять заявку: ошибки логируем
-  crm
-    .createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total, hall: r.hall?.name, set: r.set?.name })
-    .then(async ({ externalId }) => {
-      if (externalId) await db.lead.update({ where: { id: lead.id }, data: { crmId: externalId } });
-    })
-    .catch((e) => console.error('[crm] failed', e));
+  // CRM не должна ронять заявку, но и теряться молча не должна. Ждём ответ (на Vercel функция замирает сразу после ответа,
+  // и запрос «в фоне» мог не успеть уйти). Не получилось за 8 секунд: заявка остаётся, владельцу уходит сообщение.
+  const none: { externalId: string | null } = { externalId: null };
+  const sent = await Promise.race([
+    crm.createLead({ id: lead.id, name, phone, event: eventName, guests: sel.guests, date: null, summary, total: r.total, hall: r.hall?.name, set: r.set?.name }).catch((e) => { console.error('[crm] failed', e); return none; }),
+    new Promise<typeof none>((res) => setTimeout(() => res(none), 8000)),
+  ]);
+  if (sent.externalId) await db.lead.update({ where: { id: lead.id }, data: { crmId: sent.externalId } });
+  else if (crmEnabled) await onCrmFailed({ id: lead.id, name });
 
   return { id: lead.id, total: r.total, waUrl };
 }
