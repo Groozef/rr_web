@@ -27,7 +27,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
       <section className="panel">
         <div className="row-between no-print" style={{ alignItems: 'center' }}>
           <h1>Договор <span className={`adm-status s-${c.status}`}>{STATUS[c.status]}</span></h1>
-          <PrintButton />
+          <div className="btn-row" style={{ gap: 8 }}><a className="btn btn-chip" href={`/api/admin/contracts/${c.id}/pdf`}>Скачать PDF</a><PrintButton /></div>
         </div>
         {body.map((s) => (
           <section key={s.h}>
