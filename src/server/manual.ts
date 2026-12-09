@@ -13,7 +13,7 @@ export async function createManualLead(input: { name: unknown; phone: unknown; s
   const name = cleanName(input.name) ?? 'Без имени';
   const phone = normalizePhone(input.phone) ?? (typeof input.phone === 'string' && input.phone.trim() ? input.phone.trim().slice(0, 40) : null);
   if (!phone) return null;
-  const cat = await getCatalog();
+  const cat = await getCatalog({ all: true });
   const sel = { ...defaultSelection(cat), ev: 'other', guests: 100 };
   const r = calc(cat, sel);
   const source = typeof input.source === 'string' && SOURCES.includes(input.source) ? input.source : 'manual';

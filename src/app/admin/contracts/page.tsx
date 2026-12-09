@@ -34,6 +34,7 @@ export default async function ContractsAdmin({ searchParams }: { searchParams: P
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
           <Link className="chip" aria-pressed href="/admin/contracts">Договоры</Link>
+          <Link className="chip" href="/admin/site">Сайт</Link>
           <Link className="chip" href="/admin/log">Журнал</Link>
         </div>
         <form method="get" className="btn-row" style={{ gap: 8 }}>

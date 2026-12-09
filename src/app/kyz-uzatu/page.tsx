@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { getCatalog } from '@/server/catalog';
 import { Header, FloatingContact, Footer } from '@/components/Chrome';
 import { T } from '@/components/Providers';
-import { BUSINESS, waLink } from '@/lib/contact';
+import { getSite } from '@/server/site';
+import { waLinkFor } from '@/lib/site';
 import { kyzReviews } from '@/lib/reviews';
 import { fmt } from '@/lib/pricing';
 import { CONFIG } from '@/lib/config';
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function KyzUzatu() {
-  const cat = await getCatalog();
+  const [cat, site] = await Promise.all([getCatalog(), getSite()]);
+  const waLink = (t?: string) => waLinkFor(site.whatsappPhone, t);
   const vip = cat.sets.find((s) => s.id === 'vip');
   const luxury = cat.sets.find((s) => s.id === 'luxury');
   const equip = cat.addons.find((a) => a.id === 'equip');
@@ -71,7 +73,7 @@ export default async function KyzUzatu() {
 
       <section className="wrap section">
         <div className="grid g-3" style={{ gap: 8 }}>
-          <div className="stat"><b>★ {BUSINESS.rating}</b><span>{BUSINESS.ratingCount} <T ru="оценок в 2ГИС" /></span></div>
+          <div className="stat"><b>★ {site.rating}</b><span>{site.ratingCount} <T ru="оценок в 2ГИС" /></span></div>
           <div className="stat"><b>до {CONFIG.maxGuests}</b><span><T ru="гостей в Большом зале" /></span></div>
           <div className="stat"><b>10+ <T ru="лет" /></b><span><T ru="проводим торжества" /></span></div>
         </div>

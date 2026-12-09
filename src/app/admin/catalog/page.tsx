@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
 import { CatalogRow } from '@/components/admin/CatalogRow';
+import { SetsAdmin } from '@/components/admin/SetsAdmin';
+import type { SetSection } from '@/lib/types';
 import { db } from '@/server/db';
 import { adminConfigured, isAdmin } from '@/server/admin';
 
@@ -16,8 +18,9 @@ export default async function CatalogAdmin() {
   if (!adminConfigured()) body = <section className="panel"><h1>Админка не настроена</h1></section>;
   else if (!(await isAdmin())) body = <AdminLogin />;
   else {
-    const [sets, addons, cats] = await Promise.all([
-      db.menuSet.findMany({ orderBy: { pricePerGuest: 'asc' } }),
+    const [sets, usage, addons, cats] = await Promise.all([
+      db.menuSet.findMany({ orderBy: [{ sort: 'asc' }, { pricePerGuest: 'asc' }] }),
+      db.lead.groupBy({ by: ['setId'], _count: { _all: true } }),
       db.addon.findMany({ orderBy: { sort: 'asc' } }),
       db.dishCategory.findMany({ orderBy: { sort: 'asc' }, include: { dishes: { orderBy: { name: 'asc' } } } }),
     ]);
@@ -32,19 +35,18 @@ export default async function CatalogAdmin() {
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" aria-pressed href="/admin/catalog">Каталог</Link>
           <Link className="chip" href="/admin/contracts">Договоры</Link>
+          <Link className="chip" href="/admin/site">Сайт</Link>
+          <Link className="chip" href="/admin/log">Журнал</Link>
         </div>
         <p className="muted small">Изменения видны на сайте сразу. Цены в уже созданных заявках и договорах не меняются.</p>
 
-        <h2 className="h3">Тарифы (цена за гостя, ₸)</h2>
-        <div className="adm-table-wrap"><table className="adm-table"><tbody>
-          {sets.map((s) => (
-            <CatalogRow key={s.id} kind="set" id={s.id} title={s.name} fields={[
-              { key: 'name', label: 'Название', value: s.name, type: 'text' },
-              { key: 'pricePerGuest', label: 'Цена за гостя', value: s.pricePerGuest, type: 'number', width: 110 },
-              { key: 'description', label: 'Описание', value: s.description, type: 'text', width: 320 },
-            ]} />
-          ))}
-        </tbody></table></div>
+        <h2 className="h3">Тарифы</h2>
+        <SetsAdmin sets={sets.map((s) => ({
+          id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, description: s.description, badge: s.badge, imageUrl: s.imageUrl,
+          ctaLabel: s.ctaLabel, sort: s.sort, active: s.active,
+          sections: Array.isArray(s.details) ? (s.details as unknown as SetSection[]) : [],
+          used: usage.find((u) => u.setId === s.id)?._count._all ?? 0,
+        }))} />
 
         <h2 className="h3">Услуги и допы</h2>
         <div className="adm-table-wrap"><table className="adm-table"><tbody>

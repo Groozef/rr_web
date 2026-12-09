@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext } from 'react';
 import type { Catalog } from '@/lib/types';
 import { DATA, DICT, fill } from '@/lib/i18n';
+import { SITE_DEFAULTS, waLinkFor, type SiteSettings } from '@/lib/site';
 
 export type Lang = 'ru' | 'kk' | 'en';
 export const LANGS: { id: Lang; label: string }[] = [{ id: 'ru', label: 'RU' }, { id: 'kk', label: 'ҚАЗ' }, { id: 'en', label: 'EN' }];
@@ -52,3 +53,10 @@ export const useCatalog = () => {
   if (!c) throw new Error('CatalogProvider missing');
   return c;
 };
+
+/** Телефоны, ссылки, адрес и логотип из админки (lib/site.ts). wa(text) собирает ссылку на WhatsApp. */
+export const SiteCtx = createContext<SiteSettings>(SITE_DEFAULTS);
+export function useSite() {
+  const s = useContext(SiteCtx);
+  return { ...s, wa: (text?: string) => waLinkFor(s.whatsappPhone, text) };
+}

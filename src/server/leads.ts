@@ -5,7 +5,8 @@ import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile }
 import { fmt } from '@/lib/pricing';
 import { buildSelection } from './selection';
 import { onCrmFailed, onNewLead } from './events';
-import { waLink } from '@/lib/contact';
+import { getSite } from './site';
+import { waLinkFor } from '@/lib/site';
 import { CONSENT_VERSION } from '@/lib/consent';
 import { picksSummary } from '@/lib/picks';
 import { cleanVia } from '@/lib/phone';
@@ -33,7 +34,7 @@ const GENERIC = 'Не удалось отправить заявку. Обнов
 export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: string }) {
   // 1) ловушка: боты заполняют все поля. Отвечаем «успехом», ничего не сохраняя
   if (typeof input.website === 'string' && input.website.trim() !== '') {
-    return { id: 'ok', total: 0, waUrl: waLink(), fake: true as const };
+    return { id: 'ok', total: 0, waUrl: waLinkFor((await getSite()).whatsappPhone), fake: true as const };
   }
 
   // 2) подписанный токен формы (не раньше чем через пару секунд, не старше 2 часов, одноразовый) и Turnstile, если включён
@@ -81,7 +82,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     `Итого ≈ ${fmt(r.total)}`,
     `Связь: ${via.split(',').join(', ')}`,
   ].filter(Boolean).join('\n');
-  const waUrl = waLink(`Здравствуйте! Меня зовут ${name}. Хочу получить консультацию.\n\n${summary}`);
+  const waUrl = waLinkFor((await getSite()).whatsappPhone, `Здравствуйте! Меня зовут ${name}. Хочу получить консультацию.\n\n${summary}`);
   if (dup) return { id: dup.id, total: dup.total, waUrl };
 
   const lead = await db.lead.create({

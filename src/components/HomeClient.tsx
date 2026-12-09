@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { T, useCatalog, useData, useTr } from './ctx';
+import { T, useCatalog, useData, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
 import { addonPrice, fmt } from '@/lib/pricing';
 import { BUSINESS, waLink } from '@/lib/contact';
@@ -33,6 +33,7 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
         const on = sel.set === s.id;
         return (
           <article key={s.id} className={`card set-card ${on ? 'feat' : ''}`}>
+            {s.imageUrl && <img className="set-photo" src={s.imageUrl} alt={s.name} loading="lazy" />}
             <div className="set-body">
               <div className="set-top">
                 <h3>{s.name} {s.badge && <span className="badge">{s.badge}</span>}</h3>
@@ -49,7 +50,7 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
                 <SetSections set={s} />
               )}
               <button className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} style={{ marginTop: 6 }} onClick={() => update({ set: s.id })}>
-                {on ? <T ru="✓ Выбрано" /> : <T ru="Выбрать это меню" kk="Осы мәзірді таңдау" />}
+                {on ? <T ru="✓ Выбрано" /> : s.ctaLabel ? s.ctaLabel : <T ru="Выбрать это меню" kk="Осы мәзірді таңдау" />}
               </button>
             </div>
           </article>
@@ -68,6 +69,7 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
  */
 export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; onToggle: (id: string) => void; hall?: { id: string; name: string } }) {
   const { addons, halls } = useCatalog();
+  const site = useSite();
   const tr = useTr();
   const d = useData();
   const bookable = halls.filter((h) => h.capacity);
@@ -98,7 +100,7 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
                   : a.hallPrices ? tr('+ Добавить для {hall}', { hall: hall ? d(hall.name) : tr('зала') }) : tr('+ Добавить')}
               </button>
             ) : (
-              <a className="btn btn-chip" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про услугу: ${a.name}.`)}><T ru="Узнать цену" /></a>
+              <a className="btn btn-chip" target="_blank" rel="noopener" href={site.wa(`Здравствуйте! Хочу узнать про услугу: ${a.name}.`)}><T ru="Узнать цену" /></a>
             )}
           </div>
         );
@@ -106,12 +108,12 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
       <div className="card extra">
         <h3><T ru="Торты на заказ" /></h3>
         <p className="muted small"><T ru="По вкусной цене. Подберём и согласуем в WhatsApp." /></p>
-        <a className="btn btn-chip" target="_blank" rel="noopener" href={waLink('Здравствуйте! Хочу узнать про торт на заказ.')}><T ru="Узнать цену" /></a>
+        <a className="btn btn-chip" target="_blank" rel="noopener" href={site.wa('Здравствуйте! Хочу узнать про торт на заказ.')}><T ru="Узнать цену" /></a>
       </div>
       <div className="card extra">
         <h3>Decor Studio</h3>
         <p className="muted small"><T ru="Весь спектр услуг по оформлению: цифровое украшение, оформление зала живыми цветами, незабываемый выход." /></p>
-        <a className="btn btn-chip" href={`tel:${BUSINESS.decorPhone.replace(/\s/g, '')}`}>{BUSINESS.decorPhone}</a>
+        <a className="btn btn-chip" href={`tel:${site.decorPhone.replace(/\s/g, '')}`}>{site.decorPhone}</a>
       </div>
     </div>
   );

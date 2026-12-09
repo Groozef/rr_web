@@ -29,7 +29,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     body = <AdminLogin />;
   } else {
     const [cat, leads, contracts] = await Promise.all([
-      getCatalog(),
+      getCatalog({ all: true }),
       db.lead.findMany({ where: archive ? { status: 'archived' } : { status: { not: 'archived' } }, orderBy: { createdAt: 'desc' }, take: 100 }),
       db.contract.findMany({ select: { id: true, leadId: true, status: true } }),
     ]);
@@ -49,6 +49,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
           <Link className="chip" href="/admin/contracts">Договоры</Link>
+          <Link className="chip" href="/admin/site">Сайт</Link>
           <Link className="chip" href="/admin/log">Журнал</Link>
         </div>
         {!contractsEnabled() && <p className="adm-warn">Договоры выключены (CONTRACTS_ENABLED не задан): включайте после проверки шаблона юристом.</p>}
