@@ -81,6 +81,7 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
         const mode = a.mode ?? 'fixed';
         return (
           <div className="card extra" key={a.id}>
+            {a.imageUrl && <img className="extra-photo" src={a.imageUrl} alt={a.name} loading="lazy" />}
             <h3>{d(a.name)}</h3>
             {a.note && <p className="muted small">{d(a.note)}</p>}
             {a.hallPrices && (

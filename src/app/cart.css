@@ -237,3 +237,4 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 640px) { .set-ed-grid { grid-template-columns: 1fr; } }
 .set-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px 12px 0 0; }
 .sec-ed { display: grid; gap: 8px; padding: 12px; border: 1px solid #dfe4ee; border-radius: 10px; background: #f8f9fc; }
+.extra-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 10px; margin-bottom: 10px; }

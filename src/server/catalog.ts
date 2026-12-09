@@ -24,10 +24,10 @@ export async function getCatalog(opts: { all?: boolean } = {}): Promise<Catalog>
     categories: categories.map((c) => ({ id: c.id, name: c.name })),
     dishes: dishes.map((d) => ({
       id: d.id, categoryId: d.categoryId, name: d.name, note: d.note,
-      pricePerTable: d.pricePerTable, popular: d.popular,
+      pricePerTable: d.pricePerTable, popular: d.popular, imageUrl: d.imageUrl,
     })),
     addons: addons.map((a) => ({
-      id: a.id, name: a.name, price: a.price, mode: (a.mode as 'fixed' | 'from' | 'request') ?? 'fixed', note: a.note,
+      id: a.id, name: a.name, price: a.price, imageUrl: a.imageUrl, mode: (a.mode as 'fixed' | 'from' | 'request') ?? 'fixed', note: a.note,
       hallPrices: a.hallPrices && typeof a.hallPrices === 'object' ? (a.hallPrices as Record<string, number>) : undefined,
     })),
   };

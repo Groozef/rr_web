@@ -27,9 +27,10 @@ export type DishDTO = {
   note: string;
   pricePerTable: number;
   popular: boolean;
+  imageUrl?: string | null;
 };
 export type AddonMode = 'fixed' | 'from' | 'request';
-export type AddonDTO = { id: string; name: string; price: number; hallPrices?: Record<string, number>; mode?: AddonMode; note?: string | null };
+export type AddonDTO = { id: string; name: string; price: number; imageUrl?: string | null; hallPrices?: Record<string, number>; mode?: AddonMode; note?: string | null };
 
 export type Catalog = {
   events: EventDTO[];

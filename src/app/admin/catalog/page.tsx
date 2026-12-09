@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
-import { CatalogRow } from '@/components/admin/CatalogRow';
 import { SetsAdmin } from '@/components/admin/SetsAdmin';
+import { AddonsAdmin, DishesAdmin } from '@/components/admin/ItemsAdmin';
 import type { SetSection } from '@/lib/types';
 import { db } from '@/server/db';
 import { adminConfigured, isAdmin } from '@/server/admin';
@@ -11,19 +11,19 @@ import { adminConfigured, isAdmin } from '@/server/admin';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Каталог — Royal Rose', robots: { index: false, follow: false } };
 
-const MODES: [string, string][] = [['fixed', 'В расчёт'], ['from', 'От N (индивидуально)'], ['request', 'По запросу']];
-
 export default async function CatalogAdmin() {
   let body: React.ReactNode;
   if (!adminConfigured()) body = <section className="panel"><h1>Админка не настроена</h1></section>;
   else if (!(await isAdmin())) body = <AdminLogin />;
   else {
-    const [sets, usage, addons, cats] = await Promise.all([
+    const [sets, usage, addons, cats, leadItems] = await Promise.all([
       db.menuSet.findMany({ orderBy: [{ sort: 'asc' }, { pricePerGuest: 'asc' }] }),
       db.lead.groupBy({ by: ['setId'], _count: { _all: true } }),
       db.addon.findMany({ orderBy: { sort: 'asc' } }),
       db.dishCategory.findMany({ orderBy: { sort: 'asc' }, include: { dishes: { orderBy: { name: 'asc' } } } }),
+      db.lead.findMany({ select: { addonIds: true, dishIds: true } }),
     ]);
+    const usedBy = (field: 'addonIds' | 'dishIds', id: string) => leadItems.filter((l) => l[field].includes(id)).length;
     body = (
       <>
         <div className="row-between" style={{ alignItems: 'center' }}>
@@ -49,32 +49,13 @@ export default async function CatalogAdmin() {
         }))} />
 
         <h2 className="h3">Услуги и допы</h2>
-        <div className="adm-table-wrap"><table className="adm-table"><tbody>
-          {addons.map((a) => (
-            <CatalogRow key={a.id} kind="addon" id={a.id} title={a.name} fields={[
-              { key: 'name', label: 'Название', value: a.name, type: 'text' },
-              { key: 'price', label: 'Цена', value: a.price, type: 'number', width: 110 },
-              { key: 'mode', label: 'Вид', value: a.mode, type: 'select', options: MODES },
-              { key: 'note', label: 'Пояснение', value: a.note ?? '', type: 'text', width: 280 },
-            ]} />
-          ))}
-        </tbody></table></div>
+        <AddonsAdmin addons={addons.map((a) => ({ id: a.id, name: a.name, price: a.price, mode: a.mode, note: a.note, imageUrl: a.imageUrl, sort: a.sort, active: a.active, used: usedBy('addonIds', a.id) }))} />
 
-        <h2 className="h3">Блюда (цена за стол, ₸)</h2>
-        {cats.map((c) => (
-          <details key={c.id} style={{ marginBottom: 8 }}>
-            <summary><b>{c.name}</b> <span className="muted small">({c.dishes.length})</span></summary>
-            <div className="adm-table-wrap"><table className="adm-table"><tbody>
-              {c.dishes.map((d) => (
-                <CatalogRow key={d.id} kind="dish" id={d.id} title={d.name} fields={[
-                  { key: 'name', label: 'Название', value: d.name, type: 'text' },
-                  { key: 'pricePerTable', label: 'Цена за стол', value: d.pricePerTable, type: 'number', width: 110 },
-                  { key: 'active', label: 'Показывать', value: String(d.active), type: 'select', options: [['true', 'Да'], ['false', 'Нет']] },
-                ]} />
-              ))}
-            </tbody></table></div>
-          </details>
-        ))}
+        <h2 className="h3">Блюда и категории</h2>
+        <DishesAdmin cats={cats.map((c) => ({
+          id: c.id, name: c.name, sort: c.sort,
+          dishes: c.dishes.map((d) => ({ id: d.id, categoryId: d.categoryId, name: d.name, note: d.note, pricePerTable: d.pricePerTable, popular: d.popular, imageUrl: d.imageUrl, active: d.active, used: usedBy('dishIds', d.id) })),
+        }))} />
       </>
     );
   }
