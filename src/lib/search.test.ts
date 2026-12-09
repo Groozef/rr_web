@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateToken, maskPhone, matchesQuery, type SearchDoc } from './search';
+import { canon, dateToken, looseMatch, maskPhone, matchesQuery, type SearchDoc } from './search';
 
 const doc: SearchDoc = { text: ['Динара Ахметова', 'Большой зал'], phones: ['+7 701 555-01-88'], ids: ['990101300123'], dates: ['2027-06-20'] };
 
@@ -29,5 +29,35 @@ describe('поиск для бота', () => {
     expect(dateToken('5.6.2027')).toBe('2027-06-05');
     expect(dateToken('вчера')).toBeNull();
     expect(maskPhone('+7 701 555-01-88')).toBe('…0188');
+  });
+
+  it('казахские названия находятся, как бы менеджер их ни написал', () => {
+    const uilenu: SearchDoc = { text: ['Асем Нуркенова', 'Үйлену той', 'Большой зал'], phones: [], ids: [], dates: [] };
+    for (const q of ['үйлену', 'уйлену', 'Уйлену той', 'uilenu', 'Uylenu', 'уилену', 'уйлену тоий']) expect(matchesQuery(uilenu, q), q).toBe(true);
+    const kyz: SearchDoc = { text: ['Қыз ұзату'], phones: [], ids: [], dates: [] };
+    for (const q of ['кыз узату', 'қыз ұзату', 'kyz uzatu', 'Кыз  узату']) expect(matchesQuery(kyz, q), q).toBe(true);
+    const sundet: SearchDoc = { text: ['Сүндет той'], phones: [], ids: [], dates: [] };
+    for (const q of ['сундет', 'сүндет', 'sundet', 'сундт']) expect(matchesQuery(sundet, q), q).toBe(true);
+  });
+
+  it('имена: двойные буквы, латиница, опечатка в длинном слове', () => {
+    expect(matchesQuery(doc, 'dinara')).toBe(true);
+    expect(matchesQuery(doc, 'ахмедова')).toBe(true); // одна опечатка
+    expect(matchesQuery(doc, 'Ahmetova Dinara')).toBe(true);
+    expect(matchesQuery(doc, 'динара ахметова большой')).toBe(true);
+  });
+
+  it('разные слова не склеиваются: короткие слова без допуска на опечатку', () => {
+    expect(matchesQuery(doc, 'дина')).toBe(true); // начало слова
+    expect(matchesQuery(doc, 'сергеева')).toBe(false);
+    expect(matchesQuery(doc, 'малый')).toBe(false);
+    expect(matchesQuery({ text: ['Алия'], phones: [], ids: [], dates: [] }, 'алма')).toBe(false);
+  });
+
+  it('канонический вид и простой поиск по строке', () => {
+    expect(canon('Қыз Ұзату')).toBe(canon('kyz uzatu'));
+    expect(canon("Д'Артаньян")).toBe('дартанян');
+    expect(looseMatch('Үйлену той · Большой зал · 20.06.2027', 'уйлену большой')).toBe(true);
+    expect(looseMatch('Қыз ұзату', 'сундет')).toBe(false);
   });
 });
