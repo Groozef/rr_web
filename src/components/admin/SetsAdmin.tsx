@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImageField } from './ImageField';
-import { sectionsToText } from '@/lib/set-edit';
+import { secFromForm, secToForm, type SecForm } from '@/lib/set-edit';
 import type { SetSection } from '@/lib/types';
 
 export type AdminSet = {
@@ -11,17 +11,49 @@ export type AdminSet = {
   ctaLabel: string | null; sort: number; active: boolean; sections: SetSection[]; used: number;
 };
 
-type Form = { name: string; pricePerGuest: string; description: string; badge: string; imageUrl: string; ctaLabel: string; sort: string; sections: string };
+type Form = { name: string; pricePerGuest: string; description: string; badge: string; imageUrl: string; ctaLabel: string; sort: string; sections: SecForm[] };
+
 const toForm = (s: AdminSet): Form => ({
   name: s.name, pricePerGuest: String(s.pricePerGuest), description: s.description, badge: s.badge ?? '', imageUrl: s.imageUrl ?? '',
-  ctaLabel: s.ctaLabel ?? '', sort: String(s.sort), sections: sectionsToText(s.sections),
+  ctaLabel: s.ctaLabel ?? '', sort: String(s.sort), sections: s.sections.map(secToForm),
 });
-const EMPTY: Form = { name: '', pricePerGuest: '', description: '', badge: '', imageUrl: '', ctaLabel: '', sort: '0', sections: '' };
+const EMPTY: Form = { name: '', pricePerGuest: '', description: '', badge: '', imageUrl: '', ctaLabel: '', sort: '0', sections: [] };
+const NEW_SEC: SecForm = { title: '', lines: '', pick: '', options: '', other: false };
 
-async function call(action: string, id: string | undefined, data?: Form) {
+async function call(action: string, id: string | undefined, f?: Form) {
+  const data = f && { ...f, sections: f.sections.map(secFromForm) };
   const res = await fetch('/api/admin/sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id, data }) });
   const j = await res.json().catch(() => ({}));
   return res.ok ? { ok: true as const } : { ok: false as const, error: (j.error as string) ?? 'Ошибка' };
+}
+
+function SectionEditor({ s, onChange, onMove, onRemove, first, last }: { s: SecForm; onChange: (s: SecForm) => void; onMove: (d: -1 | 1) => void; onRemove: () => void; first: boolean; last: boolean }) {
+  return (
+    <div className="sec-ed">
+      <div className="btn-row" style={{ gap: 6, alignItems: 'end' }}>
+        <label className="field-label" style={{ flex: 1 }}>Раздел (например, «Холодные закуски»)
+          <input className="input" value={s.title} onChange={(e) => onChange({ ...s, title: e.target.value })} />
+        </label>
+        <button type="button" className="btn btn-chip btn-sm" disabled={first} onClick={() => onMove(-1)} aria-label="Выше">↑</button>
+        <button type="button" className="btn btn-chip btn-sm" disabled={last} onClick={() => onMove(1)} aria-label="Ниже">↓</button>
+        <button type="button" className="btn btn-chip btn-sm" onClick={onRemove}>Удалить раздел</button>
+      </div>
+      <label className="field-label">Что входит (по одному блюду в строке)
+        <textarea className="input" rows={3} value={s.lines} onChange={(e) => onChange({ ...s, lines: e.target.value })} />
+      </label>
+      <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 10 }}>
+        <label className="field-label">Клиент выбирает, шт.
+          <input className="input" inputMode="numeric" placeholder="0 = не выбирает" value={s.pick} onChange={(e) => onChange({ ...s, pick: e.target.value })} />
+        </label>
+        <label className="field-label">Варианты на выбор (по одному в строке)
+          <textarea className="input" rows={3} value={s.options} onChange={(e) => onChange({ ...s, options: e.target.value })} />
+        </label>
+      </div>
+      <label className="small" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <input type="checkbox" checked={s.other} onChange={(e) => onChange({ ...s, other: e.target.checked })} /> Можно написать своё блюдо
+      </label>
+    </div>
+  );
 }
 
 function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
@@ -29,8 +61,8 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
   const [f, setF] = useState<Form>(set ? toForm(set) : EMPTY);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const base = set ? toForm(set) : EMPTY;
-  const dirty = (Object.keys(f) as (keyof Form)[]).some((k) => f[k] !== base[k]);
+  const base = JSON.stringify(set ? toForm(set) : EMPTY);
+  const dirty = JSON.stringify(f) !== base;
 
   async function run(action: string, confirmText?: string) {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -43,7 +75,11 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
     router.refresh();
     onDone?.();
   }
-  const bind = (k: keyof Form) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value }) });
+  const bind = (k: Exclude<keyof Form, 'sections'>) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value }) });
+  const setSec = (i: number, s: SecForm) => setF({ ...f, sections: f.sections.map((x, j) => (j === i ? s : x)) });
+  const moveSec = (i: number, d: -1 | 1) => {
+    const a = [...f.sections]; [a[i], a[i + d]] = [a[i + d], a[i]]; setF({ ...f, sections: a });
+  };
 
   return (
     <div className="panel set-ed" style={set && !set.active ? { opacity: 0.75 } : undefined}>
@@ -60,9 +96,19 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
         </div>
       </div>
       <label className="field-label">Описание<textarea className="input" rows={2} {...bind('description')} /></label>
-      <label className="field-label">Что входит. Раздел: заголовок и строки под ним; между разделами пустая строка
-        <textarea className="input" rows={8} {...bind('sections')} placeholder={'Холодные закуски\nАссорти мясное\nСалат Цезарь\n\nГорячее\nБешбармак'} />
-      </label>
+
+      <details open={!set}>
+        <summary><b>Состав меню и выбор блюд клиентом</b> <span className="muted small">({f.sections.length} разделов)</span></summary>
+        <p className="muted small">Это то, что видит клиент в анкете: «Что входит» и, если задано число, какие блюда выбрать из вариантов.</p>
+        <div style={{ display: 'grid', gap: 10 }}>
+          {f.sections.map((s, i) => (
+            <SectionEditor key={i} s={s} first={i === 0} last={i === f.sections.length - 1}
+              onChange={(x) => setSec(i, x)} onMove={(d) => moveSec(i, d)} onRemove={() => setF({ ...f, sections: f.sections.filter((_, j) => j !== i) })} />
+          ))}
+          <div><button type="button" className="btn btn-chip btn-sm" onClick={() => setF({ ...f, sections: [...f.sections, NEW_SEC] })}>+ Раздел</button></div>
+        </div>
+      </details>
+
       <div className="btn-row" style={{ alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {set ? (
           <>
@@ -82,7 +128,7 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
   );
 }
 
-/** Тарифы меню: правка, фото, архив, удаление и добавление нового. */
+/** Тарифы меню: правка, фото, состав и выбор блюд, архив, удаление и добавление нового. */
 export function SetsAdmin({ sets }: { sets: AdminSet[] }) {
   const [adding, setAdding] = useState(false);
   return (
