@@ -4,6 +4,7 @@ import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
 import { SetsAdmin } from '@/components/admin/SetsAdmin';
 import { AddonsAdmin, DishesAdmin } from '@/components/admin/ItemsAdmin';
+import { RestoAdmin } from '@/components/admin/RestoAdmin';
 import type { SetSection } from '@/lib/types';
 import { db } from '@/server/db';
 import { adminConfigured, isAdmin } from '@/server/admin';
@@ -11,18 +12,29 @@ import { adminConfigured, isAdmin } from '@/server/admin';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Каталог — Royal Rose', robots: { index: false, follow: false } };
 
-export default async function CatalogAdmin() {
+const SECTIONS = [
+  { id: 'sets', title: 'Тарифы', hint: 'Classic, Exclusive, VIP, Luxury: цена за гостя, фото, состав' },
+  { id: 'dishes', title: 'Меню банкет-зала', hint: 'Блюда по категориям: цена за стол, фото' },
+  { id: 'addons', title: 'Доп. услуги банкет-зала', hint: 'Свет и звук, барашек, фотозона, декор…' },
+  { id: 'resto', title: 'Меню лаундж-бара', hint: 'Кухня и бар: позиции и цены' },
+] as const;
+
+export default async function CatalogAdmin({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+  const { s: want } = await searchParams;
+  const sec = SECTIONS.find((x) => x.id === want);
   let body: React.ReactNode;
   if (!adminConfigured()) body = <section className="panel"><h1>Админка не настроена</h1></section>;
   else if (!(await isAdmin())) body = <AdminLogin />;
   else {
-    const [sets, usage, addons, cats, leadItems] = await Promise.all([
+    const [sets, usage, addons, cats, leadItems, restoGroups] = await Promise.all([
       db.menuSet.findMany({ orderBy: [{ sort: 'asc' }, { pricePerGuest: 'asc' }] }),
       db.lead.groupBy({ by: ['setId'], _count: { _all: true } }),
       db.addon.findMany({ orderBy: { sort: 'asc' } }),
       db.dishCategory.findMany({ orderBy: { sort: 'asc' }, include: { dishes: { orderBy: { name: 'asc' } } } }),
       db.lead.findMany({ select: { addonIds: true, dishIds: true } }),
+      db.menuGroup.findMany({ orderBy: [{ section: 'desc' }, { sort: 'asc' }], include: { items: { orderBy: { sort: 'asc' } } } }),
     ]);
+    const count: Record<string, number> = { sets: sets.length, dishes: cats.reduce((n, c) => n + c.dishes.length, 0), addons: addons.length, resto: restoGroups.reduce((n, g) => n + g.items.length, 0) };
     const usedBy = (field: 'addonIds' | 'dishIds', id: string) => leadItems.filter((l) => l[field].includes(id)).length;
     body = (
       <>
@@ -40,7 +52,25 @@ export default async function CatalogAdmin() {
         </div>
         <p className="muted small">Изменения видны на сайте сразу. Цены в уже созданных заявках и договорах не меняются.</p>
 
-        <h2 className="h3" id="sets">Тарифы</h2>
+        {!sec ? (
+          <div className="hub-grid">
+            {SECTIONS.map((x) => (
+              <Link key={x.id} href={`/admin/catalog?s=${x.id}`} className="hub-card">
+                <b>{x.title}</b>
+                <span className="muted small">{x.hint}</span>
+                <span className="hub-count">{count[x.id]} поз.</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="chips">
+              <Link className="chip" href="/admin/catalog">← Каталог</Link>
+              {SECTIONS.map((x) => <Link key={x.id} className="chip" aria-pressed={x.id === sec.id} href={`/admin/catalog?s=${x.id}`}>{x.title}</Link>)}
+            </div>
+            <h2 className="h3">{sec.title}</h2>
+            {sec.id === 'sets' && (
+              <>
         <SetsAdmin sets={sets.map((s) => ({
           id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, description: s.description, badge: s.badge, imageUrl: s.imageUrl,
           ctaLabel: s.ctaLabel, sort: s.sort, active: s.active,
@@ -48,14 +78,27 @@ export default async function CatalogAdmin() {
           used: usage.find((u) => u.setId === s.id)?._count._all ?? 0,
         }))} />
 
-        <h2 className="h3" id="addons">Услуги и допы</h2>
+              </>
+            )}
+            {sec.id === 'addons' && (
+              <>
         <AddonsAdmin addons={addons.map((a) => ({ id: a.id, name: a.name, price: a.price, mode: a.mode, note: a.note, imageUrl: a.imageUrl, sort: a.sort, active: a.active, used: usedBy('addonIds', a.id) }))} />
 
-        <h2 className="h3" id="dishes">Блюда и категории</h2>
+              </>
+            )}
+            {sec.id === 'dishes' && (
+              <>
         <DishesAdmin cats={cats.map((c) => ({
           id: c.id, name: c.name, sort: c.sort,
           dishes: c.dishes.map((d) => ({ id: d.id, categoryId: d.categoryId, name: d.name, note: d.note, pricePerTable: d.pricePerTable, popular: d.popular, imageUrl: d.imageUrl, active: d.active, used: usedBy('dishIds', d.id) })),
         }))} />
+              </>
+            )}
+            {sec.id === 'resto' && (
+              <RestoAdmin groups={restoGroups.map((g) => ({ id: g.id, section: g.section === 'bar' ? 'bar' : 'kitchen', name: g.name, items: g.items.map((i) => ({ id: i.id, groupId: i.groupId, name: i.name, price: i.price, unit: i.unit })) }))} />
+            )}
+          </>
+        )}
       </>
     );
   }

@@ -31,7 +31,11 @@ export function Providers({ catalog, site, admin, children }: { catalog: Catalog
   return (
     <LangCtx.Provider value={{ lang, setLang }}>
       <CatalogCtx.Provider value={catalog}>
-        <CartProvider>{children}</CartProvider>
+        <SiteCtx.Provider value={site}>
+          <AdminCtx.Provider value={admin}>
+            <CartProvider>{children}</CartProvider>
+          </AdminCtx.Provider>
+        </SiteCtx.Provider>
       </CatalogCtx.Provider>
     </LangCtx.Provider>
   );

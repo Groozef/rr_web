@@ -274,3 +274,11 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
 .wz-fade { display: flex; flex-direction: column; gap: 12px; }
 .wz-fade > .cart-cap { margin-top: 6px; }
 .wz-photo { max-height: 300px; object-fit: cover; }
+
+/* Каталог: главная с четырьмя разделами */
+.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 600px) { .hub-grid { grid-template-columns: 1fr; } }
+.hub-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; min-height: 150px; border-radius: 18px; background: #fff; border: 1px solid #e3e6ee; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
+.hub-card:hover { box-shadow: 0 6px 20px rgba(20, 38, 74, .12); transform: translateY(-1px); }
+.hub-card b { font-size: 20px; }
+.hub-count { margin-top: auto; font-weight: 700; color: #14264a; }

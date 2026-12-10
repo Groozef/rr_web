@@ -42,14 +42,14 @@ export default async function Home() {
       <div className="wrap">
         <Shell>
           <section id="sets" className="section">
-            <h2 className="h2"><T ru="Меню и цены" kk="Мәзір және бағалар" /> <EditLink href="/admin/catalog#sets" label="Изменить тарифы" /></h2>
+            <h2 className="h2"><T ru="Меню и цены" kk="Мәзір және бағалар" /> <EditLink href="/admin/catalog?s=sets" label="Изменить тарифы" /></h2>
             <p className="lead sec-head"><T ru="Цена за гостя. За столом до 12 гостей." kk="Бағасы қонаққа. Бір үстелде 12 қонаққа дейін." /></p>
             <SetCards />
           </section>
 
           <section className="section">
             <div className="row-between sec-head">
-              <h2 className="h2" style={{ fontSize: 28 }}><T ru="Дополнительно" kk="Қосымша" /> <EditLink href="/admin/catalog#addons" label="Изменить услуги" /></h2>
+              <h2 className="h2" style={{ fontSize: 28 }}><T ru="Дополнительно" kk="Қосымша" /> <EditLink href="/admin/catalog?s=addons" label="Изменить услуги" /></h2>
               <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Подробно о меню →" kk="Мәзір туралы толығырақ →" /></Link>
             </div>
             <ExtrasBlock />
