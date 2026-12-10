@@ -52,3 +52,14 @@ describe('настройки сайта', () => {
     expect('error' in parseSiteEdit(null)).toBe(true);
   });
 });
+
+describe('formatKzPhone', () => {
+  it('маска +7 777 123 45 67 из любого ввода', async () => {
+    const { formatKzPhone } = await import('./site');
+    expect(formatKzPhone('')).toBe('');
+    expect(formatKzPhone('77785536060')).toBe('+7 778 553 60 60');
+    expect(formatKzPhone('8 (777) 123-45-67')).toBe('+7 777 123 45 67');
+    expect(formatKzPhone('+7 775')).toBe('+7 775');
+    expect(formatKzPhone('7777123456789')).toBe('+7 777 123 45 67');
+  });
+});

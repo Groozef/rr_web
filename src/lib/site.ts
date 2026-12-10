@@ -44,6 +44,16 @@ export function mergeSettings(rows: { key: string; value: string }[]): SiteSetti
 /** Цифры номера для wa.me и tel: (международный формат без «+»). */
 export const phoneDigits = (p: string) => p.replace(/\D/g, '');
 
+/** Маска казахстанского номера: +7 777 123 45 67. Принимает 8…, 7…, +7… и вставку с пробелами. Пустая строка остаётся пустой. */
+export function formatKzPhone(input: string): string {
+  let d = input.replace(/[^0-9]/g, '');
+  if (d === '') return '';
+  if (d[0] === '8' || d[0] === '7') d = d.slice(1);
+  d = d.slice(0, 10);
+  const p = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8, 10)].filter(Boolean);
+  return '+7' + (p.length ? ' ' + p.join(' ') : '');
+}
+
 /** Ссылка на WhatsApp с заготовленным текстом. Если номер не задан, ссылка ведёт на общий wa.me. */
 export function waLinkFor(phone: string, text?: string): string {
   const d = phoneDigits(phone);

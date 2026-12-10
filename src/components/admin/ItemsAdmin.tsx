@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImageField } from './ImageField';
+import { Board, type Tile } from './Board';
+
+const money = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₸';
+
 
 async function call(kind: string, action: string, id?: string, data?: unknown) {
   const res = await fetch('/api/admin/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, action, id, data }) });
@@ -45,7 +49,7 @@ function AddonCard({ a, onDone }: { a?: AdminAddon; onDone?: () => void }) {
   const dirty = JSON.stringify(f) !== JSON.stringify(a ? aForm(a) : A_EMPTY);
   const bind = (k: keyof AF) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }) });
   return (
-    <div id={a ? `addon-${a.id}` : undefined} className="panel set-ed" style={a && !a.active ? { opacity: 0.75 } : undefined}>
+    <div className="panel set-ed" style={a && !a.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото" ratio="4 / 3" />
         <div style={{ display: 'grid', gap: 8 }}>
@@ -78,12 +82,17 @@ function AddonCard({ a, onDone }: { a?: AdminAddon; onDone?: () => void }) {
 }
 
 export function AddonsAdmin({ addons }: { addons: AdminAddon[] }) {
-  const [adding, setAdding] = useState(false);
+  const modeLabel = (a: AdminAddon) => (a.mode === 'request' ? 'по запросу' : a.mode === 'from' ? 'от ' + money(a.price) : money(a.price));
+  const tiles: Tile[] = addons.map((a) => ({
+    id: a.id, title: a.name, sub: a.note ?? '', price: modeLabel(a), img: a.imageUrl, active: a.active, used: a.used,
+    hay: [a.name, a.note ?? '', String(a.price)].join(' '),
+  }));
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
-      {addons.map((a) => <AddonCard key={a.id + ':' + a.imageUrl + ':' + a.name} a={a} />)}
-      {adding ? <AddonCard onDone={() => setAdding(false)} /> : <div><button className="btn btn-chip btn-sm" onClick={() => setAdding(true)}>+ Новая услуга</button></div>}
-    </div>
+    <Board tiles={tiles} anchor="addon" addLabel="Новая услуга"
+      renderEditor={(id, close) => {
+        const a = id ? addons.find((x) => x.id === id) : undefined;
+        return a ? <AddonCard key={a.id + ':' + a.imageUrl + ':' + a.name} a={a} onDone={close} /> : <AddonCard onDone={close} />;
+      }} />
   );
 }
 
@@ -99,7 +108,7 @@ function DishCard({ d, categoryId, cats, onDone }: { d?: AdminDish; categoryId: 
   const { busy, msg, run } = useRunner('dish', d?.id, onDone);
   const dirty = JSON.stringify(f) !== JSON.stringify(d ? dForm(d) : empty);
   return (
-    <div id={d ? `dish-${d.id}` : undefined} className="panel set-ed" style={d && !d.active ? { opacity: 0.75 } : undefined}>
+    <div className="panel set-ed" style={d && !d.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото блюда" ratio="4 / 3" />
         <div style={{ display: 'grid', gap: 8 }}>
@@ -159,23 +168,28 @@ function NewCategory() {
 }
 
 export function DishesAdmin({ cats }: { cats: AdminCategory[] }) {
-  const [adding, setAdding] = useState<string | null>(null);
   const list = cats.map((c) => ({ id: c.id, name: c.name }));
+  const all = cats.flatMap((c) => c.dishes.map((d) => ({ d, cat: c.name })));
+  const tiles: Tile[] = all.map(({ d, cat }) => ({
+    id: d.id, title: d.name, sub: cat + (d.note ? ' · ' + d.note : ''), price: money(d.pricePerTable), img: d.imageUrl, badge: d.popular ? 'Популярное' : null,
+    active: d.active, used: d.used, group: d.categoryId, hay: [d.name, d.note, cat, String(d.pricePerTable)].join(' '),
+  }));
   return (
     <div style={{ display: 'grid', gap: 18 }}>
-      {cats.map((c) => (
-        <details key={c.id} open={cats.length === 1}>
-          <summary><b>{c.name}</b> <span className="muted small">({c.dishes.length})</span></summary>
-          <div style={{ display: 'grid', gap: 12, marginTop: 10 }}>
-            <CategoryHead c={c} />
-            {c.dishes.map((d) => <DishCard key={d.id + ':' + d.imageUrl + ':' + d.name + ':' + d.categoryId} d={d} categoryId={c.id} cats={list} />)}
-            {adding === c.id
-              ? <DishCard categoryId={c.id} cats={list} onDone={() => setAdding(null)} />
-              : <div><button className="btn btn-chip btn-sm" onClick={() => setAdding(c.id)}>+ Блюдо в «{c.name}»</button></div>}
-          </div>
-        </details>
-      ))}
-      <NewCategory />
+      <Board tiles={tiles} anchor="dish" addLabel="Новое блюдо" groups={list}
+        renderEditor={(id, close) => {
+          const hit = id ? all.find((x) => x.d.id === id)?.d : undefined;
+          return hit
+            ? <DishCard key={hit.id + ':' + hit.imageUrl + ':' + hit.name + ':' + hit.categoryId} d={hit} categoryId={hit.categoryId} cats={list} onDone={close} />
+            : <DishCard categoryId={list[0]?.id ?? ''} cats={list} onDone={close} />;
+        }} />
+      <details>
+        <summary><b>Категории</b> <span className="muted small">({cats.length}): переименовать, удалить, добавить</span></summary>
+        <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+          {cats.map((c) => <CategoryHead key={c.id + ':' + c.name} c={c} />)}
+          <NewCategory />
+        </div>
+      </details>
     </div>
   );
 }

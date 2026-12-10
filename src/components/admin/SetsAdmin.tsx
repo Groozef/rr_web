@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImageField } from './ImageField';
+import { Board, type Tile } from './Board';
 import { secFromForm, secToForm, type SecForm } from '@/lib/set-edit';
 import type { SetSection } from '@/lib/types';
 
@@ -56,6 +57,8 @@ function SectionEditor({ s, onChange, onMove, onRemove, first, last }: { s: SecF
   );
 }
 
+const money = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₸';
+
 function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
   const router = useRouter();
   const [f, setF] = useState<Form>(set ? toForm(set) : EMPTY);
@@ -82,7 +85,7 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
   };
 
   return (
-    <div id={set ? `set-${set.id}` : undefined} className="panel set-ed" style={set && !set.active ? { opacity: 0.75 } : undefined}>
+    <div className="panel set-ed" style={set && !set.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото тарифа" ratio="16 / 9" />
         <div style={{ display: 'grid', gap: 8 }}>
@@ -130,13 +133,16 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
 
 /** Тарифы меню: правка, фото, состав и выбор блюд, архив, удаление и добавление нового. */
 export function SetsAdmin({ sets }: { sets: AdminSet[] }) {
-  const [adding, setAdding] = useState(false);
+  const tiles: Tile[] = sets.map((s) => ({
+    id: s.id, title: s.name, sub: s.description, price: money(s.pricePerGuest) + ' / гость', img: s.imageUrl, badge: s.badge,
+    active: s.active, used: s.used, hay: [s.name, s.description, s.badge ?? '', String(s.pricePerGuest)].join(' '),
+  }));
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
-      {sets.map((s) => <SetEditor key={s.id + ':' + s.imageUrl + ':' + s.name} set={s} />)}
-      {adding
-        ? <SetEditor onDone={() => setAdding(false)} />
-        : <div><button className="btn btn-chip btn-sm" onClick={() => setAdding(true)}>+ Новый тариф</button></div>}
-    </div>
+    <Board tiles={tiles} anchor="set" addLabel="Новый тариф"
+      renderEditor={(id, close) => {
+        const s = id ? sets.find((x) => x.id === id) : undefined;
+        return s ? <SetEditor key={s.id + ':' + s.imageUrl + ':' + s.name} set={s} onDone={close} /> : <SetEditor onDone={close} />;
+      }} />
   );
 }
+
