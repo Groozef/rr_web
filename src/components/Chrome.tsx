@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LANGS, T, useLang, useSite, useTr } from './ctx';
+import { LANGS, T, useAdmin, useLang, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
 import { EditLink } from './EditLink';
 
@@ -34,6 +34,7 @@ export function Logo() {
 export function Header({ cta = true }: { cta?: boolean }) {
   const { lang, setLang } = useLang();
   const { present, togglePresent } = useCart();
+  const admin = useAdmin();
   return (
     <header className="header">
       <div className="wrap header-in">
@@ -49,7 +50,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
           {LANGS.map((l) => (
             <button key={l.id} className="lang" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.label}</button>
           ))}
-          <button className="present-toggle" aria-pressed={present} onClick={togglePresent} aria-label="Режим презентации для менеджера" title="Режим презентации">▭</button>
+          {(admin || present) && <button className="present-toggle" aria-pressed={present} onClick={togglePresent} aria-label="Режим презентации для менеджера" title="Режим презентации">▭</button>}
           {cta && (
             <Link href="/calc" className="btn btn-sm">
               <T ru="Рассчитать банкет" kk="Банкетті есептеу" />
