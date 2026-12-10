@@ -40,11 +40,11 @@ export function Header({ cta = true }: { cta?: boolean }) {
       <div className="wrap header-in">
         <Logo />
         <nav className="nav" aria-label="Основная навигация">
-          <Link href="/#sets"><T ru="Цены" kk="Бағалар" /></Link>
+          <Link href="/about#sets"><T ru="Цены" kk="Бағалар" /></Link>
           <Link href="/menu"><T ru="Меню" kk="Мәзір" /></Link>
           <Link href="/resto"><T ru="Рестобар" kk="Рестобар" /></Link>
-          <Link href="/#halls"><T ru="Залы" kk="Залдар" /></Link>
-          <Link href="/#faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
+          <Link href="/about#halls"><T ru="Залы" kk="Залдар" /></Link>
+          <Link href="/about#faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
         </nav>
         <div className="header-actions">
           {LANGS.map((l) => (

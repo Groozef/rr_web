@@ -14,13 +14,14 @@ type Status = 'all' | 'on' | 'archive' | 'used';
  * Доска каталога: карточки колонками, как на сайте. Сверху умный поиск и фильтры.
  * Клик по карточке открывает форму правки в окне поверх страницы, «+» открывает пустую форму.
  */
-export function Board({ tiles, anchor, addLabel, groups, groupLabel = 'Все категории', noStatus, renderEditor }: {
+export function Board({ tiles, anchor, addLabel, groups, groupLabel = 'Все категории', noStatus, noAdd, renderEditor }: {
   tiles: Tile[];
   anchor: string; // префикс якоря: set / addon / dish
   addLabel: string;
   groups?: { id: string; name: string }[];
   groupLabel?: string;
   noStatus?: boolean;
+  noAdd?: boolean;
   renderEditor: (id: string | null, close: () => void) => React.ReactNode;
 }) {
   const [q, setQ] = useState('');
@@ -66,7 +67,7 @@ export function Board({ tiles, anchor, addLabel, groups, groupLabel = 'Все к
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
         )}
-        <button className="btn btn-sm" onClick={() => setOpen('new')}>+ {addLabel}</button>
+        {!noAdd && <button className="btn btn-sm" onClick={() => setOpen('new')}>+ {addLabel}</button>}
       </div>
       {!noStatus && <div className="chips">
         {FILTERS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={status === k} onClick={() => setStatus(k)}>{l} · {counts[k]}</button>)}

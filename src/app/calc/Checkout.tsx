@@ -20,7 +20,7 @@ const TITLES = ['Мероприятие и гости', 'Меню', 'Допол�
  * Публичная заявка: тариф, зал и допы выбираются сразу (цена за гостя — то, ради чего приходят).
  * Блюда клиент выбирает позже, в анкете по временной ссылке от менеджера, или менеджер заполняет их с ним на консультации.
  */
-export function Checkout() {
+export function Checkout({ home = false }: { home?: boolean } = {}) {
   const site = useSite();
   const cat = useCatalog();
   const cart = useCart();
@@ -108,8 +108,9 @@ export function Checkout() {
         <div className="k-left">
           <div ref={top} className="wz-top" />
           <section className="panel wz-head">
-            <h1><T ru="Оформление банкета" kk="Банкетті рәсімдеу" /></h1>
+            <h1>{home ? <T ru="Соберите свой банкет за минуту" kk="Банкетіңізді бір минутта жинаңыз" /> : <T ru="Оформление банкета" kk="Банкетті рәсімдеу" />}</h1>
             <p className="muted small"><T ru="Пройдите шаги: выбор сохраняется, к любому шагу можно вернуться. Блюда, дату и условия менеджер обсудит с вами на консультации." /></p>
+            {home && <p className="small"><Link href="/about"><T ru="Сначала посмотреть меню, цены и залы →" kk="Алдымен мәзір, баға және залдарды көру →" /></Link></p>}
             <StepperBar titles={TITLES} status={status} step={step} seen={seen} go={go} />
           </section>
 

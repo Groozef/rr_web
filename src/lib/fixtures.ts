@@ -7,9 +7,9 @@ export const catalog: Catalog = {
     { id: 'jub', name: 'Юбилей', nameKk: 'Мерейтой' },
   ],
   halls: [
-    { id: 'ball', name: 'Малый зал', capacity: 228, note: null },
-    { id: 'grand', name: 'Большой зал', capacity: 700, note: null },
-    { id: 'lounge', name: 'Лаундж бар', capacity: null, note: null },
+    { id: 'ball', name: 'Малый зал', capacity: 228, note: null, imageUrl: null },
+    { id: 'grand', name: 'Большой зал', capacity: 700, note: null, imageUrl: null },
+    { id: 'lounge', name: 'Лаундж бар', capacity: null, note: null, imageUrl: null },
   ],
   sets: [
     { id: 'classic', name: 'Classic', pricePerGuest: 24000, description: '', badge: null, dishIds: [], sections: [{ title: 'Салаты', lines: ['3 рецепта'] }] },

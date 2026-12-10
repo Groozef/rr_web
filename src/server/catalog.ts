@@ -15,7 +15,7 @@ export async function getCatalog(opts: { all?: boolean } = {}): Promise<Catalog>
 
   return {
     events: events.map((e) => ({ id: e.id, name: e.name, nameKk: e.nameKk })),
-    halls: halls.map((h) => ({ id: h.id, name: h.name, capacity: h.capacity, note: h.note })),
+    halls: halls.map((h) => ({ id: h.id, name: h.name, capacity: h.capacity, note: h.note, imageUrl: h.imageUrl })),
     sets: sets.map((s) => ({
       id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, description: s.description,
       badge: s.badge, imageUrl: s.imageUrl, ctaLabel: s.ctaLabel, dishIds: s.dishes.map((d) => d.dishId),

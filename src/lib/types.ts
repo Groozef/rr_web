@@ -1,6 +1,6 @@
 // DTO каталога — общие для сервера и клиента (без Prisma-типов).
 export type EventDTO = { id: string; name: string; nameKk: string };
-export type HallDTO = { id: string; name: string; capacity: number | null; note: string | null };
+export type HallDTO = { id: string; name: string; capacity: number | null; note: string | null; imageUrl: string | null };
 export type SetSection = {
   title: string;
   lines: string[];
