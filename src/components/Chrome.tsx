@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { LANGS, T, useLang, useTr } from './ctx';
+import { LANGS, T, useLang, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
-import { BUSINESS, LINKS, waLink } from '@/lib/contact';
+import { EditLink } from './EditLink';
 
 const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
@@ -14,12 +14,19 @@ const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }
 export { WaIcon };
 
 export function Logo() {
+  const { logoUrl } = useSite();
   return (
     <Link href="/" className="logo" aria-label="Royal Rose — на главную">
-      <span className="logo-mark">
-        <img src="/royal-rose-logos/rr-mono-white.png" alt="" width={26} height={24} />
-      </span>
-      <img className="logo-text" src="/royal-rose-logos/rr-text-black.png" alt="Royal Rose" width={120} height={20} />
+      {logoUrl ? (
+        <img className="logo-custom" src={logoUrl} alt="Royal Rose" style={{ height: 36, width: 'auto', maxWidth: 200 }} />
+      ) : (
+        <>
+          <span className="logo-mark">
+            <img src="/royal-rose-logos/rr-mono-white.png" alt="" width={26} height={24} />
+          </span>
+          <img className="logo-text" src="/royal-rose-logos/rr-text-black.png" alt="Royal Rose" width={120} height={20} />
+        </>
+      )}
     </Link>
   );
 }
@@ -55,19 +62,20 @@ export function Header({ cta = true }: { cta?: boolean }) {
 }
 
 export function Footer() {
+  const site = useSite();
   return (
     <footer className="wrap footer">
       <div>
-        <b>Royal Rose</b>
-        <div className="muted small">{BUSINESS.address} · {BUSINESS.hours}</div>
-        <div className="muted small"><T ru="Бронь и информация" />: <a href={`tel:${BUSINESS.reservePhone.replace(/\s/g, '')}`}>{BUSINESS.reservePhone}</a> · WhatsApp {BUSINESS.whatsappPhone}</div>
+        <b>Royal Rose</b> <EditLink href="/admin/site" label="Изменить контакты" />
+        <div className="muted small">{site.address} · {site.hours}</div>
+        <div className="muted small"><T ru="Бронь и информация" />: <a href={`tel:${site.reservePhone.replace(/\s/g, '')}`}>{site.reservePhone}</a> · WhatsApp {site.whatsappPhone}{site.email && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}</div>
       </div>
       <nav className="social" aria-label="Мы в сети">
-        <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
-        <a href={LINKS.instagram} target="_blank" rel="noopener">Instagram</a>
-        <a href={LINKS.gis} target="_blank" rel="noopener">2ГИС</a>
-        <a href={LINKS.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
-        <a href={LINKS.instagramResto} target="_blank" rel="noopener"><T ru="Бар · Instagram" /></a>
+        <a href={site.wa()} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+        <a href={site.gis} target="_blank" rel="noopener">2ГИС</a>
+        <a href={site.gisReviews} target="_blank" rel="noopener"><T ru="Отзывы в 2ГИС" kk="2ГИС-тегі пікірлер" /></a>
+        <a href={site.instagramResto} target="_blank" rel="noopener"><T ru="Бар · Instagram" /></a>
       </nav>
       <nav className="footer-legal" aria-label="Правила">
         <Link href="/rules/rules"><T ru="Правила проведения мероприятий" kk="Іс-шараларды өткізу ережелері" /></Link>
@@ -81,8 +89,9 @@ export function Footer() {
 
 // Плавающая кнопка WhatsApp (десктоп). На телефоне WhatsApp живёт в нижней плашке корзины (MobileCart).
 export function FloatingContact() {
+  const site = useSite();
   return (
-    <a className="fab" href={waLink()} aria-label="Написать в WhatsApp" target="_blank" rel="noopener">
+    <a className="fab" href={site.wa()} aria-label="Написать в WhatsApp" target="_blank" rel="noopener">
       <span className="fab-tip"><T ru="Свободные даты?" kk="Бос күндер бар ма?" /></span>
       <span className="fab-ico"><WaIcon /></span>
     </a>

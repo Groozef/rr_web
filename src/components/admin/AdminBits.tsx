@@ -26,6 +26,7 @@ export function AdminLogin() {
       </label>
       {error && <div className="err" role="alert">{error}</div>}
       <button className="btn" disabled={busy}>Войти</button>
+      <p className="muted small" style={{ marginBottom: 0 }}>Сотрудникам удобнее без пароля: в Telegram-боте команда /admin присылает ссылку для входа.</p>
     </form>
   );
 }

@@ -14,6 +14,8 @@ export type SetDTO = {
   pricePerGuest: number;
   description: string;
   badge: string | null;
+  imageUrl?: string | null; // фото тарифа из админки
+  ctaLabel?: string | null; // свой текст кнопки выбора
   dishIds: string[]; // блюда, входящие в сет (задел под позиции à la carte)
   sections: SetSection[]; // состав тарифа из меню
 };
@@ -25,9 +27,10 @@ export type DishDTO = {
   note: string;
   pricePerTable: number;
   popular: boolean;
+  imageUrl?: string | null;
 };
 export type AddonMode = 'fixed' | 'from' | 'request';
-export type AddonDTO = { id: string; name: string; price: number; hallPrices?: Record<string, number>; mode?: AddonMode; note?: string | null };
+export type AddonDTO = { id: string; name: string; price: number; imageUrl?: string | null; hallPrices?: Record<string, number>; mode?: AddonMode; note?: string | null };
 
 export type Catalog = {
   events: EventDTO[];

@@ -27,13 +27,14 @@ export default async function LogAdmin() {
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
           <Link className="chip" href="/admin/contracts">Договоры</Link>
+          <Link className="chip" href="/admin/site">Сайт</Link>
           <Link className="chip" aria-pressed href="/admin/log">Журнал</Link>
         </div>
-        <p className="muted small">Последние 200 действий в админке. Имена сотрудников пока не пишем: вход общий.</p>
-        <div className="adm-table-wrap"><table className="adm-table"><tbody>
+        <p className="muted small">Последние 200 действий. «Кто»: имя сотрудника при входе через Telegram, «Пароль» при входе по общему паролю.</p>
+        <div className="adm-table-wrap"><table className="adm-table"><thead><tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Подробности</th><th>Объект</th></tr></thead><tbody>
           {rows.length === 0 && <tr><td className="muted">Пока пусто.</td></tr>}
           {rows.map((r) => (
-            <tr key={r.id}><td>{when(r.createdAt)}</td><td><b>{r.action}</b></td><td>{r.detail ?? ''}</td><td className="muted">{r.target ?? ''}</td></tr>
+            <tr key={r.id}><td>{when(r.createdAt)}</td><td>{r.actor ?? '—'}</td><td><b>{r.action}</b></td><td>{r.detail ?? ''}</td><td className="muted">{r.target ?? ''}</td></tr>
           ))}
         </tbody></table></div>
       </>

@@ -111,7 +111,7 @@ export function StepMenu({ sel, update }: StepApi) {
           const on = sel.set === s.id;
           return (
             <article key={s.id} className={`wz-set ${on ? 'on' : ''}`}>
-              <div className="wz-photo ph ar-169"><T ru="Фото меню" /></div>
+              {s.imageUrl ? <img className="wz-photo ar-169" src={s.imageUrl} alt={s.name} loading="lazy" style={{ objectFit: 'cover', width: '100%' }} /> : <div className="wz-photo ph ar-169"><T ru="Фото меню" /></div>}
               <div className="set-top">
                 <h3>{s.name} {s.badge && <span className="badge">{s.badge}</span>}</h3>
                 <span className="price">{fmt(s.pricePerGuest)}</span>
@@ -119,7 +119,7 @@ export function StepMenu({ sel, update }: StepApi) {
               <p className="muted small">{d(s.description)}</p>
               <details className="cart-more"><summary><T ru="Что входит в меню" kk="Мәзірге не кіреді" /></summary><SetSections set={s} /></details>
               <button type="button" className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => update(on ? {} : { set: s.id, picks: {}, custom: {} })}>
-                {on ? <T ru="✓ Выбрано" /> : <T ru="Выбрать это меню" kk="Осы мәзірді таңдау" />}
+                {on ? <T ru="✓ Выбрано" /> : s.ctaLabel ? s.ctaLabel : <T ru="Выбрать это меню" kk="Осы мәзірді таңдау" />}
               </button>
             </article>
           );

@@ -37,6 +37,8 @@ model MenuSet {
   imageUrl      String?
   details       Json? // состав тарифа: [{ title, lines[] }]
   sort          Int       @default(0)
+  active        Boolean   @default(true) // false: в архиве, на сайте не показывается
+  ctaLabel      String? // свой текст кнопки выбора тарифа
   dishes        SetDish[]
 }
 
@@ -78,6 +80,7 @@ model Addon {
   mode     String  @default("fixed") // fixed — в расчёт; from — «от N», индивидуально; request — цену назовёт менеджер
   note     String? // пояснение под названием
   sort     Int     @default(0)
+  active   Boolean @default(true)
 }
 
 // ── Рекомендации ─────────────────────────────────────────────────────────────
@@ -255,13 +258,30 @@ model InboxMessage {
   @@index([status, createdAt])
 }
 
-// Журнал действий в админке: что и когда сделали. Один общий пароль, поэтому «кто» пока не пишем.
+// Журнал действий в админке: что, когда и кто (имя из Telegram при входе через бота; «Пароль» при входе по общему паролю).
 model AdminLog {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   action    String
   target    String?
   detail    String?
+  actor     String?
 
   @@index([createdAt])
+}
+
+// Фото и логотип из админки. Лежат в базе (на Vercel нет постоянного диска); отдаёт /api/img/[id], id новый при каждой замене.
+model SiteImage {
+  id        String   @id @default(cuid())
+  mime      String
+  data      Bytes
+  size      Int
+  createdAt DateTime @default(now())
+}
+
+// Настройки сайта из админки: телефоны, ссылки, адрес, логотип. Ключи см. lib/site.ts.
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

@@ -2,13 +2,13 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { T, useCatalog, useData, useEventName, useLang, useTr } from '@/components/ctx';
+import { T, useCatalog, useData, useEventName, useLang, useSite, useTr } from '@/components/ctx';
 import { useCart } from './store';
 import { useRecs } from '@/modules/recommendations/useRecs';
 import type { Rec } from '@/modules/recommendations/rules';
 import { track } from './track';
 import { clampGuests, fmt, fmtShort, hallRange, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
-import { waLink, waShare } from '@/lib/contact';
+import { waShare } from '@/lib/contact';
 
 /** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
 export function GuestsInput() {
@@ -45,6 +45,7 @@ export function GuestsInput() {
  * Заголовок и итог с кнопками закреплены, середина прокручивается (на невысоких экранах).
  */
 export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }) {
+  const site = useSite();
   const cat = useCatalog();
   const { lang } = useLang();
   const tr = useTr();
@@ -175,7 +176,7 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
             <Link href="/calc" className="btn" onClick={() => setSheet(false)}>
               <T ru="Рассчитать и забронировать" kk="Есептеп брондау" />
             </Link>
-            <a className="cart-wa" target="_blank" rel="noopener" href={waLink(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, меню: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
+            <a className="cart-wa" target="_blank" rel="noopener" href={site.wa(`Здравствуйте! Хочу узнать про дату.\nГостей: ${sel.guests}, меню: ${r.set?.name}, итого ≈ ${fmt(r.total)}`)}>
               <T ru="Спросить про дату в WhatsApp" />
             </a>
           </div>

@@ -20,7 +20,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const [lead, cat, contracts] = await Promise.all([
     db.lead.findUnique({ where: { id } }),
-    getCatalog(),
+    getCatalog({ all: true }),
     db.contract.findMany({ where: { leadId: id }, orderBy: { createdAt: 'desc' }, select: { id: true, status: true, createdAt: true } }),
   ]);
   if (!lead) notFound();

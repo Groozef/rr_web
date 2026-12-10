@@ -266,7 +266,6 @@ export const DATA: Record<string, string> = {
   'Запечённые шампиньоны': 'Baked mushrooms',
   'Барашек на вертеле': 'Spit-roasted lamb',
   'Около 25 кг, подаётся с шоу-эффектом.': 'About 25 kg, served with a show effect.',
-  'Аренда льда': 'Ice rental',
   'Ледовая инсталляция для зала или бара.': 'Ice installation for the hall or bar.',
   'Красная дорожка': 'Red carpet',
   'Для встречи гостей на входе.': 'For welcoming guests at the entrance.',

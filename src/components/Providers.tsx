@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import type { Catalog } from '@/lib/types';
-import { CatalogCtx, LangCtx, type Lang } from './ctx';
+import { AdminCtx, CatalogCtx, LangCtx, SiteCtx, type Lang } from './ctx';
+import type { SiteSettings } from '@/lib/site';
 import { CartProvider } from '@/modules/configurator/store';
 
-export { T, useCatalog, useLang, useTr, useData } from './ctx';
+export { T, useCatalog, useLang, useTr, useData, useSite } from './ctx';
 export { useCart } from '@/modules/configurator/store';
 
-export function Providers({ catalog, children }: { catalog: Catalog; children: React.ReactNode }) {
+export function Providers({ catalog, site, admin, children }: { catalog: Catalog; site: SiteSettings; admin: { actor: string } | null; children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>('ru');
 
   useEffect(() => {

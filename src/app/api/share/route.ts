@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body || typeof body.selection !== 'object') return NextResponse.json({ error: 'Неверный запрос' }, { status: 400 });
 
-  const cat = await getCatalog();
+  const cat = await getCatalog({ all: true });
   const sel = { ...defaultSelection(cat), ...sanitize(body.selection, cat) };
   const { token } = await createLink({ kind: 'cart', payload: sel });
   return NextResponse.json({ url: `${new URL(req.url).origin}/s/${token}`, ttlMinutes: CONFIG.linkTtlMinutes });

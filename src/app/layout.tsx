@@ -6,6 +6,9 @@ import './motion.css';
 import { Providers } from '@/components/Providers';
 import { MobileCart } from '@/modules/configurator/MobileCart';
 import { getCatalog } from '@/server/catalog';
+import { getSite } from '@/server/site';
+import { adminActor } from '@/server/admin';
+import { AdminBar } from '@/components/AdminBar';
 import { CONFIG } from '@/lib/config';
 
 const onest = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-onest', display: 'swap' });
@@ -18,11 +21,12 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const catalog = await getCatalog();
+  const [catalog, site, actor] = await Promise.all([getCatalog(), getSite(), adminActor()]);
   return (
     <html lang="ru" className={onest.variable}>
       <body>
-        <Providers catalog={catalog}>
+        <Providers catalog={catalog} site={site} admin={actor ? { actor } : null}>
+          <AdminBar />
           {children}
           <MobileCart />
         </Providers>

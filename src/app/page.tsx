@@ -3,13 +3,16 @@ import { getCatalog } from '@/server/catalog';
 import { Header, FloatingContact, Footer } from '@/components/Chrome';
 import { T } from '@/components/ctx';
 import { SetCards, ExtrasBlock, KnowBlock, Faq, HallNote } from '@/components/HomeClient';
+import { EditLink } from '@/components/EditLink';
 import { Shell } from '@/modules/configurator/Shell';
-import { BUSINESS, LINKS, waLink } from '@/lib/contact';
+import { getSite } from '@/server/site';
+import { waLinkFor } from '@/lib/site';
 import { CONFIG } from '@/lib/config';
 import { homeReviews, VIDEO_REVIEW } from '@/lib/reviews';
 
 export default async function Home() {
-  const cat = await getCatalog();
+  const [cat, site] = await Promise.all([getCatalog(), getSite()]);
+  const waLink = (t?: string) => waLinkFor(site.whatsappPhone, t);
 
   return (
     <div className="page-pad">
@@ -29,8 +32,8 @@ export default async function Home() {
           </div>
         </div>
         <div className="grid g-stats">
-          <div className="stat"><b>★ {BUSINESS.rating}</b><span><T ru="рейтинг в 2ГИС" kk="2ГИС рейтингі" /></span></div>
-          <div className="stat"><b>{BUSINESS.ratingCount}</b><span><T ru="оценок гостей" kk="қонақ бағасы" /></span></div>
+          <div className="stat"><b>★ {site.rating}</b><span><T ru="рейтинг в 2ГИС" kk="2ГИС рейтингі" /></span></div>
+          <div className="stat"><b>{site.ratingCount}</b><span><T ru="оценок гостей" kk="қонақ бағасы" /></span></div>
           <div className="stat"><b>до {CONFIG.maxGuests}</b><span><T ru="гостей в зале" kk="қонақ залда" /></span></div>
           <div className="stat"><b>10+ <T ru="лет" kk="жыл" /></b><span><T ru="проводим торжества" kk="той өткіземіз" /></span></div>
         </div>
@@ -39,14 +42,14 @@ export default async function Home() {
       <div className="wrap">
         <Shell>
           <section id="sets" className="section">
-            <h2 className="h2"><T ru="Меню и цены" kk="Мәзір және бағалар" /></h2>
+            <h2 className="h2"><T ru="Меню и цены" kk="Мәзір және бағалар" /> <EditLink href="/admin/catalog#sets" label="Изменить тарифы" /></h2>
             <p className="lead sec-head"><T ru="Цена за гостя. За столом до 12 гостей." kk="Бағасы қонаққа. Бір үстелде 12 қонаққа дейін." /></p>
             <SetCards />
           </section>
 
           <section className="section">
             <div className="row-between sec-head">
-              <h2 className="h2" style={{ fontSize: 28 }}><T ru="Дополнительно" kk="Қосымша" /></h2>
+              <h2 className="h2" style={{ fontSize: 28 }}><T ru="Дополнительно" kk="Қосымша" /> <EditLink href="/admin/catalog#addons" label="Изменить услуги" /></h2>
               <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Подробно о меню →" kk="Мәзір туралы толығырақ →" /></Link>
             </div>
             <ExtrasBlock />
@@ -84,7 +87,7 @@ export default async function Home() {
           <section className="section">
             <div className="row-between sec-head">
               <h2 className="h2"><T ru="Отзывы" kk="Пікірлер" /></h2>
-              <a className="muted" style={{ fontWeight: 600 }} href={LINKS.gisReviews} target="_blank" rel="noopener">★ {BUSINESS.rating} · {BUSINESS.ratingCount} <T ru="оценок в 2ГИС" /> →</a>
+              <a className="muted" style={{ fontWeight: 600 }} href={site.gisReviews} target="_blank" rel="noopener">★ {site.rating} · {site.ratingCount} <T ru="оценок в 2ГИС" /> →</a>
             </div>
             <div className="grid fixed-3">
               {homeReviews.map((r) => (
@@ -94,7 +97,7 @@ export default async function Home() {
                 </figure>
               ))}
             </div>
-            <a className="ph video-review" href={LINKS.gisReviews} target="_blank" rel="noopener">
+            <a className="ph video-review" href={site.gisReviews} target="_blank" rel="noopener">
               <span className="play" aria-hidden="true">▶</span>
               <span><b><T ru="Видеоотзыв гостя" /></b><br /><T ru="смотреть в 2ГИС" /> · {VIDEO_REVIEW.seconds} <T ru="сек" /> · {VIDEO_REVIEW.author}, {VIDEO_REVIEW.date}</span>
             </a>
@@ -110,7 +113,7 @@ export default async function Home() {
               <div>
                 <img className="logo-full" src="/royal-rose-logos/rr-full-white.png" alt="Royal Rose" width={148} height={110} />
                 <h2><T ru="Посчитайте свой банкет" kk="Банкетіңізді есептеңіз" /></h2>
-                <p>{BUSINESS.address} · {BUSINESS.hours} · {BUSINESS.parking}</p>
+                <p>{site.address} · {site.hours} · {site.parking}</p>
               </div>
               <div className="btn-row">
                 <Link href="/calc" className="btn btn-white"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>

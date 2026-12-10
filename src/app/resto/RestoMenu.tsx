@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Footer, FloatingContact, Header } from '@/components/Chrome';
-import { T, useData, useTr } from '@/components/ctx';
+import { T, useData, useSite, useTr } from '@/components/ctx';
 import { groupIcon, Icon } from '@/components/Icons';
 import { LINKS } from '@/lib/contact';
 import { fmt } from '@/lib/pricing';
@@ -14,6 +14,7 @@ type Tab = 'kitchen' | 'bar';
 export function RestoMenu({ menu }: { menu: RestoMenuData }) {
   const tr = useTr();
   const d = useData();
+  const site = useSite();
   const [tab, setTab] = useState<Tab>('kitchen');
   const [active, setActive] = useState('');
   const nav = useRef<HTMLElement>(null);
@@ -72,8 +73,8 @@ export function RestoMenu({ menu }: { menu: RestoMenuData }) {
           <T ru="Меню рестобара Royal Rose: кухня и бар. Цены указаны в тенге за порцию. Банкеты и мероприятия в залах — отдельное меню, оно на странице «Меню»." />
         </p>
         <div className="btn-row" style={{ marginTop: 14, gap: 8 }}>
-          <a className="btn btn-chip btn-sm" href={LINKS.instagramResto} target="_blank" rel="noopener"><Icon name="instagram" /> Instagram</a>
-          <a className="btn btn-chip btn-sm" href={LINKS.gisResto} target="_blank" rel="noopener"><Icon name="pin" /> <T ru="Рестобар в 2ГИС" /></a>
+          <a className="btn btn-chip btn-sm" href={site.instagramResto} target="_blank" rel="noopener"><Icon name="instagram" /> Instagram</a>
+          <a className="btn btn-chip btn-sm" href={site.gisResto} target="_blank" rel="noopener"><Icon name="pin" /> <T ru="Рестобар в 2ГИС" /></a>
         </div>
       </section>
 

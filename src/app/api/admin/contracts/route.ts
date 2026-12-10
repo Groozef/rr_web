@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (!b) return NextResponse.json({ error: 'Неверный запрос' }, { status: 400 });
 
-  const cat = await getCatalog();
+  const cat = await getCatalog({ all: true });
   const set = cat.sets.find((s) => s.id === b.setId);
   const hall = cat.halls.find((h) => h.id === b.hallId && h.capacity);
   const guests = Math.round(Number(b.guests));

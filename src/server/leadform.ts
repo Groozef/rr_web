@@ -26,7 +26,7 @@ export async function saveLeadForm(leadId: string, input: { selection: unknown; 
   if (!lead) throw new FormError('Заявка не найдена');
   if (by === 'client' && LOCKED.has(lead.status)) throw new FormError('Анкета закрыта: менеджер уже подтвердил заявку. Напишите менеджеру, если нужно что-то изменить.');
 
-  const cat = await getCatalog();
+  const cat = await getCatalog({ all: true });
   let built;
   try { built = buildSelection(cat, input.selection); } catch (e) {
     throw new FormError(e instanceof SelectionError ? e.message : 'Проверьте выбор');

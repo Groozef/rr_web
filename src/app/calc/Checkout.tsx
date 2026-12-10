@@ -6,7 +6,7 @@ import { Header } from '@/components/Chrome';
 import { Turnstile } from '@/components/Turnstile';
 import { PhoneField } from '@/components/PhoneField';
 import { StepEvent, StepExtras, StepMenu, StepperBar } from '@/components/booking/Steps';
-import { T, useCatalog, useData, useEventName, useLang, useTr } from '@/components/ctx';
+import { T, useCatalog, useData, useEventName, useLang, useSite, useTr } from '@/components/ctx';
 import { useCart } from '@/modules/configurator/store';
 import { CONSENT_TEXT } from '@/lib/consent';
 import { MAX_NOTES } from '@/lib/picks';
@@ -21,6 +21,7 @@ const TITLES = ['Мероприятие и гости', 'Меню', 'Допол�
  * Блюда клиент выбирает позже, в анкете по временной ссылке от менеджера, или менеджер заполняет их с ним на консультации.
  */
 export function Checkout() {
+  const site = useSite();
   const cat = useCatalog();
   const cart = useCart();
   const { sel, result: r, update } = cart;
@@ -147,7 +148,7 @@ export function Checkout() {
                       </label>
                       <Turnstile onToken={onTurnstile} />
                       {error && <div className="err" role="alert">{error}</div>}
-                      {offline && <a className="btn btn-chip" href={waLink(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
+                      {offline && <a className="btn btn-chip" href={site.wa(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
                       <div className="btn-row">
                         <button type="button" className="btn" disabled={busy || !consent || !phoneOk} onClick={send}>{busy ? tr('Отправляем…') : tr('Оставить заявку')}</button>
                       </div>

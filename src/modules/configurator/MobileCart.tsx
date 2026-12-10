@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCart } from './store';
 import { CartPanel } from './CartPanel';
-import { useCatalog, useEventName, useLang, useTr } from '@/components/ctx';
+import { useCatalog, useEventName, useLang, useSite, useTr } from '@/components/ctx';
 import { fmtShort } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
 import { WaIcon } from '@/components/Chrome';
 
 /** Нижняя плашка «Қыз ұзату · 350 гостей · ≈ 7,7 млн ›» и шторка с панелью (<1024px). */
 export function MobileCart() {
+  const site = useSite();
   const { sel, result, sheet, setSheet, present } = useCart();
   const cat = useCatalog();
   const { lang } = useLang();
@@ -49,7 +50,7 @@ export function MobileCart() {
           <b>{title}</b> · {tr('{n} гостей', { n: sel.guests })} · ≈ {fmtShort(result.total, lang)} ›
         </button>
         {!present && (
-          <a className="mcart-wa" href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp"><WaIcon size={24} color="#161616" /></a>
+          <a className="mcart-wa" href={site.wa()} target="_blank" rel="noopener" aria-label="WhatsApp"><WaIcon size={24} color="#161616" /></a>
         )}
       </div>
 

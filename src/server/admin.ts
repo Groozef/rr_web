@@ -21,22 +21,39 @@ export function passwordOk(input: unknown): boolean {
   return timingSafeEqual(digest(input), digest(process.env.ADMIN_PASSWORD!));
 }
 
-export function makeSession(): string {
+/** Сессия: время.кто.подпись. «Кто» нужен журналу: вход по паролю или через Telegram (имя сотрудника). */
+export function makeSession(actor = 'Пароль'): string {
   const ts = String(Date.now());
-  return `${ts}.${sign('admin|' + ts)}`;
+  const who = Buffer.from(actor.slice(0, 60)).toString('base64url');
+  return `${ts}.${who}.${sign(`admin|${ts}|${who}`)}`;
 }
 
-function sessionValid(v?: string): boolean {
-  if (!adminConfigured() || !v) return false;
-  const [ts, sig] = v.split('.');
-  if (!ts || !sig || !/^\d+$/.test(ts)) return false;
-  const a = Buffer.from(sig), b = Buffer.from(sign('admin|' + ts));
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-  return Date.now() - Number(ts) < SESSION_MS;
+/** Проверка cookie. Старый формат (время.подпись) тоже принимаем, чтобы никого не выбросило при обновлении. */
+export function readSession(v?: string): { actor: string } | null {
+  if (!adminConfigured() || !v) return null;
+  const parts = v.split('.');
+  let ts: string, who = '', sig: string, signed: string;
+  if (parts.length === 2) { [ts, sig] = parts; signed = 'admin|' + ts; }
+  else if (parts.length === 3) { [ts, who, sig] = parts; signed = `admin|${ts}|${who}`; }
+  else return null;
+  if (!ts || !sig || !/^[0-9]+$/.test(ts)) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign(signed));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  if (Date.now() - Number(ts) >= SESSION_MS) return null;
+  return { actor: who ? Buffer.from(who, 'base64url').toString('utf8') : 'Пароль' };
 }
 
 export async function isAdmin(): Promise<boolean> {
-  return sessionValid((await cookies()).get(ADMIN_COOKIE)?.value);
+  return !!readSession((await cookies()).get(ADMIN_COOKIE)?.value);
+}
+
+/** Кто сейчас вошёл (для журнала). Вне запроса возвращает null. */
+export async function adminActor(): Promise<string | null> {
+  try {
+    return readSession((await cookies()).get(ADMIN_COOKIE)?.value)?.actor ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Для маршрутов админки: запрос с нашего сайта и вошедший менеджер. Возвращает Response, если надо остановить. */

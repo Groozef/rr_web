@@ -4,13 +4,14 @@ import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
 import { db } from '@/server/db';
 import { adminConfigured, isAdmin } from '@/server/admin';
+import { matchesQuery } from '@/lib/search';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Договоры — Royal Rose', robots: { index: false, follow: false } };
 
 const STATUS: Record<string, string> = { draft: 'черновик', sent: 'у клиента', signed: 'подписан', void: 'аннулирован' };
 const money = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`;
-type Terms = { customerName?: string; eventDate?: string; hallName?: string; total?: number; guests?: number };
+type Terms = { customerName?: string; customerPhone?: string; customerIin?: string; eventDate?: string; eventName?: string; hallName?: string; total?: number; guests?: number };
 
 export default async function ContractsAdmin({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = '' } = await searchParams;
@@ -19,10 +20,9 @@ export default async function ContractsAdmin({ searchParams }: { searchParams: P
   else if (!(await isAdmin())) body = <AdminLogin />;
   else {
     const rows = await db.contract.findMany({ orderBy: { createdAt: 'desc' }, take: 300, select: { id: true, status: true, createdAt: true, signedAt: true, terms: true } });
-    const needle = q.trim().toLowerCase();
     const list = rows
       .map((c) => ({ ...c, t: (c.terms ?? {}) as Terms }))
-      .filter((c) => !needle || `${c.t.customerName ?? ''} ${c.t.eventDate ?? ''} ${c.t.hallName ?? ''}`.toLowerCase().includes(needle));
+      .filter((c) => matchesQuery({ text: [c.t.customerName ?? '', c.t.hallName ?? '', c.t.eventName ?? ''], phones: [c.t.customerPhone ?? ''], ids: [c.t.customerIin ?? ''], dates: [c.t.eventDate ?? ''] }, q));
     body = (
       <>
         <div className="row-between" style={{ alignItems: 'center' }}>
@@ -34,10 +34,11 @@ export default async function ContractsAdmin({ searchParams }: { searchParams: P
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
           <Link className="chip" aria-pressed href="/admin/contracts">Договоры</Link>
+          <Link className="chip" href="/admin/site">Сайт</Link>
           <Link className="chip" href="/admin/log">Журнал</Link>
         </div>
         <form method="get" className="btn-row" style={{ gap: 8 }}>
-          <input className="input" name="q" defaultValue={q} placeholder="Имя заказчика, дата (2027-06-20) или зал" aria-label="Поиск договора" />
+          <input className="input" name="q" defaultValue={q} placeholder="Имя, фамилия, телефон, ИИН, дата (20.06.2027), зал, вид мероприятия" aria-label="Поиск договора" />
           <button className="btn btn-chip">Найти</button>
         </form>
         <p className="muted small">Откройте договор и нажмите «Печать / PDF»: получится файл с подписью и контрольной суммой.</p>
