@@ -40,7 +40,7 @@ export default async function CatalogAdmin() {
         </div>
         <p className="muted small">Изменения видны на сайте сразу. Цены в уже созданных заявках и договорах не меняются.</p>
 
-        <h2 className="h3">Тарифы</h2>
+        <h2 className="h3" id="sets">Тарифы</h2>
         <SetsAdmin sets={sets.map((s) => ({
           id: s.id, name: s.name, pricePerGuest: s.pricePerGuest, description: s.description, badge: s.badge, imageUrl: s.imageUrl,
           ctaLabel: s.ctaLabel, sort: s.sort, active: s.active,
@@ -48,10 +48,10 @@ export default async function CatalogAdmin() {
           used: usage.find((u) => u.setId === s.id)?._count._all ?? 0,
         }))} />
 
-        <h2 className="h3">Услуги и допы</h2>
+        <h2 className="h3" id="addons">Услуги и допы</h2>
         <AddonsAdmin addons={addons.map((a) => ({ id: a.id, name: a.name, price: a.price, mode: a.mode, note: a.note, imageUrl: a.imageUrl, sort: a.sort, active: a.active, used: usedBy('addonIds', a.id) }))} />
 
-        <h2 className="h3">Блюда и категории</h2>
+        <h2 className="h3" id="dishes">Блюда и категории</h2>
         <DishesAdmin cats={cats.map((c) => ({
           id: c.id, name: c.name, sort: c.sort,
           dishes: c.dishes.map((d) => ({ id: d.id, categoryId: d.categoryId, name: d.name, note: d.note, pricePerTable: d.pricePerTable, popular: d.popular, imageUrl: d.imageUrl, active: d.active, used: usedBy('dishIds', d.id) })),

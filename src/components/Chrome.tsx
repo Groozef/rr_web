@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { LANGS, T, useLang, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
+import { EditLink } from './EditLink';
 
 const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
@@ -65,7 +66,7 @@ export function Footer() {
   return (
     <footer className="wrap footer">
       <div>
-        <b>Royal Rose</b>
+        <b>Royal Rose</b> <EditLink href="/admin/site" label="Изменить контакты" />
         <div className="muted small">{site.address} · {site.hours}</div>
         <div className="muted small"><T ru="Бронь и информация" />: <a href={`tel:${site.reservePhone.replace(/\s/g, '')}`}>{site.reservePhone}</a> · WhatsApp {site.whatsappPhone}{site.email && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}</div>
       </div>

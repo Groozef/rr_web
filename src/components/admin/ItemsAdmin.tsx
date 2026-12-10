@@ -45,7 +45,7 @@ function AddonCard({ a, onDone }: { a?: AdminAddon; onDone?: () => void }) {
   const dirty = JSON.stringify(f) !== JSON.stringify(a ? aForm(a) : A_EMPTY);
   const bind = (k: keyof AF) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }) });
   return (
-    <div className="panel set-ed" style={a && !a.active ? { opacity: 0.75 } : undefined}>
+    <div id={a ? `addon-${a.id}` : undefined} className="panel set-ed" style={a && !a.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото" ratio="4 / 3" />
         <div style={{ display: 'grid', gap: 8 }}>
@@ -99,7 +99,7 @@ function DishCard({ d, categoryId, cats, onDone }: { d?: AdminDish; categoryId: 
   const { busy, msg, run } = useRunner('dish', d?.id, onDone);
   const dirty = JSON.stringify(f) !== JSON.stringify(d ? dForm(d) : empty);
   return (
-    <div className="panel set-ed" style={d && !d.active ? { opacity: 0.75 } : undefined}>
+    <div id={d ? `dish-${d.id}` : undefined} className="panel set-ed" style={d && !d.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото блюда" ratio="4 / 3" />
         <div style={{ display: 'grid', gap: 8 }}>

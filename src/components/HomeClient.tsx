@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { T, useCatalog, useData, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
+import { EditLink } from './EditLink';
 import { addonPrice, fmt } from '@/lib/pricing';
 import { BUSINESS, waLink } from '@/lib/contact';
 import type { SetDTO } from '@/lib/types';
@@ -33,6 +34,7 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
         const on = sel.set === s.id;
         return (
           <article key={s.id} className={`card set-card ${on ? 'feat' : ''}`}>
+            <EditLink href={`/admin/catalog#set-${s.id}`} className="on-card" />
             {s.imageUrl && <img className="set-photo" src={s.imageUrl} alt={s.name} loading="lazy" />}
             <div className="set-body">
               <div className="set-top">
@@ -81,6 +83,7 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
         const mode = a.mode ?? 'fixed';
         return (
           <div className="card extra" key={a.id}>
+            <EditLink href={`/admin/catalog#addon-${a.id}`} className="on-card" />
             {a.imageUrl && <img className="extra-photo" src={a.imageUrl} alt={a.name} loading="lazy" />}
             <h3>{d(a.name)}</h3>
             {a.note && <p className="muted small">{d(a.note)}</p>}

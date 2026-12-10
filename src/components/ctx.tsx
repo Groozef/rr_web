@@ -60,3 +60,7 @@ export function useSite() {
   const s = useContext(SiteCtx);
   return { ...s, wa: (text?: string) => waLinkFor(s.whatsappPhone, text) };
 }
+
+/** Кто вошёл как администратор (null, если никто). Нужен для кнопок «Изменить» на сайте. */
+export const AdminCtx = createContext<{ actor: string } | null>(null);
+export const useAdmin = () => useContext(AdminCtx);

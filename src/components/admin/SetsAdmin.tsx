@@ -82,7 +82,7 @@ function SetEditor({ set, onDone }: { set?: AdminSet; onDone?: () => void }) {
   };
 
   return (
-    <div className="panel set-ed" style={set && !set.active ? { opacity: 0.75 } : undefined}>
+    <div id={set ? `set-${set.id}` : undefined} className="panel set-ed" style={set && !set.active ? { opacity: 0.75 } : undefined}>
       <div className="set-ed-grid">
         <ImageField value={f.imageUrl} onChange={(u) => setF({ ...f, imageUrl: u })} label="Фото тарифа" ratio="16 / 9" />
         <div style={{ display: 'grid', gap: 8 }}>

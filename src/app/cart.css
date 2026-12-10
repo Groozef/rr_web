@@ -238,3 +238,11 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
 .set-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px 12px 0 0; }
 .sec-ed { display: grid; gap: 8px; padding: 12px; border: 1px solid #dfe4ee; border-radius: 10px; background: #f8f9fc; }
 .extra-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 10px; margin-bottom: 10px; }
+
+/* Режим администратора на сайте */
+.adminbar { background: #14264a; color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.adminbar-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.adminbar a, .adminbar button { color: #cfe0ff; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.editpill { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1; padding: 6px 10px; border-radius: 999px; background: #14264a; color: #fff !important; text-decoration: none; vertical-align: middle; }
+.editpill.on-card { float: right; margin: 0 0 6px 8px; position: relative; z-index: 2; }
+.editpill:hover { background: #1f3a73; }
