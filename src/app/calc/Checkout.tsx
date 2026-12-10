@@ -52,12 +52,21 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
     fetch('/api/form-token').then((x) => x.json()).then((x) => setFormToken(x.token ?? '')).catch(() => {});
   }, []);
 
-  const go = (i: number) => {
+  const go = (i: number, push = true) => {
     const n = Math.max(0, Math.min(TITLES.length - 1, i));
     setStep(n);
-    setSeen((s) => Math.max(s, n));
-    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    setSeen((x) => Math.max(x, n));
+    if (push) { try { window.history.pushState({ rrStep: n }, ''); } catch {} }
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
   };
+
+  // «Назад» в браузере и жест на телефоне возвращают на прошлый шаг, а не уводят со страницы
+  useEffect(() => {
+    try { window.history.replaceState({ rrStep: 0 }, ''); } catch {}
+    const on = (e: PopStateEvent) => { const n = e.state?.rrStep; setStep(typeof n === 'number' ? n : 0); window.scrollTo({ top: 0 }); };
+    window.addEventListener('popstate', on);
+    return () => window.removeEventListener('popstate', on);
+  }, []);
 
   const status = [
     sel.ev ? `${evName(cat.events.find((e) => e.id === sel.ev)!)} · ${sel.guests}` : tr('не выбрано'),
@@ -101,18 +110,30 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
 
   const api = { sel, r, update };
 
+  const lastStep = TITLES.length - 1;
+  const canNext = step !== 0 || !!sel.ev;
+  const done = !!waUrl;
+
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div className="flow" style={{ minHeight: '100vh' }}>
       <Header cta={false} />
       <main className="wrap k-main">
         <div className="k-left">
           <div ref={top} className="wz-top" />
-          <section className="panel wz-head">
-            <h1>{home ? <T ru="Соберите свой банкет за минуту" kk="Банкетіңізді бір минутта жинаңыз" /> : <T ru="Оформление банкета" kk="Банкетті рәсімдеу" />}</h1>
-            <p className="muted small"><T ru="Пройдите шаги: выбор сохраняется, к любому шагу можно вернуться. Блюда, дату и условия менеджер обсудит с вами на консультации." /></p>
-            {home && <p className="small"><Link href="/about"><T ru="Сначала посмотреть меню, цены и залы →" kk="Алдымен мәзір, баға және залдарды көру →" /></Link></p>}
-            <StepperBar titles={TITLES} status={status} step={step} seen={seen} go={go} />
-          </section>
+          {home && step === 0 ? (
+            <div className="flow-hero">
+              <h1><T ru="Соберите свой банкет за минуту" kk="Банкетіңізді бір минутта жинаңыз" /></h1>
+              <p className="muted"><T ru="4 коротких шага. Дату и детали подтвердит менеджер." kk="4 қысқа қадам. Күн мен егжей-тегжейді менеджер растайды." /></p>
+            </div>
+          ) : <h1 className="sr-only"><T ru="Оформление банкета" kk="Банкетті рәсімдеу" /></h1>}
+
+          <div className="flow-progress" role="progressbar" aria-valuemin={1} aria-valuemax={TITLES.length} aria-valuenow={step + 1}>
+            <div className="flow-count">
+              <span><T ru="Шаг" kk="Қадам" /> {step + 1} <T ru="из" kk="/" /> {TITLES.length}</span>
+              <b>{tr(TITLES[step])}</b>
+            </div>
+            <div className="flow-track"><i style={{ width: `${((step + 1) / TITLES.length) * 100}%` }} /></div>
+          </div>
 
           <section className="panel wz-body" aria-live="polite">
             <div key={step} className="wz-fade">
@@ -150,20 +171,13 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
                       <Turnstile onToken={onTurnstile} />
                       {error && <div className="err" role="alert">{error}</div>}
                       {offline && <a className="btn btn-chip" href={site.wa(`Здравствуйте! Хочу консультацию по банкету. Меня зовут ${name}.`)} target="_blank" rel="noopener"><T ru="Написать в WhatsApp вместо этого" /></a>}
-                      <div className="btn-row">
-                        <button type="button" className="btn" disabled={busy || !consent || !phoneOk} onClick={send}>{busy ? tr('Отправляем…') : tr('Оставить заявку')}</button>
-                      </div>
                     </form>
                   )}
                 </>
               )}
 
             </div>
-
-            <div className="wz-nav">
-              <button type="button" className="btn btn-chip" onClick={() => go(step - 1)} disabled={step === 0}>← <T ru="Назад" /></button>
-              {step < TITLES.length - 1 && <button type="button" className="btn" onClick={() => go(step + 1)}><T ru="Далее" /> →</button>}
-            </div>
+            {home && step === 0 && <p className="small" style={{ marginTop: 12 }}><Link href="/about"><T ru="Сначала посмотреть меню, цены и залы →" kk="Алдымен мәзір, баға және залдарды көру →" /></Link></p>}
           </section>
         </div>
 
@@ -175,6 +189,25 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
           <div className="note"><T ru="Ориентировочно. Окончательную стоимость и условия подтверждает менеджер." /></div>
         </aside>
       </main>
+
+      {!done && (
+        <div className="flow-dock" role="region" aria-label={tr('Ваш расчёт')}>
+          <div className="wrap flow-dock-in">
+            <div className="flow-sum">
+              <span className="muted small"><T ru="Итого ≈" /></span>
+              <b>{fmt(r.total)}</b>
+            </div>
+            {step > 0 && <button type="button" className="btn btn-chip flow-back" onClick={() => window.history.length > 1 ? window.history.back() : go(step - 1, false)} aria-label={tr('Назад')}>←</button>}
+            {step < lastStep ? (
+              <button type="button" className="btn flow-next" disabled={!canNext} onClick={() => go(step + 1)}>
+                {canNext ? <><T ru="Далее" kk="Әрі қарай" /> →</> : <T ru="Выберите мероприятие" kk="Іс-шараны таңдаңыз" />}
+              </button>
+            ) : (
+              <button type="button" className="btn flow-next" disabled={busy || !consent || !phoneOk} onClick={send}>{busy ? tr('Отправляем…') : tr('Оставить заявку')}</button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

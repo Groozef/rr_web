@@ -282,3 +282,31 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
 .hub-card:hover { box-shadow: 0 6px 20px rgba(20, 38, 74, .12); transform: translateY(-1px); }
 .hub-card b { font-size: 20px; }
 .hub-count { margin-top: auto; font-weight: 700; color: #14264a; }
+
+/* Пошаговая заявка: экран на шаг, прогресс сверху, кнопки внизу под большой палец */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.flow .k-main { padding-top: 16px; padding-bottom: 120px; }
+.flow-hero h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.02em; }
+.flow-hero p { margin-top: 6px; font-size: 15px; }
+.flow-progress { display: grid; gap: 8px; }
+.flow-count { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 14px; }
+.flow-count span { color: var(--subtle); font-weight: 600; }
+.flow-count b { font-size: 17px; text-align: right; }
+.flow-track { height: 6px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+.flow-track i { display: block; height: 100%; border-radius: 99px; background: var(--ink); transition: width .25s ease; }
+.flow .wz-body { padding: 18px; }
+.flow-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0, 0, 0, .06); }
+.flow-dock-in { display: flex; align-items: center; gap: 10px; }
+.flow-sum { display: flex; flex-direction: column; line-height: 1.15; margin-right: auto; min-width: 0; }
+.flow-sum b { font-size: 19px; white-space: nowrap; }
+.flow-back { min-width: 52px; padding: 0; font-size: 20px; }
+.flow-next { flex: 1 1 auto; max-width: 320px; min-height: 54px; font-size: 17px; }
+.flow-next:disabled { opacity: .45; }
+@media (max-width: 1023px) { .flow .k-aside { display: none; } }
+@media (max-width: 640px) {
+  .flow .wrap { padding-left: 14px; padding-right: 14px; }
+  .flow-hero h1 { font-size: 27px; }
+  .flow .wz-body { padding: 14px; border-radius: 18px; }
+  .flow .chip { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .flow-next { max-width: none; }
+}

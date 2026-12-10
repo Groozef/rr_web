@@ -181,6 +181,9 @@ export const DICT: Record<string, Tr> = {
 
   // оформление
   'Оформление банкета': { en: 'Request your banquet' },
+  '4 коротких шага. Дату и детали подтвердит менеджер.': { en: '4 short steps. The manager will confirm the date and details.' },
+  'Шаг': { en: 'Step' },
+  'из': { en: 'of' },
   'Соберите свой банкет за минуту': { en: 'Build your banquet in a minute' },
   'Сначала посмотреть меню, цены и залы →': { en: 'See the menu, prices and halls first →' },
   'Всё, что вы выбрали на сайте, уже здесь. Можно поправить сводку и допы. Дату и детали менеджер обсудит с вами на консультации.': { en: 'Everything you chose on the site is already here. You can adjust the summary and extras. A manager will discuss the date and details with you at the consultation.' },

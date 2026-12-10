@@ -94,7 +94,7 @@ export function StepEvent({ sel, r, update }: StepApi) {
         </select>
       </label>
       {r.hall && <div className="cart-sub">{d(r.hall.name)}: {!r.fits ? tr('Для такого числа гостей менеджер подберёт вариант') : r.isAuto ? tr('подобран по числу гостей · до {cap}', { cap: r.hall.capacity ?? '' }) : tr('выбран вами')}</div>}
-      <div className="wz-photo ph ar-169"><T ru="Место для фото зала" /></div>
+      {r.hall?.imageUrl && <img className="wz-photo" src={r.hall.imageUrl} alt={d(r.hall.name)} style={{ aspectRatio: '16 / 9', objectFit: 'cover' }} />}
     </>
   );
 }
