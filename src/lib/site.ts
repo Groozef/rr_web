@@ -3,7 +3,7 @@
 import { BUSINESS, LINKS } from './contact';
 
 export const SITE_KEYS = [
-  'whatsappPhone', 'reservePhone', 'decorPhone', 'address', 'hours', 'parking', 'rating', 'ratingCount',
+  'whatsappPhone', 'reservePhone', 'decorPhone', 'email', 'address', 'hours', 'parking', 'rating', 'ratingCount',
   'instagram', 'instagramResto', 'gis', 'gisReviews', 'gisResto', 'logoUrl',
 ] as const;
 export type SiteKey = (typeof SITE_KEYS)[number];
@@ -13,6 +13,7 @@ export const SITE_DEFAULTS: SiteSettings = {
   whatsappPhone: process.env.NEXT_PUBLIC_WA_PHONE || BUSINESS.whatsappPhone,
   reservePhone: BUSINESS.reservePhone,
   decorPhone: BUSINESS.decorPhone,
+  email: '',
   address: BUSINESS.address,
   hours: BUSINESS.hours,
   parking: BUSINESS.parking,
@@ -35,7 +36,7 @@ export function mergeSettings(rows: { key: string; value: string }[]): SiteSetti
   for (const r of rows) {
     if (!(SITE_KEYS as readonly string[]).includes(r.key)) continue;
     const k = r.key as SiteKey;
-    if (r.value !== '' || k === 'logoUrl') out[k] = r.value;
+    if (r.value !== '' || k === 'logoUrl' || k === 'email') out[k] = r.value;
   }
   return out;
 }
@@ -71,6 +72,9 @@ export function parseSiteEdit(body: unknown): { values: Partial<SiteSettings> } 
       try { u = new URL(v); } catch { return { error: 'Ссылка должна начинаться с https://' }; }
       if (u.protocol !== 'https:') return { error: 'Ссылка должна начинаться с https://' };
       values[key] = u.toString();
+    } else if (key === 'email') {
+      if (v !== '' && !/^[^ @]+@[^ @]+[.][^ @]+$/.test(v)) return { error: 'E-mail: укажите адрес вида name@domain.kz' };
+      values[key] = v;
     } else if (key === 'logoUrl') {
       if (v !== '' && !/^\/api\/img\/[A-Za-z0-9_-]{10,40}$/.test(v)) return { error: 'Логотип: загрузите файл через кнопку' };
       values[key] = v;

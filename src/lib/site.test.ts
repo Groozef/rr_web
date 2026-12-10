@@ -38,6 +38,15 @@ describe('настройки сайта', () => {
     expect('values' in parseSiteEdit({ logoUrl: '' })).toBe(true);
   });
 
+  it('e-mail: проверяется формат, пустой разрешён (не показывать)', () => {
+    expect('error' in parseSiteEdit({ email: 'без собаки' })).toBe(true);
+    expect('error' in parseSiteEdit({ email: 'a@b' })).toBe(true);
+    const ok = parseSiteEdit({ email: 'info@royalrose.kz' });
+    expect('values' in ok && ok.values.email).toBe('info@royalrose.kz');
+    expect('values' in parseSiteEdit({ email: '' })).toBe(true);
+    expect(mergeSettings([{ key: 'email', value: 'info@royalrose.kz' }]).email).toBe('info@royalrose.kz');
+  });
+
   it('неизвестные поля игнорируются, пустой запрос отвергается', () => {
     expect('error' in parseSiteEdit({ hack: 'x' })).toBe(true);
     expect('error' in parseSiteEdit(null)).toBe(true);

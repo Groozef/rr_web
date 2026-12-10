@@ -6,10 +6,11 @@ import { ImageField } from './ImageField';
 import { SITE_DEFAULTS, type SiteSettings, type SiteKey } from '@/lib/site';
 
 const GROUPS: { title: string; hint?: string; fields: { key: SiteKey; label: string; ph?: string }[] }[] = [
-  { title: 'Телефоны', fields: [
+  { title: 'Телефоны и почта', fields: [
     { key: 'whatsappPhone', label: 'WhatsApp (кнопки «Написать»)', ph: '+7 777 123 45 67' },
     { key: 'reservePhone', label: 'Бронь и информация' },
     { key: 'decorPhone', label: 'Decor Studio' },
+    { key: 'email', label: 'E-mail для обращений (пусто = не показывать)', ph: 'info@royalrose.kz' },
   ] },
   { title: 'Соцсети и карты', hint: 'Оставьте пустым, чтобы вернуть стандартную ссылку. Только ссылки с https://', fields: [
     { key: 'instagram', label: 'Instagram зала' },
@@ -41,7 +42,7 @@ export function SiteForm({ initial }: { initial: SiteSettings }) {
     for (const k of Object.keys(v) as SiteKey[]) {
       if (v[k] === initial[k]) continue;
       // пустая ссылка или текст = вернуть стандартное значение
-      payload[k] = v[k] === '' && k !== 'logoUrl' && k !== 'parking' ? SITE_DEFAULTS[k] : v[k];
+      payload[k] = v[k] === '' && k !== 'logoUrl' && k !== 'parking' && k !== 'email' ? SITE_DEFAULTS[k] : v[k];
     }
     const res = await fetch('/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     setBusy(false);

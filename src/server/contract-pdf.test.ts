@@ -15,7 +15,7 @@ describe('PDF договора', () => {
     expect(Buffer.from(bytes.slice(0, 4)).toString()).toBe('%PDF');
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBeGreaterThan(1);
-  });
+  }, 30_000); // рендер с встроенным шрифтом занимает 4–8 секунд, особенно под нагрузкой
   it('неподписанный договор без блока подписи не падает', async () => {
     const bytes = await renderContractPdf({ status: 'sent', templateVersion: 'v1', contentHash: 'b', signedAt: null, signerName: null, signerIp: null, signature: null, body: [{ h: 'Заголовок', p: ['Текст'] }] });
     expect(bytes.length).toBeGreaterThan(1000);

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { guard } from '@/server/antispam';
-import { claimLink, claimCookieName } from '@/server/links';
+import { claimLink, claimCookieName, peekLinkInfo } from '@/server/links';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +12,8 @@ export async function POST(req: Request) {
   const token = String(form?.get('token') ?? '');
   const origin = new URL(req.url).origin;
 
+  // ссылки для входа в админку открываются только на своей странице
+  if ((await peekLinkInfo(token)).kind === 'admin') return NextResponse.redirect(`${origin}/s/${encodeURIComponent(token)}`, 303);
   const res = await claimLink(token);
   if (!res.ok) return NextResponse.redirect(`${origin}/s/${encodeURIComponent(token)}`, 303);
 

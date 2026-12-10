@@ -16,7 +16,9 @@ const MESSAGES = {
 // поэтому ссылка не сгорает от превью в чате.
 export default async function OneTimeLink({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const { state, kind } = await peekLinkInfo(token);
+  const info = await peekLinkInfo(token);
+  const kind = info.kind;
+  const state = kind === 'admin' ? 'invalid' : info.state;
   const isForm = kind === 'form';
   return (
     <main className="wrap" style={{ maxWidth: 560, padding: '48px 20px' }}>

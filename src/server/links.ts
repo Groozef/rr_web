@@ -13,7 +13,7 @@ const tokenHash = (t: string) => sha('link|' + t);
 const claimHash = (secret: string) => sha('claim|' + secret);
 export const claimCookieName = (id: string) => 'rr_c_' + id.slice(-12);
 
-export type LinkKind = 'cart' | 'contract' | 'form';
+export type LinkKind = 'cart' | 'contract' | 'form' | 'admin';
 
 export async function createLink(opts: { kind: LinkKind; payload?: unknown; contractId?: string; ttlMinutes?: number }) {
   const token = randomBytes(32).toString('base64url');

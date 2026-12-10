@@ -258,13 +258,14 @@ model InboxMessage {
   @@index([status, createdAt])
 }
 
-// Журнал действий в админке: что и когда сделали. Один общий пароль, поэтому «кто» пока не пишем.
+// Журнал действий в админке: что, когда и кто (имя из Telegram при входе через бота; «Пароль» при входе по общему паролю).
 model AdminLog {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   action    String
   target    String?
   detail    String?
+  actor     String?
 
   @@index([createdAt])
 }
