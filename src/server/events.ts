@@ -15,7 +15,10 @@ async function safe(task: () => Promise<unknown>) {
 
 /** Новая заявка с сайта. */
 export function onNewLead(l: { id: string; name: string; phone: string; event: string; eventNote?: string; guests: number; total: number; set: string; hall?: string; via: string }) {
+  // менеджеру сразу; владельцу тоже, если банкет крупный (порог настраивается BIG_EVENT_GUESTS)
+  const big = l.guests >= Number(process.env.BIG_EVENT_GUESTS ?? 250);
   return safe(() => botNotify({
+    to: big ? 'all' : 'managers',
     type: 'lead_new',
     lead: { id: l.id, name: l.name, phone: l.phone, event: l.event, eventNote: l.eventNote || undefined, guests: l.guests, set: l.set, hall: l.hall, total: l.total, via: l.via, source: 'сайт' },
     link: `${siteUrl()}/admin/leads/${l.id}`,
@@ -37,7 +40,7 @@ export function onFormFilled(leadId: string) {
     const l = await db.lead.findUnique({ where: { id: leadId }, select: { name: true, phone: true, guests: true, total: true, crmId: true, eventId: true } });
     if (!l) return;
     if (l.crmId) await crm.addNote(l.crmId, `Анкета заполнена клиентом. ${l.guests} гостей, итого ≈ ${fmt(l.total)}. Подробности: ${siteUrl()}/admin/leads/${leadId}`);
-    await botNotify({ type: 'form_filled', lead: { id: leadId, name: l.name, phone: l.phone, guests: l.guests, total: l.total }, link: `${siteUrl()}/admin/leads/${leadId}` });
+    await botNotify({ to: 'managers', type: 'form_filled', lead: { id: leadId, name: l.name, phone: l.phone, guests: l.guests, total: l.total }, link: `${siteUrl()}/admin/leads/${leadId}` });
   });
 }
 
@@ -55,6 +58,7 @@ export function onContractSigned(contractId: string) {
       }
     }
     await botNotify({
+      to: 'all',
       type: 'contract_signed',
       contract: { signer: c.signerName ?? 'Клиент', total: t.total, eventDate: t.eventDate ? t.eventDate.split('-').reverse().join('.') : undefined, hall: t.hallName },
       link: `${siteUrl()}/admin/contracts/${contractId}`,
@@ -72,6 +76,6 @@ export function onPrepayment(paymentId: string) {
     const { payMethodLabel } = await import('@/lib/payment');
     const text = `${l?.name ?? 'Клиент'}: предоплата ${fmt(p.amount)} (${payMethodLabel(p.method)}).`;
     if (l?.crmId) await crm.addNote(l.crmId, `${text} Внёс: ${p.actor ?? 'менеджер'}.`);
-    await botNotify({ type: 'info', title: 'Предоплата получена', text, link: `${siteUrl()}/admin/contracts/${p.contractId}` });
+    await botNotify({ to: 'all', type: 'info', title: 'Предоплата получена', text, link: `${siteUrl()}/admin/contracts/${p.contractId}` });
   });
 }
