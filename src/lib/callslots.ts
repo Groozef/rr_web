@@ -42,3 +42,15 @@ export function callText(c: CallChoice): string {
   const s = CALL_SLOTS[c.slot];
   return `${c.day === 'today' ? 'сегодня' : 'завтра'} ${s.from}–${s.to}`;
 }
+
+/** Дата звонка YYYY-MM-DD по Шымкенту. «Сегодня» и «завтра» считаем от момента заявки. */
+export function dayKey(day: CallDay, now: Date = new Date()): string {
+  const d = day === 'today' ? now : new Date(now.getTime() + 24 * 3600_000);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+/** Окно, которое идёт или ближайшее следующее сегодня (для списка «кому звонить сейчас»). */
+export function currentSlot(nowMin: number): number | null {
+  const s = CALL_SLOTS.find((x) => nowMin <= toMin(x.to));
+  return s ? s.id : null;
+}

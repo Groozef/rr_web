@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Chrome';
 import { ContractLinkButton } from '@/components/admin/LeadTools';
 import { PrintButton } from '@/components/admin/PrintButton';
+import { PaymentBox } from '@/components/admin/PaymentBox';
 import { db } from '@/server/db';
 import { contractsEnabled, isAdmin } from '@/server/admin';
 import type { ContractSection } from '@/lib/contract';
@@ -19,6 +20,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const c = await db.contract.findUnique({ where: { id } });
   if (!c) notFound();
   const body = c.body as unknown as ContractSection[];
+  const pays = await db.payment.findMany({ where: { contractId: id }, orderBy: { createdAt: 'asc' } });
 
   return (
     <main className="wrap contract" style={{ maxWidth: 860, padding: '32px 20px 60px', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -49,6 +51,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           </section>
         )}
       </section>
+      <PaymentBox contractId={c.id} disabled={c.status === 'void'} payments={pays.map((p) => ({ id: p.id, amount: p.amount, method: p.method, note: p.note, receiptUrl: p.receiptUrl, actor: p.actor, at: p.createdAt.toISOString() }))} />
       {(c.status === 'draft' || c.status === 'sent') && contractsEnabled() && (
         <section className="panel no-print">
           <h2 style={{ fontSize: 20, fontWeight: 800 }}>Отправить клиенту на подпись</h2>

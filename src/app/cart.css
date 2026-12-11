@@ -407,3 +407,11 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
   .flow-sum b { font-size: 16px; }
 }
 @media (max-width: 640px) { .mcart-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); } }
+
+/* Предоплата и звонки в админке */
+.pay-list, .call-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.pay-list li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg); border-radius: 12px; flex-wrap: wrap; }
+.pay-receipt { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; display: block; }
+.call-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px; background: var(--bg); border-radius: 12px; flex-wrap: wrap; }
+.call-slot { font-weight: 800; font-size: 16px; }
+.call-now { font-style: normal; font-size: 11px; font-weight: 800; background: #2e7d4f; color: #fff; padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }

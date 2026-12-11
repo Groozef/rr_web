@@ -123,8 +123,12 @@ model Lead {
   contactVia String? // где удобно общаться: whatsapp,telegram,viber,call
   crmId     String? // id сделки в AmoCRM, когда подключим
   crmStage  String? // этап сделки в AmoCRM (приходит веб-хуком)
+  callDay    String?  // когда позвонить: дата YYYY-MM-DD по Шымкенту
+  callSlot   Int?     // номер окна обзвона 0..3
+  callResult String?  // reached | missed (null — ещё не звонили)
 
   @@index([eventId, createdAt])
+  @@index([callDay, callSlot])
 }
 
 // ── События интерфейса (корзина «Ваш той», рекомендации) ──────────────────────
@@ -170,6 +174,20 @@ model ShareLink {
 }
 
 // ── Онлайн-договор ───────────────────────────────────────────────────────────
+// Предоплата по договору: сумма, способ, чек по желанию. Кто внёс — в actor.
+model Payment {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  contractId String
+  amount     Int
+  method     String // kaspi | cash | terminal | transfer
+  note       String?
+  receiptUrl String?
+  actor      String?
+
+  @@index([contractId])
+}
+
 model Contract {
   id              String    @id @default(cuid())
   createdAt       DateTime  @default(now())

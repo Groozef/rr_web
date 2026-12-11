@@ -26,3 +26,14 @@ describe('слоты звонка', () => {
     expect(callText({ day: 'tomorrow', slot: 1 })).toBe('завтра 13:00–14:30');
   });
 });
+
+describe('дата звонка', () => {
+  it('сегодня и завтра по Шымкенту', async () => {
+    const { dayKey, currentSlot } = await import('./callslots');
+    const now = new Date('2026-12-11T20:30:00Z'); // 01:30 12 декабря в Шымкенте
+    expect(dayKey('today', now)).toBe('2026-12-12');
+    expect(dayKey('tomorrow', now)).toBe('2026-12-13');
+    expect(currentSlot(12 * 60)).toBe(1);
+    expect(currentSlot(22 * 60)).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { db } from './db';
-import { callText, parseCall } from '@/lib/callslots';
+import { callText, dayKey, parseCall } from '@/lib/callslots';
 import { getCatalog } from './catalog';
 import { crm, crmEnabled } from './integrations';
 import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
@@ -97,6 +97,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
       picks: { picks: sel.picks ?? {}, custom: sel.custom ?? {}, notes: [callLine, sel.notes].filter(Boolean).join(' · ') },
       total: r.total, hall: r.hall?.id ?? '', source: typeof input.source === 'string' ? input.source.slice(0, 40) : null,
       eventNote: evNote || null, contactVia: via,
+      callDay: call ? dayKey(call.day) : null, callSlot: call ? call.slot : null,
       consentAt: new Date(), consentVersion: CONSENT_VERSION, ipHash: ctx.ipHash,
     },
   });

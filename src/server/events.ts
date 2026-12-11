@@ -61,3 +61,17 @@ export function onContractSigned(contractId: string) {
     });
   });
 }
+
+/** Предоплата получена: владельцу и менеджеру в бота, заметка в сделку amoCRM. */
+export function onPrepayment(paymentId: string) {
+  return safe(async () => {
+    const p = await db.payment.findUnique({ where: { id: paymentId } });
+    if (!p) return;
+    const c = await db.contract.findUnique({ where: { id: p.contractId }, select: { id: true, leadId: true } });
+    const l = c?.leadId ? await db.lead.findUnique({ where: { id: c.leadId }, select: { name: true, crmId: true } }) : null;
+    const { payMethodLabel } = await import('@/lib/payment');
+    const text = `${l?.name ?? 'Клиент'}: предоплата ${fmt(p.amount)} (${payMethodLabel(p.method)}).`;
+    if (l?.crmId) await crm.addNote(l.crmId, `${text} Внёс: ${p.actor ?? 'менеджер'}.`);
+    await botNotify({ type: 'info', title: 'Предоплата получена', text, link: `${siteUrl()}/admin/contracts/${p.contractId}` });
+  });
+}
