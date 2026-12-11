@@ -7,7 +7,7 @@ import { useCart } from './store';
 import { useRecs } from '@/modules/recommendations/useRecs';
 import type { Rec } from '@/modules/recommendations/rules';
 import { track } from './track';
-import { clampGuests, fmt, fmtShort, hallRange, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE } from '@/lib/pricing';
+import { clampGuests, fmt, fmtShort, hallRange, MAX_GUESTS, MIN_GUESTS, TABLE_SIZE, lineValue, hasUnpriced } from '@/lib/pricing';
 import { waShare } from '@/lib/contact';
 
 /** Число гостей: можно набрать цифрами или нажимать ±10. Применяется сразу, как только число допустимо. */
@@ -134,12 +134,13 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
               {r.lines.map((l) => (
                 <li key={`${l.kind}:${l.id}`}>
                   <span>{d(l.label)}</span>
-                  <b>{l.request ? tr('по запросу') : fmt(l.price)}</b>
+                  <b>{lineValue(l, tr)}</b>
                   {l.fixed ? <i className="lock-tag">{tr('Включено')}</i> : <button aria-label={tr('Убрать: {name}', { name: d(l.label) })} onClick={() => remove(l.kind, l.id)}>×</button>}
                 </li>
               ))}
             </ul>
           )}
+          {hasUnpriced(r.lines) && <div className="unpriced-note">{tr('Услуги без точной цены в итог не входят: их стоимость всегда рассчитывается индивидуально на консультации. Цена «от» — приблизительная, без учёта деталей.')}</div>}
         </section>
 
         {/* 6. Рекомендации */}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { LANGS, T, useAdmin, useLang, useSite, useTr } from './ctx';
 import { useCart } from '@/modules/configurator/store';
 import { EditLink } from './EditLink';
+import { BurgerMenu } from './BurgerMenu';
 
 const WaIcon = ({ size = 28, color = '#fff' }: { size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
@@ -40,11 +41,11 @@ export function Header({ cta = true }: { cta?: boolean }) {
       <div className="wrap header-in">
         <Logo />
         <nav className="nav" aria-label="Основная навигация">
-          <Link href="/about#sets"><T ru="Цены" kk="Бағалар" /></Link>
+          <Link href="/prices"><T ru="Цены" kk="Бағалар" /></Link>
           <Link href="/menu"><T ru="Меню" kk="Мәзір" /></Link>
           <Link href="/resto"><T ru="Рестобар" kk="Рестобар" /></Link>
-          <Link href="/about#halls"><T ru="Залы" kk="Залдар" /></Link>
-          <Link href="/about#faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
+          <Link href="/halls"><T ru="Залы" kk="Залдар" /></Link>
+          <Link href="/faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
         </nav>
         <div className="header-actions">
           {LANGS.map((l) => (
@@ -56,6 +57,7 @@ export function Header({ cta = true }: { cta?: boolean }) {
               <T ru="Рассчитать банкет" kk="Банкетті есептеу" />
             </Link>
           )}
+          <BurgerMenu />
         </div>
       </div>
     </header>

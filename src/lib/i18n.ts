@@ -181,6 +181,13 @@ export const DICT: Record<string, Tr> = {
 
   // оформление
   'Оформление банкета': { en: 'Request your banquet' },
+  'Подробное меню': { en: 'Full menu' },
+  'Вопросы и правила': { en: 'Questions and rules' },
+  'Тарифы и дополнительные услуги': { en: 'Tariffs and additional services' },
+  'Малый, большой зал и лаундж-бар': { en: 'Small hall, large hall and lounge bar' },
+  'Что говорят гости': { en: 'What guests say' },
+  'Как забронировать, что важно знать': { en: 'How to book and what to know' },
+  'Услуги без точной цены в итог не входят: их стоимость всегда рассчитывается индивидуально на консультации. Цена «от» — приблизительная, без учёта деталей.': { en: 'Services without an exact price are not included in the total: their cost is always calculated individually at the consultation. A “from” price is approximate and does not account for details.' },
   'Рассчитать и оставить заявку': { en: 'Calculate and send a request' },
   'Включено': { en: 'Included' },
   '✓ Добавлено · цену назовёт менеджер': { en: '✓ Added · the manager will name the price' },

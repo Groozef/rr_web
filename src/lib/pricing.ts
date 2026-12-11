@@ -58,7 +58,7 @@ export const addonPrice = (a: { price: number; hallPrices?: Record<string, numbe
   (hallId && a.hallPrices?.[hallId]) || a.price;
 
 /** fixed — позиция включена всегда и снять её нельзя; request — цену назовёт менеджер (в сумму не входит). */
-export type Line = { id: string; kind: 'addon' | 'dish'; label: string; price: number; fixed?: boolean; request?: boolean };
+export type Line = { id: string; kind: 'addon' | 'dish'; label: string; price: number; fixed?: boolean; request?: boolean; from?: number };
 
 export function calc(cat: Catalog, sel: Selection) {
   const set = cat.sets.find((s) => s.id === sel.set) ?? cat.sets[0];
@@ -73,7 +73,7 @@ export function calc(cat: Catalog, sel: Selection) {
     if (mode === 'included' || mode === 'auto') lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id), fixed: true });
     else if (sel.addons.includes(a.id)) {
       if (mode === 'fixed') lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id) });
-      else lines.push({ id: a.id, kind: 'addon', label: a.name, price: 0, request: true });
+      else lines.push({ id: a.id, kind: 'addon', label: a.name, price: 0, request: true, ...(mode === 'from' ? { from: a.price } : {}) });
     }
   }
   for (const d of cat.dishes) {
@@ -84,3 +84,10 @@ export function calc(cat: Catalog, sel: Selection) {
   const extras = lines.reduce((s, l) => s + l.price, 0);
   return { set, tables, base, lines, extras, total: base + extras, ...h };
 }
+
+/** Что писать справа от позиции: сумма, «Включено» или «от N · индивидуально» для услуг без точной цены. */
+export const lineValue = (l: Line, tr: (s: string) => string = (s) => s) =>
+  l.request ? (l.from ? `${tr('от')} ${fmt(l.from)} · ${tr('индивидуально')}` : tr('по запросу')) : fmt(l.price);
+
+/** Есть ли в расчёте услуги без точной цены (они в итог не входят). */
+export const hasUnpriced = (lines: Line[]) => lines.some((l) => l.request);

@@ -5,7 +5,7 @@ import { Logo } from '@/components/Chrome';
 import { SetSections } from '@/components/HomeClient';
 import { useCatalog } from '@/components/ctx';
 import { useCart } from '@/modules/configurator/store';
-import { calc, defaultSelection, fmt } from '@/lib/pricing';
+import { calc, defaultSelection, fmt, lineValue } from '@/lib/pricing';
 import type { Selection } from '@/lib/types';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -35,7 +35,7 @@ export function CartSnapshot({ selection, expiresAt }: { selection: Selection; e
           <li><span>Гости</span><b>{sel.guests} · {r.tables} столов</b><span /></li>
           <li><span>Зал</span><b>{r.hall?.name}</b><span /></li>
           <li><span>Меню</span><b>{r.set?.name} · {fmt(r.base)}</b><span /></li>
-          {r.lines.map((l) => <li key={l.kind + l.id}><span>{l.label}</span><b>{l.request ? 'по запросу' : fmt(l.price)}</b><span /></li>)}
+          {r.lines.map((l) => <li key={l.kind + l.id}><span>{l.label}</span><b>{lineValue(l)}</b><span /></li>)}
         </ul>
         <div className="cart-total"><span>Итого ≈</span><b>{fmt(r.total)}</b></div>
         {r.set && (

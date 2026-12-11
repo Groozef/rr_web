@@ -10,7 +10,7 @@ import { T, useCatalog, useData, useEventName, useLang, useSite, useTr } from '@
 import { useCart } from '@/modules/configurator/store';
 import { CONSENT_TEXT } from '@/lib/consent';
 import { MAX_NOTES } from '@/lib/picks';
-import { fmt } from '@/lib/pricing';
+import { fmt, hasUnpriced, lineValue } from '@/lib/pricing';
 import type { Via } from '@/lib/phone';
 import { waLink } from '@/lib/contact';
 import { CALL_SLOTS, minutesNow, todaySlots, type CallDay } from '@/lib/callslots';
@@ -214,9 +214,10 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
         <aside className="k-aside" aria-label={tr('Ваш расчёт')}>
           <div className="k" style={{ fontSize: 13, fontWeight: 600 }}><T ru="ВАШ РАСЧЁТ" /></div>
           {recap.map(([k, v]) => <div className="row" key={k}><span className="k">{k}</span><b>{v}</b></div>)}
-          {r.lines.map((l) => <div className="row" key={l.id}><span className="k">{d(l.label)}</span><b>{fmt(l.price)}</b></div>)}
+          {r.lines.map((l) => <div className="row" key={l.id}><span className="k">{d(l.label)}</span><b>{lineValue(l, tr)}</b></div>)}
           <div className="total"><span style={{ fontWeight: 600 }}><T ru="Итого ≈" /></span><b>{fmt(r.total)}</b></div>
           <div className="note"><T ru="Ориентировочно. Окончательную стоимость и условия подтверждает менеджер." /></div>
+          {hasUnpriced(r.lines) && <div className="note">{tr('Услуги без точной цены в итог не входят: их стоимость всегда рассчитывается индивидуально на консультации. Цена «от» — приблизительная, без учёта деталей.')}</div>}
         </aside>
       </main>
 

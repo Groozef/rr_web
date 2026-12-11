@@ -114,11 +114,6 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
           </div>
         );
       })}
-      <div className="card extra">
-        <h3><T ru="Торты на заказ" /></h3>
-        <p className="muted small"><T ru="По вкусной цене. Подберём и согласуем в WhatsApp." /></p>
-        <a className="btn btn-chip" target="_blank" rel="noopener" href={site.wa('Здравствуйте! Хочу узнать про торт на заказ.')}><T ru="Узнать цену" /></a>
-      </div>
     </div>
   );
 }
