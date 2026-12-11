@@ -19,6 +19,8 @@ export interface CrmClient {
   createLead(lead: CrmLead): Promise<{ externalId: string | null }>;
   addNote(leadId: string, text: string): Promise<boolean>;
   setPrice(leadId: string, price: number): Promise<boolean>;
+  /** Перевести сделку на этап (id этапа в воронке сайта). */
+  setStage(leadId: string, statusId: number): Promise<boolean>;
 }
 
 class NoopCrm implements CrmClient {
@@ -28,6 +30,7 @@ class NoopCrm implements CrmClient {
   }
   async addNote() { return false; }
   async setPrice() { return false; }
+  async setStage() { return false; }
 }
 
 // amoCRM подключается переменными AMO_DOMAIN и AMO_TOKEN (см. server/amocrm.ts); без них работает заглушка.

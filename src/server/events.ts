@@ -5,6 +5,12 @@ import { botNotify, siteUrl } from './bot';
 import { crm } from './integrations';
 import { fmt } from '@/lib/pricing';
 
+/** Перевести сделку на этап, id которого задан переменной окружения (AMO_STAGE_SIGNED, AMO_STAGE_PREPAID, AMO_STAGE_DONE). Нет переменной — этап не трогаем. */
+async function moveStage(crmId: string | null | undefined, envName: string) {
+  const id = Number(process.env[envName]);
+  if (crmId && Number.isInteger(id) && id > 0) await crm.setStage(crmId, id);
+}
+
 async function safe(task: () => Promise<unknown>) {
   try {
     await Promise.race([task(), new Promise((r) => setTimeout(r, 3000))]);
@@ -55,6 +61,7 @@ export function onContractSigned(contractId: string) {
       if (lead?.crmId) {
         await crm.addNote(lead.crmId, `Договор подписан клиентом (${c.signerName ?? ''}). Сумма ${t.total ? fmt(t.total) : '—'}, дата ${t.eventDate ?? '—'}. Нужно принять аванс.`);
         if (t.total) await crm.setPrice(lead.crmId, t.total);
+        await moveStage(lead.crmId, 'AMO_STAGE_SIGNED');
       }
     }
     await botNotify({
@@ -75,7 +82,22 @@ export function onPrepayment(paymentId: string) {
     const l = c?.leadId ? await db.lead.findUnique({ where: { id: c.leadId }, select: { name: true, crmId: true } }) : null;
     const { payMethodLabel } = await import('@/lib/payment');
     const text = `${l?.name ?? 'Клиент'}: предоплата ${fmt(p.amount)} (${payMethodLabel(p.method)}).`;
-    if (l?.crmId) await crm.addNote(l.crmId, `${text} Внёс: ${p.actor ?? 'менеджер'}.`);
+    if (l?.crmId) {
+      await crm.addNote(l.crmId, `${text} Внёс: ${p.actor ?? 'менеджер'}.`);
+      await moveStage(l.crmId, 'AMO_STAGE_PREPAID');
+    }
     await botNotify({ to: 'all', type: 'info', title: 'Предоплата получена', text, link: `${siteUrl()}/admin/contracts/${p.contractId}` });
+  });
+}
+
+/** Банкет оплачен в iiko: сделка закрывается сама, владелец получает сообщение. */
+export function onBanquetPaid(lead: { id: string; name: string; crmId: string | null }, order: { sum: number; guests: number; date: string }) {
+  return safe(async () => {
+    const text = `${lead.name}: банкет ${order.date}, ${order.guests} гостей, оплачено в iiko ${fmt(order.sum)}.`;
+    if (lead.crmId) {
+      await crm.addNote(lead.crmId, `${text} Сделка закрыта автоматически.`);
+      await moveStage(lead.crmId, 'AMO_STAGE_DONE');
+    }
+    await botNotify({ to: 'owners', type: 'info', title: 'Банкет оплачен в iiko', text, link: `${siteUrl()}/admin/leads/${lead.id}` });
   });
 }

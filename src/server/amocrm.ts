@@ -71,6 +71,16 @@ export class AmoCrm implements CrmClient {
       return r.ok;
     } catch { return false; }
   }
+
+  /** Этап сделки: этапы ставятся сами по событиям (договор, аванс, оплата в iiko). */
+  async setStage(leadId: string, statusId: number): Promise<boolean> {
+    try {
+      const body: Record<string, number> = { status_id: statusId };
+      if (this.cfg.pipelineId) body.pipeline_id = this.cfg.pipelineId;
+      const r = await this.api('PATCH', `/leads/${encodeURIComponent(leadId)}`, body);
+      return r.ok;
+    } catch { return false; }
+  }
 }
 
 /** Настройка из переменных окружения; null, если amoCRM не подключена. */
