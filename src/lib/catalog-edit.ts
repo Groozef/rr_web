@@ -1,5 +1,5 @@
 // Правки каталога из админки: разбор и проверка. Чистые функции, чтобы цены не испортила опечатка.
-export const ADDON_MODES = ['fixed', 'from', 'request'] as const;
+export const ADDON_MODES = ['fixed', 'from', 'request', 'included', 'auto'] as const;
 export type AddonMode = (typeof ADDON_MODES)[number];
 
 export type CatalogEdit =

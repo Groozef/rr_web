@@ -57,7 +57,8 @@ export function clampGuests(n: number) {
 export const addonPrice = (a: { price: number; hallPrices?: Record<string, number> }, hallId?: string) =>
   (hallId && a.hallPrices?.[hallId]) || a.price;
 
-export type Line = { id: string; kind: 'addon' | 'dish'; label: string; price: number };
+/** fixed — позиция включена всегда и снять её нельзя; request — цену назовёт менеджер (в сумму не входит). */
+export type Line = { id: string; kind: 'addon' | 'dish'; label: string; price: number; fixed?: boolean; request?: boolean };
 
 export function calc(cat: Catalog, sel: Selection) {
   const set = cat.sets.find((s) => s.id === sel.set) ?? cat.sets[0];
@@ -68,7 +69,12 @@ export function calc(cat: Catalog, sel: Selection) {
   const h = hallFor(cat.halls, sel.guests, sel.hall);
 
   for (const a of cat.addons) {
-    if (sel.addons.includes(a.id)) lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id) });
+    const mode = a.mode ?? 'fixed';
+    if (mode === 'included' || mode === 'auto') lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id), fixed: true });
+    else if (sel.addons.includes(a.id)) {
+      if (mode === 'fixed') lines.push({ id: a.id, kind: 'addon', label: a.name, price: addonPrice(a, h.hall?.id) });
+      else lines.push({ id: a.id, kind: 'addon', label: a.name, price: 0, request: true });
+    }
   }
   for (const d of cat.dishes) {
     if (sel.dishes.includes(d.id) && !included.has(d.id)) {

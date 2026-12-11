@@ -13,6 +13,7 @@ import { MAX_NOTES } from '@/lib/picks';
 import { fmt } from '@/lib/pricing';
 import type { Via } from '@/lib/phone';
 import { waLink } from '@/lib/contact';
+import { CALL_SLOTS, minutesNow, todaySlots, type CallDay } from '@/lib/callslots';
 
 const TITLES = ['Мероприятие и гости', 'Меню', 'Дополнительно', 'Заявка'];
 
@@ -46,6 +47,19 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
   const [waUrl, setWaUrl] = useState('');
   const onTurnstile = useCallback((t: string) => setTurnstile(t), []);
   const top = useRef<HTMLDivElement>(null);
+  const [nowMin, setNowMin] = useState<number | null>(null); // время Шымкента, считаем только в браузере
+  const [callDay, setCallDay] = useState<CallDay>('today');
+  const [callSlot, setCallSlot] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNowMin(minutesNow());
+    tick();
+    const t = setInterval(tick, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const freeToday = nowMin == null ? [] : todaySlots(nowMin);
+  const day: CallDay = callDay === 'today' && freeToday.length === 0 ? 'tomorrow' : callDay;
+  const slotOk = (i: number) => day === 'tomorrow' || freeToday.includes(i);
+  const slot = callSlot != null && slotOk(callSlot) ? callSlot : (day === 'tomorrow' ? 0 : freeToday[0] ?? 0);
 
   // Подписанный токен формы: сервер принимает заявку не раньше чем через пару секунд после открытия формы
   useEffect(() => {
@@ -82,7 +96,7 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
     if (!formRef.current?.reportValidity()) return;
     setBusy(true);
     try {
-      const body = JSON.stringify({ name, phone, selection: sel, source: 'calc-book', consent, website, formToken, turnstile, contactVia: via.join(',') });
+      const body = JSON.stringify({ name, phone, selection: sel, call: { day, slot }, source: 'calc-book', consent, website, formToken, turnstile, contactVia: via.join(',') });
       const post = () => fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
       // обрыв связи (не ответ сервера): одна повторная попытка, дубль сервер отсекает сам
       let res: Response;
@@ -156,6 +170,22 @@ export function Checkout({ home = false }: { home?: boolean } = {}) {
                         <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Как к вам обращаться')} required minLength={2} maxLength={60} autoComplete="name" />
                       </label>
                       <PhoneField onChange={(p, ok) => { setPhone(p); setPhoneOk(ok); }} via={via} onVia={setVia} />
+                      <div className="field-label">
+                        <span><T ru="Когда вам позвонить?" kk="Қашан қоңырау шалуымыз керек?" /></span>
+                        <div className="chips" role="group" aria-label={tr('День звонка')}>
+                          <button type="button" className="chip" aria-pressed={day === 'today'} disabled={freeToday.length === 0} onClick={() => setCallDay('today')}>{tr('Сегодня')}</button>
+                          <button type="button" className="chip" aria-pressed={day === 'tomorrow'} onClick={() => setCallDay('tomorrow')}>{tr('Завтра')}</button>
+                        </div>
+                        <div className="slot-grid" role="group" aria-label={tr('Время звонка')}>
+                          {CALL_SLOTS.map((x) => (
+                            <button key={x.id} type="button" className="chip slot" aria-pressed={slot === x.id} disabled={!slotOk(x.id)} onClick={() => setCallSlot(x.id)}>
+                              <b>{x.from}–{x.to}</b><span>{tr(x.label)}</span>
+                            </button>
+                          ))}
+                        </div>
+                        {day === 'tomorrow' && <span className="muted small">{freeToday.length === 0 && callDay === 'today' ? tr('Сегодня звонки уже закончились. Менеджер позвонит вам завтра в выбранное удобное время.') : tr('Менеджер позвонит вам завтра в выбранное удобное время.')}</span>}
+                        <span className="muted small">{tr('Мы на связи ежедневно с 09:00 до 22:00 (время Шымкента).')}</span>
+                      </div>
                       <label className="field-label">
                         <span><T ru="Пожелания (необязательно)" /></span>
                         <textarea className="input" rows={3} maxLength={MAX_NOTES} value={sel.notes ?? ''} onChange={(e) => update({ notes: e.target.value })} placeholder={tr('Например: без острого, нужны блюда для детей')} />

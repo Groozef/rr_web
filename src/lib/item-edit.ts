@@ -1,7 +1,7 @@
 // Допы, блюда и категории из админки: разбор форм и проверка. Чистые функции, чтобы цену не испортила опечатка.
 import { IMG_URL } from './image';
 
-export const ADDON_KINDS = ['fixed', 'from', 'request'] as const;
+export const ADDON_KINDS = ['fixed', 'from', 'request', 'included', 'auto'] as const;
 export type AddonKind = (typeof ADDON_KINDS)[number];
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max) : '');

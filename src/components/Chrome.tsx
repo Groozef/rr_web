@@ -69,7 +69,7 @@ export function Footer() {
       <div>
         <b>Royal Rose</b> <EditLink href="/admin/site" label="Изменить контакты" />
         <div className="muted small">{site.address} · {site.hours}</div>
-        <div className="muted small"><T ru="Бронь и информация" />: <a href={`tel:${site.reservePhone.replace(/\s/g, '')}`}>{site.reservePhone}</a> · WhatsApp {site.whatsappPhone}{site.email && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}</div>
+        <div className="muted small">WhatsApp {site.whatsappPhone}{site.email && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}</div>
       </div>
       <nav className="social" aria-label="Мы в сети">
         <a href={site.wa()} target="_blank" rel="noopener">WhatsApp</a>

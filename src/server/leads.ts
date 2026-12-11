@@ -1,4 +1,5 @@
 import { db } from './db';
+import { callText, parseCall } from '@/lib/callslots';
 import { getCatalog } from './catalog';
 import { crm, crmEnabled } from './integrations';
 import { cleanName, hit, normalizePhone, sha, verifyFormToken, verifyTurnstile } from './antispam';
@@ -22,6 +23,7 @@ export type LeadInput = {
   formToken?: unknown;
   turnstile?: unknown;
   contactVia?: unknown; // где удобно общаться: whatsapp,telegram,viber,call
+  call?: unknown; // когда позвонить: { day: 'today' | 'tomorrow', slot: 0..3 }
 };
 
 /** Понятная пользователю ошибка (показываем текст). */
@@ -64,6 +66,8 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
   try { built = buildSelection(cat, s); } catch (e) { throw new ValidationError(e instanceof Error ? e.message : 'Проверьте выбор'); }
   const { sel, evNote, result: r } = built;
   const via = cleanVia(input.contactVia) || 'whatsapp';
+  const call = parseCall(input.call);
+  const callLine = call ? `Позвонить: ${callText(call)} (время Шымкента)` : null;
   const eventName = cat.events.find((e) => e.id === sel.ev)!.name;
   const hallName = r.hall?.name ?? '';
 
@@ -81,6 +85,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     r.lines.length ? `Добавлено: ${r.lines.map((l) => l.label).join(', ')}` : null,
     `Итого ≈ ${fmt(r.total)}`,
     `Связь: ${via.split(',').join(', ')}`,
+    callLine,
   ].filter(Boolean).join('\n');
   const waUrl = waLinkFor((await getSite()).whatsappPhone, `Здравствуйте! Меня зовут ${name}. Хочу получить консультацию.\n\n${summary}`);
   if (dup) return { id: dup.id, total: dup.total, waUrl };
@@ -89,7 +94,7 @@ export async function createLead(input: LeadInput, ctx: { ip: string; ipHash: st
     data: {
       name, phone, eventId: sel.ev, guests: sel.guests,
       setId: sel.set, addonIds: sel.addons, dishIds: sel.dishes,
-      picks: { picks: sel.picks ?? {}, custom: sel.custom ?? {}, notes: sel.notes ?? '' },
+      picks: { picks: sel.picks ?? {}, custom: sel.custom ?? {}, notes: [callLine, sel.notes].filter(Boolean).join(' · ') },
       total: r.total, hall: r.hall?.id ?? '', source: typeof input.source === 'string' ? input.source.slice(0, 40) : null,
       eventNote: evNote || null, contactVia: via,
       consentAt: new Date(), consentVersion: CONSENT_VERSION, ipHash: ctx.ipHash,

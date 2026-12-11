@@ -41,7 +41,7 @@ export type AdminAddon = { id: string; name: string; price: number; mode: string
 type AF = { name: string; price: string; mode: string; note: string; imageUrl: string; sort: string };
 const aForm = (a: AdminAddon): AF => ({ name: a.name, price: String(a.price), mode: a.mode, note: a.note ?? '', imageUrl: a.imageUrl ?? '', sort: String(a.sort) });
 const A_EMPTY: AF = { name: '', price: '', mode: 'fixed', note: '', imageUrl: '', sort: '0' };
-const MODES: [string, string][] = [['fixed', 'В расчёт'], ['from', 'От N (индивидуально)'], ['request', 'По запросу']];
+const MODES: [string, string][] = [['fixed', 'В расчёт'], ['from', 'От N (индивидуально)'], ['request', 'По запросу (без цены)'], ['included', 'Включено всегда (нельзя снять)'], ['auto', 'Добавляется само, без карточки']];
 
 function AddonCard({ a, onDone }: { a?: AdminAddon; onDone?: () => void }) {
   const [f, setF] = useState<AF>(a ? aForm(a) : A_EMPTY);

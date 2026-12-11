@@ -69,6 +69,10 @@ export function SetCards({ compact = true }: { compact?: boolean }) {
  *  request — стоимость определяет менеджер, в расчёт не входит.
  * Торты на заказ и Decor Studio — контакты. Не привязан к корзине сайта: годится и для анкеты.
  */
+const LockIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+);
+
 export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; onToggle: (id: string) => void; hall?: { id: string; name: string } }) {
   const { addons, halls } = useCatalog();
   const site = useSite();
@@ -78,9 +82,10 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
 
   return (
     <div className="grid fixed-3">
-      {addons.map((a) => {
-        const on = addonIds.includes(a.id);
+      {addons.filter((a) => a.mode !== 'auto').map((a) => {
         const mode = a.mode ?? 'fixed';
+        const locked = mode === 'included';
+        const on = locked || addonIds.includes(a.id);
         return (
           <div className="card extra" key={a.id}>
             <EditLink href={`/admin/catalog?s=addons#addon-${a.id}`} className="on-card" />
@@ -94,17 +99,17 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
                 ))}
               </ul>
             )}
-            {mode === 'fixed' && !a.hallPrices && <div className="extra-price"><b>{fmt(a.price)}</b></div>}
+            {(mode === 'fixed' || locked) && !a.hallPrices && <div className="extra-price"><b>{fmt(a.price)}</b></div>}
             {mode === 'from' && <div className="extra-price"><b>{tr('от')} {fmt(a.price)}</b> <span className="muted small">· {tr('индивидуально')}</span></div>}
             {mode === 'request' && <div className="extra-price"><span className="muted small">{tr('Стоимость определяет менеджер')}</span></div>}
-            {mode === 'fixed' ? (
+            {locked ? (
+              <span className="btn btn-locked" aria-disabled="true"><LockIcon /> {tr('Включено')}</span>
+            ) : (
               <button type="button" className={`btn ${on ? '' : 'btn-chip'}`} aria-pressed={on} onClick={() => onToggle(a.id)}>
                 {on
-                  ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(a, hall?.id)) })
+                  ? (mode === 'fixed' ? tr('✓ Добавлено · {price}', { price: fmt(addonPrice(a, hall?.id)) }) : tr('✓ Добавлено · цену назовёт менеджер'))
                   : a.hallPrices ? tr('+ Добавить для {hall}', { hall: hall ? d(hall.name) : tr('зала') }) : tr('+ Добавить')}
               </button>
-            ) : (
-              <a className="btn btn-chip" target="_blank" rel="noopener" href={site.wa(`Здравствуйте! Хочу узнать про услугу: ${a.name}.`)}><T ru="Узнать цену" /></a>
             )}
           </div>
         );
@@ -113,11 +118,6 @@ export function ExtrasView({ addonIds, onToggle, hall }: { addonIds: string[]; o
         <h3><T ru="Торты на заказ" /></h3>
         <p className="muted small"><T ru="По вкусной цене. Подберём и согласуем в WhatsApp." /></p>
         <a className="btn btn-chip" target="_blank" rel="noopener" href={site.wa('Здравствуйте! Хочу узнать про торт на заказ.')}><T ru="Узнать цену" /></a>
-      </div>
-      <div className="card extra">
-        <h3>Decor Studio</h3>
-        <p className="muted small"><T ru="Весь спектр услуг по оформлению: цифровое украшение, оформление зала живыми цветами, незабываемый выход." /></p>
-        <a className="btn btn-chip" href={`tel:${site.decorPhone.replace(/\s/g, '')}`}>{site.decorPhone}</a>
       </div>
     </div>
   );

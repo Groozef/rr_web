@@ -1,5 +1,5 @@
 import { db } from './db';
-import type { Catalog, SetSection } from '@/lib/types';
+import type { AddonMode, Catalog, SetSection } from '@/lib/types';
 
 /** all: true отдаёт и архивные тарифы и допы. Нужно там, где разбираются уже созданные заявки и договоры. */
 export async function getCatalog(opts: { all?: boolean } = {}): Promise<Catalog> {
@@ -27,7 +27,7 @@ export async function getCatalog(opts: { all?: boolean } = {}): Promise<Catalog>
       pricePerTable: d.pricePerTable, popular: d.popular, imageUrl: d.imageUrl,
     })),
     addons: addons.map((a) => ({
-      id: a.id, name: a.name, price: a.price, imageUrl: a.imageUrl, mode: (a.mode as 'fixed' | 'from' | 'request') ?? 'fixed', note: a.note,
+      id: a.id, name: a.name, price: a.price, imageUrl: a.imageUrl, mode: (a.mode as AddonMode) ?? 'fixed', note: a.note,
       hallPrices: a.hallPrices && typeof a.hallPrices === 'object' ? (a.hallPrices as Record<string, number>) : undefined,
     })),
   };

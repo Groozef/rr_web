@@ -29,7 +29,7 @@ export type DishDTO = {
   popular: boolean;
   imageUrl?: string | null;
 };
-export type AddonMode = 'fixed' | 'from' | 'request';
+export type AddonMode = 'fixed' | 'from' | 'request' | 'included' | 'auto'; // included — всегда в расчёте, видна как «Включено»; auto — всегда в расчёте, карточки нет
 export type AddonDTO = { id: string; name: string; price: number; imageUrl?: string | null; hallPrices?: Record<string, number>; mode?: AddonMode; note?: string | null };
 
 export type Catalog = {

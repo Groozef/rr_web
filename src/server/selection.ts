@@ -20,7 +20,7 @@ export function buildSelection(cat: Catalog, input: unknown): { sel: Selection; 
     set: s.set!,
     guests: clampGuests(Number(s.guests)),
     hall: cat.halls.some((h) => h.id === s.hall && h.capacity) ? s.hall : undefined,
-    addons: (Array.isArray(s.addons) ? s.addons : []).filter((id) => cat.addons.some((a) => a.id === id && (a.mode ?? 'fixed') === 'fixed')),
+    addons: (Array.isArray(s.addons) ? s.addons : []).filter((id) => cat.addons.some((a) => a.id === id && a.mode !== 'auto' && a.mode !== 'included')),
     dishes: (Array.isArray(s.dishes) ? s.dishes : []).filter((id) => cat.dishes.some((d) => d.id === id)),
   };
   Object.assign(sel, cleanPicks(cat.sets.find((x) => x.id === sel.set), s));

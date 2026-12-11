@@ -76,3 +76,22 @@ describe('прочее', () => {
     expect(fmtShort(450_000)).toContain('450');
   });
 });
+
+describe('обязательные и автоматические позиции', () => {
+  it('включённая услуга и бой посуды входят в итог без выбора клиента', async () => {
+    const { calc: c } = await import('./pricing');
+    const cat = {
+      events: [], halls: [{ id: 'g', name: 'Большой', capacity: 700, note: null, imageUrl: null }],
+      sets: [{ id: 's', name: 'S', pricePerGuest: 1000, description: '', badge: null, sections: [], dishIds: [] }], categories: [], dishes: [],
+      addons: [
+        { id: 'equip', name: 'Свет', price: 350000, hallPrices: { g: 400000 }, mode: 'included' },
+        { id: 'breakage', name: 'Бой посуды', price: 30000, mode: 'auto' },
+        { id: 'buffet', name: 'Фуршет', price: 0, mode: 'request' },
+      ],
+    } as never;
+    const r = c(cat, { ev: 'x', guests: 100, set: 's', addons: ['buffet'], dishes: [] });
+    expect(r.total).toBe(100 * 1000 + 400000 + 30000);
+    expect(r.lines.find((l) => l.id === 'equip')?.fixed).toBe(true);
+    expect(r.lines.find((l) => l.id === 'buffet')?.request).toBe(true);
+  });
+});

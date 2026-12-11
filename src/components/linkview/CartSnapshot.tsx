@@ -35,7 +35,7 @@ export function CartSnapshot({ selection, expiresAt }: { selection: Selection; e
           <li><span>Гости</span><b>{sel.guests} · {r.tables} столов</b><span /></li>
           <li><span>Зал</span><b>{r.hall?.name}</b><span /></li>
           <li><span>Меню</span><b>{r.set?.name} · {fmt(r.base)}</b><span /></li>
-          {r.lines.map((l) => <li key={l.kind + l.id}><span>{l.label}</span><b>{fmt(l.price)}</b><span /></li>)}
+          {r.lines.map((l) => <li key={l.kind + l.id}><span>{l.label}</span><b>{l.request ? 'по запросу' : fmt(l.price)}</b><span /></li>)}
         </ul>
         <div className="cart-total"><span>Итого ≈</span><b>{fmt(r.total)}</b></div>
         {r.set && (

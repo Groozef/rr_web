@@ -134,8 +134,8 @@ export function CartPanel({ variant }: { variant: 'side' | 'sheet' | 'summary' }
               {r.lines.map((l) => (
                 <li key={`${l.kind}:${l.id}`}>
                   <span>{d(l.label)}</span>
-                  <b>{fmt(l.price)}</b>
-                  <button aria-label={tr('Убрать: {name}', { name: d(l.label) })} onClick={() => remove(l.kind, l.id)}>×</button>
+                  <b>{l.request ? tr('по запросу') : fmt(l.price)}</b>
+                  {l.fixed ? <i className="lock-tag">{tr('Включено')}</i> : <button aria-label={tr('Убрать: {name}', { name: d(l.label) })} onClick={() => remove(l.kind, l.id)}>×</button>}
                 </li>
               ))}
             </ul>

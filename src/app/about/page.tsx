@@ -34,7 +34,6 @@ export default async function About() {
             <p><T ru="Выберите меню, посчитайте стоимость за минуту и оставьте заявку: менеджер проконсультирует и подтвердит дату." kk="Мәзірді таңдаңыз, құнын бір минутта есептеңіз және өтінім қалдырыңыз: менеджер кеңес беріп, күнді растайды." /></p>
             <div className="btn-row">
               <Link href="/calc" className="btn"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>
-              <a href={waLink()} className="btn btn-white" target="_blank" rel="noopener"><T ru="Написать в WhatsApp" kk="WhatsApp-қа жазу" /></a>
             </div>
           </div>
         </div>
@@ -60,6 +59,7 @@ export default async function About() {
               <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Подробно о меню →" kk="Мәзір туралы толығырақ →" /></Link>
             </div>
             <ExtrasBlock />
+            <div style={{ marginTop: 18 }}><Link href="/" className="btn"><T ru="Рассчитать и оставить заявку" kk="Есептеп, өтінім қалдыру" /></Link></div>
           </section>
 
           <section id="halls" className="section">
@@ -124,7 +124,6 @@ export default async function About() {
               </div>
               <div className="btn-row">
                 <Link href="/calc" className="btn btn-white"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link>
-                <a href={waLink()} className="btn btn-dark2" target="_blank" rel="noopener">WhatsApp</a>
               </div>
             </div>
           </section>
