@@ -5,6 +5,7 @@ export type ContractRow = { signerName: string | null; terms: unknown; leadId?: 
 export type Summary = {
   counts: Record<string, number>; // по статусам, без архива
   newToday: number;
+  newWeek: number; // новые заявки за 7 суток
   waiting: number; // новые заявки, которым никто не ответил дольше WAIT_HOURS
   signed: number;
   menuDue: { date: string; daysLeft: number; signer: string }[]; // банкет в ближайшие MENU_DAYS дней, блюда ещё не выбраны
@@ -51,6 +52,7 @@ export function buildSummary(leads: LeadRow[], signedContracts: ContractRow[], n
     counts,
     menuDue,
     newToday: live.filter((l) => l.createdAt >= startOfDay).length,
+    newWeek: live.filter((l) => now.getTime() - l.createdAt.getTime() <= 7 * dayMs).length,
     waiting: live.filter((l) => l.status === 'new' && now.getTime() - l.createdAt.getTime() > WAIT_HOURS * 3_600_000).length,
     signed: signedContracts.length,
     upcoming,
