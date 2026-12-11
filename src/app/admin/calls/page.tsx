@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { Logo } from '@/components/Chrome';
 import { AdminLogin, LogoutButton } from '@/components/admin/AdminBits';
 import { CallButtons } from '@/components/admin/CallButtons';
-import { db } from '@/server/db';
+import { fetchCallLeads } from '@/server/calls';
+import { buildCallList } from '@/lib/calllist';
 import { adminConfigured, isAdmin } from '@/server/admin';
-import { CALL_SLOTS, currentSlot, dayKey, minutesNow } from '@/lib/callslots';
+import { CALL_SLOTS, dayKey } from '@/lib/callslots';
 import { fmt } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
@@ -30,18 +31,10 @@ export default async function CallsPage() {
   if (!adminConfigured()) body = <section className="panel"><h1>Админка не настроена</h1></section>;
   else if (!(await isAdmin())) body = <AdminLogin />;
   else {
-    const today = dayKey('today');
-    const nowMin = minutesNow();
-    const cur = currentSlot(nowMin);
-    const leads = (await db.lead.findMany({
-      where: { callDay: { not: null }, OR: [{ callDay: { gte: today } }, { callResult: 'missed' }] },
-      orderBy: [{ callDay: 'asc' }, { callSlot: 'asc' }, { createdAt: 'asc' }],
-      select: { id: true, name: true, phone: true, guests: true, total: true, callSlot: true, callDay: true, callResult: true, event: { select: { name: true } } },
-      take: 300,
-    })) as L[];
-    const missed = leads.filter((l) => l.callResult === 'missed' && (l.callDay! < today || (l.callDay === today && l.callSlot! < (cur ?? 4))));
+    const { today, cur, missed, upcoming } = buildCallList(await fetchCallLeads());
     const missedIds = new Set(missed.map((l) => l.id));
-    const days = [...new Set(leads.filter((l) => l.callDay! >= today).map((l) => l.callDay!))];
+    const leads = upcoming;
+    const days = [...new Set(leads.map((l) => l.callDay!))];
     body = (
       <>
         <div className="row-between" style={{ alignItems: 'center' }}>
@@ -60,7 +53,7 @@ export default async function CallsPage() {
         <p className="muted small">Клиенты сами выбирают окно звонка в заявке. Окна: {CALL_SLOTS.map((s) => `${s.from}–${s.to}`).join(', ')}. Время Шымкента.</p>
         {missed.length > 0 && (
           <section className="panel">
-            <h2 className="h3" style={{ marginTop: 0 }}>Недозвоны ({missed.length})</h2>
+            <h2 className="h3" style={{ marginTop: 0 }}>Не дозвонились или не отмечено ({missed.length})</h2>
             <ul className="call-list">{missed.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>
         )}
