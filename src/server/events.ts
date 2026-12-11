@@ -101,3 +101,11 @@ export function onBanquetPaid(lead: { id: string; name: string; crmId: string | 
     await botNotify({ to: 'owners', type: 'info', title: 'Банкет оплачен в iiko', text, link: `${siteUrl()}/admin/leads/${lead.id}` });
   });
 }
+
+/** Менеджер на связи с клиентом (взял в работу или дозвонился): сделка идёт на этап «В диалоге» (AMO_STAGE_DIALOG). */
+export function onLeadDialog(leadId: string) {
+  return safe(async () => {
+    const l = await db.lead.findUnique({ where: { id: leadId }, select: { crmId: true } });
+    await moveStage(l?.crmId, 'AMO_STAGE_DIALOG');
+  });
+}

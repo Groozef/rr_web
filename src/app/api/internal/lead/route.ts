@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { bearerOk } from '@/server/secrets';
+import { onLeadDialog } from '@/server/events';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,5 +17,6 @@ export async function POST(req: Request) {
   if (!lead) return NextResponse.json({ error: 'Заявка не найдена' }, { status: 404 });
   // взять в работу можно новую заявку или ту, которой отправлена анкета
   const res = await db.lead.updateMany({ where: { id, status: { in: ['new', 'form_sent'] } }, data: { status: 'in_work' } });
+  if (res.count === 1) await onLeadDialog(id);
   return NextResponse.json({ ok: true, taken: res.count === 1, name: lead.name, status: res.count === 1 ? 'in_work' : lead.status });
 }

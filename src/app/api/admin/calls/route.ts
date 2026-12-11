@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { requireAdmin } from '@/server/admin';
 import { logAdmin } from '@/server/adminlog';
+import { onLeadDialog } from '@/server/events';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,5 +16,6 @@ export async function POST(req: Request) {
   if (!lead) return NextResponse.json({ error: 'Заявка не найдена' }, { status: 404 });
   await db.lead.update({ where: { id: lead.id }, data: { callResult: b.result === 'reset' ? null : b.result } });
   await logAdmin(b.result === 'reached' ? 'Дозвонились' : b.result === 'missed' ? 'Недозвон' : 'Звонок сброшен', lead.id, lead.name);
+  if (b.result === 'reached') await onLeadDialog(lead.id);
   return NextResponse.json({ ok: true });
 }
