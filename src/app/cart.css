@@ -396,3 +396,14 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
   .logo-text { height: 17px; }
   .header-in { padding-top: 10px; padding-bottom: 10px; }
 }
+
+/* Нижняя панель шагов: просторнее, итог и кнопка не слипаются */
+.flow-dock-in { gap: 12px; }
+.flow-sum { padding-right: 4px; }
+.flow-next { min-width: 150px; white-space: normal; text-align: center; }
+@media (max-width: 480px) {
+  .flow-dock-in { gap: 10px; }
+  .flow-next { min-width: 0; padding-left: 14px; padding-right: 14px; }
+  .flow-sum b { font-size: 16px; }
+}
+@media (max-width: 640px) { .mcart-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); } }

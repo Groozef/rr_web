@@ -291,14 +291,27 @@ h1, h2, h3, p { margin: 0; }
   .header-in > .nav { display: none !important; }
   .header-in { flex-wrap: nowrap; }
   .header-in > .header-actions { order: 2; margin-left: auto; }
-  .header-actions .lang { display: none; }
-  .header-actions .btn-sm { display: none; }
+  .header-actions > .lang { display: none; }
+  .header-actions > .btn-sm { display: none; }
 }
 @media (min-width: 641px) and (max-width: 940px) {
-  .header-actions .lang { display: inline-flex; }
-  .header-actions .btn-sm { display: inline-flex; }
+  .header-actions > .lang { display: inline-flex; }
+  .header-actions > .btn-sm { display: inline-flex; }
 }
 @media (max-width: 767px) {
   .desk-only { display: none; }
   .mobile-only { display: block; }
 }
+
+/* Язык в шапке на телефоне, липкая шапка, мелочи для сенсорных экранов */
+.lang-sel { display: none; }
+.tiles-cta { padding: 4px 0 28px; }
+.tiles-cta .btn { width: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+a, button, select, input, label { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0, 0, 0, .08); }
+@media (max-width: 640px) {
+  .lang-sel { display: inline-block; height: 44px; border: 0; border-radius: 12px; background: var(--chip); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; padding: 0 10px; }
+  .header { position: sticky; top: 0; box-shadow: 0 1px 0 var(--line); }
+  .input, select, textarea, input { font-size: 16px; }
+}
+@media (min-width: 641px) { .lang-sel { display: none !important; } }

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Onest } from 'next/font/google';
 import './globals.css';
 import './cart.css';
@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   title: `Royal Rose — банкеты до ${CONFIG.maxGuests} гостей`,
   description: 'Банкеты и мероприятия в Royal Rose, Шымкент: меню Classic, Exclusive, VIP, Luxury. Посчитайте стоимость за минуту и оставьте заявку на консультацию.',
 };
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f4f2ee' };
 
 export const dynamic = 'force-dynamic';
 

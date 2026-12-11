@@ -41,11 +41,11 @@ export default async function KyzUzatu() {
       <Header cta={false} />
 
       <section className="wrap" style={{ paddingTop: 20 }}>
-        <div className="hero" style={{ minHeight: 440 }}>
+        <div className="hero" style={{ minHeight: 'min(440px, 70vh)' }}>
           <div className="hero-ph"><T ru="ФОТО С ҚЫЗ ҰЗАТУ В ЗАЛЕ" /></div>
           <div className="hero-body">
             <span className="pill">Қыз ұзату</span>
-            <h1 style={{ fontSize: 50 }}><T ru="Проводите дочь красиво — без лишних хлопот" kk="Қызыңызды әдемі ұзатыңыз — артық уайымсыз" /></h1>
+            <h1 style={{ fontSize: 'clamp(26px, 7.2vw, 50px)' }}><T ru="Проводите дочь красиво — без лишних хлопот" kk="Қызыңызды әдемі ұзатыңыз — артық уайымсыз" /></h1>
             <p><T ru="Зал, сет на стол, декор и фотозона в одном расчёте. Сумма — за минуту." kk="Зал, үстелге сет, декор және фотозона — бір есепте. Сома — бір минутта." /></p>
             <div className="btn-row">
               <Link href="/calc?event=kyz&set=vip" className="btn"><T ru="Рассчитать қыз ұзату" kk="Қыз ұзатуды есептеу" /></Link>
@@ -56,7 +56,7 @@ export default async function KyzUzatu() {
       </section>
 
       <section className="wrap section">
-        <h2 className="h2 sec-head" style={{ fontSize: 32 }}><T ru="Что обычно берут на қыз ұзату" kk="Қыз ұзатуға әдетте не алады" /></h2>
+        <h2 className="h2 sec-head" style={{ fontSize: 'clamp(22px, 5.5vw, 32px)' }}><T ru="Что обычно берут на қыз ұзату" kk="Қыз ұзатуға әдетте не алады" /></h2>
         <div className="grid g-4">
           {cards.map((c) => (
             <div key={c.key} className="card" style={{ overflow: 'hidden' }}>
@@ -90,7 +90,7 @@ export default async function KyzUzatu() {
       <section className="wrap section" style={{ paddingBottom: 48 }}>
         <div className="cta">
           <div>
-            <h2 style={{ fontSize: 30 }}><T ru="Посчитайте свой қыз ұзату" kk="Қыз ұзатуыңызды есептеңіз" /></h2>
+            <h2 style={{ fontSize: 'clamp(22px, 5.5vw, 30px)' }}><T ru="Посчитайте свой қыз ұзату" kk="Қыз ұзатуыңызды есептеңіз" /></h2>
             <p><T ru="Конструктор откроется уже настроенным под қыз ұзату." kk="Конструктор қыз ұзатуға бейімделіп ашылады." /></p>
           </div>
           <Link href="/calc?event=kyz&set=vip" className="btn btn-white"><T ru="Рассчитать" kk="Есептеу" /></Link>

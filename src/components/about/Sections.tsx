@@ -23,7 +23,6 @@ export function ExtrasSection() {
     <section id="extras" className="section">
       <div className="row-between sec-head">
         <h2 className="h2 h2-sm"><T ru="Дополнительно" kk="Қосымша" /> <EditLink href="/admin/catalog?s=addons" label="Изменить услуги" /></h2>
-        <Link href="/menu" style={{ fontWeight: 700 }}><T ru="Подробно о меню →" kk="Мәзір туралы толығырақ →" /></Link>
       </div>
       <ExtrasBlock />
       <div style={{ marginTop: 18 }}><Link href="/" className="btn"><T ru="Рассчитать и оставить заявку" kk="Есептеп, өтінім қалдыру" /></Link></div>
@@ -113,10 +112,13 @@ export function PageTiles() {
     ['/faq', 'Вопросы и правила', 'Сұрақтар мен ережелер', 'Как забронировать, что важно знать'],
   ];
   return (
+    <>
     <div className="tiles">
       {tiles.map(([href, ru, kk, sub]) => (
         <Link key={href} href={href} className="tile"><b><T ru={ru} kk={kk} /></b><span className="muted small"><T ru={sub} /></span></Link>
       ))}
     </div>
+    <div className="tiles-cta"><Link href="/" className="btn"><T ru="Рассчитать банкет" kk="Банкетті есептеу" /></Link></div>
+    </>
   );
 }

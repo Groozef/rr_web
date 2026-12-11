@@ -42,12 +42,14 @@ export function Header({ cta = true }: { cta?: boolean }) {
         <Logo />
         <nav className="nav" aria-label="Основная навигация">
           <Link href="/prices"><T ru="Цены" kk="Бағалар" /></Link>
-          <Link href="/menu"><T ru="Меню" kk="Мәзір" /></Link>
           <Link href="/resto"><T ru="Рестобар" kk="Рестобар" /></Link>
           <Link href="/halls"><T ru="Залы" kk="Залдар" /></Link>
           <Link href="/faq"><T ru="Вопросы" kk="Сұрақтар" /></Link>
         </nav>
         <div className="header-actions">
+          <select className="lang-sel" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)} aria-label="Язык / Тіл / Language">
+            {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
           {LANGS.map((l) => (
             <button key={l.id} className="lang" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.label}</button>
           ))}

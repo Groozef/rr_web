@@ -9,8 +9,6 @@ const LINKS: { href: string; ru: string; kk: string; sub?: string }[] = [
   { href: '/', ru: 'Рассчитать банкет', kk: 'Банкетті есептеу' },
   { href: '/prices', ru: 'Меню и цены', kk: 'Мәзір және бағалар' },
   { href: '/halls', ru: 'Залы', kk: 'Залдар' },
-  { href: '/menu', ru: 'Подробное меню', kk: 'Толық мәзір' },
-  { href: '/kyz-uzatu', ru: 'Қыз ұзату', kk: 'Қыз ұзату' },
   { href: '/resto', ru: 'Рестобар', kk: 'Рестобар' },
   { href: '/reviews', ru: 'Отзывы', kk: 'Пікірлер' },
   { href: '/faq', ru: 'Вопросы и правила', kk: 'Сұрақтар мен ережелер' },
