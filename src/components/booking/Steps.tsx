@@ -192,7 +192,7 @@ export function StepExtras({ sel, r, update }: StepApi) {
   const toggle = (id: string) => update({ addons: sel.addons.includes(id) ? sel.addons.filter((x) => x !== id) : [...sel.addons, id] });
   return (
     <>
-      <div className="wz-note"><T ru="Торты на заказ и оформление зала обсуждаются индивидуально: цены и варианты вам покажет менеджер." /></div>
+      <div className="wz-note"><T ru="Услуги без цены (фото, фуршет, оформление) и торты на заказ менеджер обсудит с вами индивидуально: цены и варианты он покажет." /></div>
       <ExtrasView addonIds={sel.addons} onToggle={toggle} hall={r.hall ?? undefined} />
     </>
   );

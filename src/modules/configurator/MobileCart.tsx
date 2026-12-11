@@ -9,7 +9,7 @@ import { fmtShort } from '@/lib/pricing';
 import { waLink } from '@/lib/contact';
 import { WaIcon } from '@/components/Chrome';
 
-/** Нижняя плашка «Қыз ұзату · 350 гостей · ≈ 7,7 млн ›» и шторка с панелью (<1024px). */
+/** Нижняя плашка «Қыз ұзату · 350 гостей · ≈ 7,7 млн ›» и шторка с панелью (<1280px). */
 export function MobileCart() {
   const site = useSite();
   const { sel, result, sheet, setSheet, present } = useCart();

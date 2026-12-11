@@ -69,7 +69,7 @@ export const DICT: Record<string, Tr> = {
   'Название блюда, менеджер согласует': { en: 'Dish name, the manager will confirm' },
   'Пожелания по меню (необязательно)': { en: 'Menu wishes (optional)' },
   'Например: без острого, нужны блюда для детей': { en: 'For example: not spicy, dishes for children needed' },
-  'Торты на заказ и оформление зала обсуждаются индивидуально: цены и варианты вам покажет менеджер.': { en: 'Custom cakes and hall decoration are discussed individually: the manager will show you prices and options.' },
+  'Услуги без цены (фото, фуршет, оформление) и торты на заказ менеджер обсудит с вами индивидуально: цены и варианты он покажет.': { en: 'Services without a price (photo, buffet, decoration) and custom cakes are discussed individually: the manager will show prices and options.' },
   'Менеджер свяжется с вами, обсудит дату и условия брони. Онлайн-оплаты на сайте нет.': { en: 'The manager will contact you and discuss the date and booking terms. There is no online payment on the site.' },
   'Далее': { en: 'Next', kk: 'Әрі қарай' },
   'Отправить расчёт ссылкой (одноразовая, на 1 час)': { en: 'Share the estimate by link (single-use, 1 hour)', kk: 'Есепті сілтемемен жіберу (бір рет, 1 сағат)' },

@@ -9,12 +9,15 @@
 .shell-side { display: none; }
 .pill-side, .mcart-bar { display: none; }
 
+/* Боковая панель «Ваш банкет» только на широких экранах: на iPad она закрывала карточки и цены */
 @media (min-width: 1024px) {
+  .fixed-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fixed-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
   .shell { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 24px; align-items: start; overflow-x: clip; }
   html[data-anim] .shell { transition: grid-template-columns 0.35s ease-out, column-gap 0.35s ease-out; }
   .shell.is-closed { grid-template-columns: minmax(0, 1fr) 0px; column-gap: 0; }
-  .fixed-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fixed-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .shell-side { display: block; position: sticky; top: 88px; width: 380px; transform: translateX(0); margin-top: 40px; }
   html[data-anim] .shell-side { transition: transform 0.35s ease-out, visibility 0s; }
@@ -27,7 +30,7 @@
 }
 @keyframes pillIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .fab { display: none; }
   .mcart-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px; gap: 8px; }
   .mcart-main { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 12px; background: var(--ink); color: #fff; padding: 14px; font-size: 14px; font-weight: 500; text-align: left; min-height: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -323,3 +326,26 @@ button.chip:disabled { opacity: .4; cursor: not-allowed; }
 .chip.slot b { font-size: 15px; }
 .chip.slot span { font-size: 12px; font-weight: 500; opacity: .75; }
 .chip:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Крупные зоны нажатия на планшетах и телефонах (минимум ~40 px) */
+@media (pointer: coarse) {
+  .nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
+  .footer-legal a, .social a, .footer a { display: inline-flex; align-items: center; min-height: 40px; }
+  .sec-head + p a, .row-between a { display: inline-flex; align-items: center; min-height: 40px; }
+  .lang { min-height: 44px; }
+}
+@media (max-width: 1279px) { .page-pad { padding-bottom: 84px; } }
+
+/* Узкие телефоны: телефонное поле, нижняя панель шагов */
+@media (max-width: 480px) {
+  .phone-cc { max-width: 40%; font-size: 14px; padding-left: 8px; padding-right: 4px; }
+  .flow-sum b { font-size: 17px; }
+  .flow-next { font-size: 16px; padding-left: 10px; padding-right: 10px; line-height: 1.15; }
+  .flow-dock-in { gap: 8px; }
+  .flow-back { min-width: 48px; }
+}
+@media (max-width: 340px) {
+  .flow-sum .muted { display: none; }
+  .flow-hero h1 { font-size: 24px; }
+}
+@media (max-width: 340px) { .flow-sum b { font-size: 15px; } .flow-next { font-size: 15px; } }
