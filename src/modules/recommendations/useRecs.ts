@@ -4,29 +4,30 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCatalog } from '@/components/ctx';
 import { useCart } from '@/modules/configurator/store';
 import { track } from '@/modules/configurator/track';
-import { pickRecommendations, type Rec, type Scores } from './rules';
+import { recommend, type Rec, type RecStat } from '@/lib/recommend';
 
-const cache = new Map<string, Scores>(); // веса по мероприятию, грузим один раз за визит
+type Data = { priors: Record<string, number>; stats: Record<string, RecStat> };
+const cache = new Map<string, Data>(); // данные по мероприятию, грузим один раз за визит
 const shown = new Set<string>(); // что уже залогировали как «показано» в этой сессии
 
 /** Рекомендации для текущей корзины. enabled=false — не логируем показы (панель свёрнута). */
 export function useRecs(enabled: boolean): Rec[] {
   const cat = useCatalog();
   const { sel } = useCart();
-  const [scores, setScores] = useState<Scores>(() => cache.get(sel.ev) ?? {});
+  const [data, setData] = useState<Data>(() => cache.get(sel.ev) ?? { priors: {}, stats: {} });
 
   useEffect(() => {
     const hit = cache.get(sel.ev);
-    if (hit) { setScores(hit); return; }
+    if (hit) { setData(hit); return; }
     let alive = true;
     fetch(`/api/recommendations?event=${encodeURIComponent(sel.ev)}`)
       .then((r) => r.json())
-      .then((d: { scores: Scores }) => { cache.set(sel.ev, d.scores); if (alive) setScores(d.scores); })
+      .then((d: Data) => { const v = { priors: d.priors ?? {}, stats: d.stats ?? {} }; cache.set(sel.ev, v); if (alive) setData(v); })
       .catch(() => {});
     return () => { alive = false; };
   }, [sel.ev]);
 
-  const recs = useMemo(() => pickRecommendations({ catalog: cat, sel, scores }), [cat, sel, scores]);
+  const recs = useMemo(() => recommend({ catalog: cat, sel, priors: data.priors, stats: data.stats }), [cat, sel, data]);
 
   useEffect(() => {
     if (!enabled) return;
