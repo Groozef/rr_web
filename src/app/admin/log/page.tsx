@@ -26,6 +26,7 @@ export default async function LogAdmin() {
           <Link className="chip" href="/admin">Заявки</Link>
           <Link className="chip" href="/admin/inbox">Входящие</Link>
           <Link className="chip" href="/admin/calls">Звонки</Link>
+          <Link className="chip" href="/admin/analytics">Аналитика</Link>
           <Link className="chip" href="/admin/catalog">Каталог</Link>
           <Link className="chip" href="/admin/contracts">Договоры</Link>
           <Link className="chip" href="/admin/site">Сайт</Link>

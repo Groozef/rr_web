@@ -4,6 +4,7 @@ import { K, type RecStat } from '@/lib/recommend';
 import type { Scores } from '@/modules/recommendations/rules';
 
 const WINDOW_DAYS = 90;
+const NEW_ITEM_PRIOR = 0.1; // стартовая вероятность позиции, о которой пока ничего не известно
 const TREND_WEIGHT = 3; // для старого интерфейса весов (scores)
 
 export type RecData = { scores: Scores; priors: Record<string, number>; stats: Record<string, RecStat> };
@@ -18,10 +19,11 @@ export type RecData = { scores: Scores; priors: Record<string, number>; stats: R
  */
 export async function getRecData(eventId: string): Promise<RecData> {
   const since = new Date(Date.now() - WINDOW_DAYS * 86400_000);
-  const [picks, leads, logs] = await Promise.all([
+  const [picks, leads, logs, addons] = await Promise.all([
     db.eventPick.findMany({ where: eventId ? { eventId } : {} }),
     db.lead.findMany({ where: { ...(eventId ? { eventId } : {}), createdAt: { gte: since } }, select: { addonIds: true, dishIds: true }, take: 2000 }),
     db.eventLog.findMany({ where: { createdAt: { gte: since }, type: { in: ['rec_shown', 'rec_click'] }, ...(eventId ? { eventId } : {}) }, select: { type: true, payload: true }, take: 20000 }),
+    db.addon.findMany({ where: { active: true }, select: { id: true, mode: true } }),
   ]);
 
   const scores: Scores = {};
@@ -43,8 +45,10 @@ export async function getRecData(eventId: string): Promise<RecData> {
 
   const n = leads.length;
   const priors: Record<string, number> = {};
-  for (const key of new Set([...Object.keys(BASE_PRIORS), ...Object.keys(chosen)])) {
-    const base = priorFor(eventId, key) ?? (picks.some((p) => `${p.itemType}:${p.itemId}` === key) ? 0.05 + 0.04 * (scores[key] ?? 0) / TREND_WEIGHT : 0.05);
+  // новая услуга, добавленная в админке, сразу участвует в рекомендациях со скромной стартовой вероятностью и дальше учится на кликах
+  const catalogKeys = addons.filter((a) => a.mode !== 'included' && a.mode !== 'auto').map((a) => `addon:${a.id}`);
+  for (const key of new Set([...Object.keys(BASE_PRIORS), ...catalogKeys, ...Object.keys(chosen)])) {
+    const base = priorFor(eventId, key) ?? (picks.some((p) => `${p.itemType}:${p.itemId}` === key) ? 0.05 + 0.04 * (scores[key] ?? 0) / TREND_WEIGHT : NEW_ITEM_PRIOR);
     priors[key] = Math.min(0.9, (base * K + (chosen[key] ?? 0)) / (K + n)); // доля заявок с позицией уточняет стартовую оценку
   }
   return { scores, priors, stats };

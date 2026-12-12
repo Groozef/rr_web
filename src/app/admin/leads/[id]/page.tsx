@@ -10,6 +10,9 @@ import { db } from '@/server/db';
 import { getCatalog } from '@/server/catalog';
 import { contractsEnabled, isAdmin } from '@/server/admin';
 import { fmt } from '@/lib/pricing';
+import { LeadOffers } from '@/components/admin/LeadOffers';
+import { getRecData } from '@/server/recommendations';
+import { isPersona, recommend } from '@/lib/recommend';
 import { cleanPicks, picksSummary } from '@/lib/picks';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +29,10 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   if (!lead) notFound();
   const setDto = cat.sets.find((s) => s.id === lead.setId);
   const menuLines = picksSummary(setDto, cleanPicks(setDto, (lead.picks ?? {}) as Record<string, unknown>));
+  const live = await getCatalog();
+  const rec = await getRecData(lead.eventId);
+  const persona = isPersona(lead.persona) ? lead.persona : null;
+  const offers = recommend({ catalog: live, sel: { ev: lead.eventId, guests: lead.guests, hall: lead.hall || undefined, set: lead.setId, addons: lead.addonIds, dishes: lead.dishIds }, priors: rec.priors, stats: rec.stats, persona, max: 4 });
   const eventName = cat.events.find((e) => e.id === lead.eventId)?.name ?? lead.eventId;
 
   return (
@@ -48,6 +55,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <li><span>Согласие на данные</span><b>{lead.consentAt ? `${lead.consentAt.toLocaleDateString('ru-RU')} (версия ${lead.consentVersion})` : 'не зафиксировано'}</b></li>
         </ul>
       </section>
+      <LeadOffers leadId={lead.id} persona={persona} offers={offers.map((o) => ({ key: o.key, label: o.label, hint: o.hint, amount: o.amount, reason: o.reason }))} />
       <LeadActions leadId={lead.id} phone={lead.phone} status={lead.status} />
       {lead.status === 'archived' && <section className="panel"><h2 style={{ fontSize: 20, fontWeight: 800 }}>Заявка в архиве</h2><p className="muted small">Удалить заявку навсегда можно только отсюда, из архива.</p><DeleteLead leadId={lead.id} /></section>}
       <LeadTools

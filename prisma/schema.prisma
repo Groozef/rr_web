@@ -126,6 +126,7 @@ model Lead {
   callDay    String?  // когда позвонить: дата YYYY-MM-DD по Шымкенту
   callSlot   Int?     // номер окна обзвона 0..3
   callResult String?  // reached | missed (null — ещё не звонили)
+  persona    String?  // портрет клиента от менеджера: prestige | budget | family | youth | corporate
 
   @@index([eventId, createdAt])
   @@index([callDay, callSlot])
